@@ -6,6 +6,11 @@ import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
 import RomanticSections from "./components/RomanticSections";
+import {
+  FEATURED_COUPLE_PHOTO,
+  formatStoryDate,
+  RELATIONSHIP_START_DATE,
+} from "./data/story";
 
 const featured = [
   {
@@ -43,7 +48,7 @@ export default function Home() {
   const isEnglish = language === "en";
 
   useEffect(() => {
-    const startDate = new Date("2025-07-14T00:00:00");
+    const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
 
     const updateCounter = () => {
       const now = new Date();
@@ -134,19 +139,24 @@ export default function Home() {
           >
             <div className="absolute -left-5 -top-5 h-full w-full rounded-[2rem] border border-[#d8a7b1]/20" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-slate-900">
+              <span aria-hidden="true" className="floating-heart heart-one">♡</span>
+              <span aria-hidden="true" className="floating-heart heart-two">♡</span>
               <Image
-                src="/hero/hero.jpg"
+                src={FEATURED_COUPLE_PHOTO}
                 alt={isEnglish
                   ? "Ty Ratter and Chem Soklang"
                   : "ទី រ៉ាត់ទ័រ និង ជីម សុខឡាង"}
                 fill
+                loading="eager"
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/70 via-transparent to-transparent" />
               <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
                 <p className="text-xs uppercase tracking-[0.24em] text-white/70">
-                  {isEnglish ? "Est. 14 July 2025" : "ចាប់ផ្តើម 14 កក្កដា 2025"}
+                  {isEnglish
+                    ? `Est. ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
+                    : `ចាប់ផ្តើម ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
                 </p>
                 <span className="text-2xl text-[#e7b5bd]">♡</span>
               </div>
@@ -176,33 +186,40 @@ export default function Home() {
 
           <div className="grid gap-5 md:grid-cols-3">
             {featured.map((item) => (
-              <Link
+              <motion.div
                 key={item.href}
-                href={item.href}
-                className="group overflow-hidden rounded-2xl border border-white/10 bg-[#11141b]"
+                initial={{ opacity: 0, y: 22 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.15 }}
+                transition={{ duration: 0.55, delay: Number(item.index) * 0.08 }}
               >
-                <div className="relative aspect-[4/5] overflow-hidden">
-                  <Image
-                    src={item.image}
-                    alt={isEnglish ? item.enTitle : item.kmTitle}
-                    fill
-                    sizes="(max-width: 768px) 100vw, 33vw"
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/90 via-transparent to-transparent" />
-                  <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-white/70">
-                    {item.index}
-                  </span>
-                  <div className="absolute bottom-5 left-5 right-5">
-                    <p className="mb-2 text-xs uppercase tracking-[0.18em] text-[#d8a7b1]">
-                      {isEnglish ? item.enMeta : item.kmMeta}
-                    </p>
-                    <h3 className="text-2xl font-semibold">
-                      {isEnglish ? item.enTitle : item.kmTitle}
-                    </h3>
+                <Link
+                  href={item.href}
+                  className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#11141b] transition-colors hover:border-[#d8a7b1]/40"
+                >
+                  <div className="relative aspect-[4/5] overflow-hidden">
+                    <Image
+                      src={item.image}
+                      alt={isEnglish ? item.enTitle : item.kmTitle}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/90 via-transparent to-transparent" />
+                    <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-white/70">
+                      {item.index}
+                    </span>
+                    <div className="absolute bottom-5 left-5 right-5">
+                      <p className="mb-2 text-xs uppercase tracking-[0.18em] text-[#d8a7b1]">
+                        {isEnglish ? item.enMeta : item.kmMeta}
+                      </p>
+                      <h3 className="text-2xl font-semibold">
+                        {isEnglish ? item.enTitle : item.kmTitle}
+                      </h3>
+                    </div>
                   </div>
-                </div>
-              </Link>
+                </Link>
+              </motion.div>
             ))}
           </div>
         </div>

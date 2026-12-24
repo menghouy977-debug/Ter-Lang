@@ -22,7 +22,10 @@ html {
 }
 
 body {
-  background: var(--background);
+  background:
+    radial-gradient(ellipse at 82% 4%, rgba(119, 63, 81, 0.13), transparent 34rem),
+    radial-gradient(ellipse at 8% 52%, rgba(95, 62, 78, 0.08), transparent 30rem),
+    var(--background);
   color: var(--foreground);
   font-family: var(--font-geist-sans), Arial, sans-serif;
   margin: 0;
@@ -30,6 +33,40 @@ body {
 
 html:lang(km) body {
   font-family: var(--font-khmer), var(--font-geist-sans), sans-serif;
+}
+
+.floating-heart {
+  position: absolute;
+  z-index: 2;
+  color: rgba(237, 197, 203, 0.78);
+  font-family: var(--font-cormorant), Georgia, serif;
+  pointer-events: none;
+  text-shadow: 0 0 24px rgba(237, 197, 203, 0.4);
+  animation: heart-drift 6s ease-in-out infinite;
+}
+
+.heart-one {
+  left: -1.5rem;
+  top: 20%;
+  font-size: 2rem;
+}
+
+.heart-two {
+  right: -1rem;
+  top: 54%;
+  font-size: 1.4rem;
+  animation-delay: -2.5s;
+}
+
+@keyframes heart-drift {
+  0%, 100% {
+    transform: translateY(0) rotate(-8deg);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(-12px) rotate(7deg);
+    opacity: 0.95;
+  }
 }
 
 .font-serif {

@@ -2,30 +2,26 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import {
+  FEATURED_COUPLE_PHOTO,
+  formatStoryDate,
+  loveLetter,
+  RELATIONSHIP_START_DATE,
+} from "../data/story";
 
-const messages = [
-  {
-    km: "សូមថែរក្សាពេលវេលាដ៏ស្រស់ស្អាតទាំងអស់របស់យើង។",
-    en: "May we always cherish every beautiful moment we share.",
-  },
-  {
-    km: "រាល់ថ្ងៃដែលមានអ្នក គឺជាថ្ងៃដែលពិសេស។",
-    en: "Every day with you is a day worth remembering.",
-  },
-  {
-    km: "អនុស្សាវរីយ៍តូចៗបង្កើតរឿងរ៉ាវដ៏ធំ។",
-    en: "The smallest memories create our greatest story.",
-  },
+const memories = [
+  { src: "/images/trip.jpg", en: "A journey remembered", km: "ដំណើរដែលយើងចងចាំ" },
+  { src: "/images1/graduation.jpg", en: "A milestone celebrated", km: "ពេលវេលាសំខាន់ដែលយើងបានអបអរ" },
+  { src: FEATURED_COUPLE_PHOTO, en: "A moment together", km: "ពេលវេលារបស់យើងជាមួយគ្នា" },
 ];
 
 export default function RomanticSections() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const [letterOpen, setLetterOpen] = useState(false);
-  const [surpriseOpen, setSurpriseOpen] = useState(false);
-  const [surpriseIndex, setSurpriseIndex] = useState(0);
   const [time, setTime] = useState({
     years: 0,
     months: 0,
@@ -37,7 +33,7 @@ export default function RomanticSections() {
   });
 
   useEffect(() => {
-    const startDate = new Date("2025-07-14T00:00:00");
+    const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
 
     const update = () => {
       const now = new Date();
@@ -59,7 +55,11 @@ export default function RomanticSections() {
         years,
         months,
         days,
-        dayIndex: Math.floor(now.getTime() / 86_400_000) % 3,
+        dayIndex:
+          Math.floor(
+            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) /
+              86_400_000,
+          ) % memories.length,
         hours: now.getHours(),
         minutes: now.getMinutes(),
         seconds: now.getSeconds(),
@@ -80,11 +80,6 @@ export default function RomanticSections() {
     { label: isEnglish ? "Seconds" : "វិនាទី", value: time.seconds },
   ];
 
-  const memories = [
-    { src: "/images/trip.jpg", en: "A journey remembered", km: "ដំណើរដែលយើងចងចាំ" },
-    { src: "/images1/graduation.jpg", en: "A milestone celebrated", km: "ថ្ងៃគោលដៅដែលបានរស់រាន" },
-    { src: "/images2/future.jpg", en: "A future imagined", km: "អនាគតដែលយើងសុបិន" },
-  ];
   const memory = memories[time.dayIndex];
 
   return (
@@ -96,7 +91,9 @@ export default function RomanticSections() {
               {isEnglish ? "Our time together" : "ពេលវេលារបស់យើង"}
             </p>
             <h2 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
-              {isEnglish ? "Since 14 July 2025" : "ចាប់ពី 14 កក្កដា 2025"}
+              {isEnglish
+                ? `Since ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
+                : `ចាប់ពី ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
             </h2>
           </div>
 
@@ -138,13 +135,12 @@ export default function RomanticSections() {
                 <h3 className="mt-4 font-serif text-3xl">
                   {isEnglish ? memory.en : memory.km}
                 </h3>
-                <button
-                  type="button"
-                  onClick={() => setSurpriseOpen(true)}
+                <Link
+                  href="/gallery"
                   className="mt-7 self-start rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition-colors hover:bg-rose-200/10"
                 >
-                  {isEnglish ? "Surprise me" : "បង្ហាញសំណើច"}
-                </button>
+                  {isEnglish ? "Explore more memories" : "ស្វែងយល់អនុស្សាវរីយ៍បន្ថែម"} →
+                </Link>
               </div>
             </div>
           </article>
@@ -157,11 +153,22 @@ export default function RomanticSections() {
             <motion.button
               type="button"
               whileHover={{ y: -5, rotate: -1 }}
+              whileTap={{ scale: 0.97 }}
               onClick={() => setLetterOpen(true)}
-              className="relative mx-auto mt-8 grid h-32 w-44 place-items-center rounded-lg border border-[#d8a7b1]/40 bg-gradient-to-br from-rose-200/15 via-[#f5d77a]/10 to-transparent text-4xl text-[#edc5cb] transition-shadow hover:shadow-lg hover:shadow-rose-300/10"
+              className="relative mx-auto mt-8 flex h-36 w-52 flex-col items-center justify-center overflow-hidden rounded-xl border border-[#d8a7b1]/40 bg-gradient-to-br from-[#4a2935] via-[#291a25] to-[#19141c] text-[#edc5cb] shadow-[0_20px_60px_rgba(0,0,0,.35)] transition-shadow hover:shadow-lg hover:shadow-rose-300/10"
               aria-label={isEnglish ? "Open love letter" : "បើកសំបុត្រស្នេហា"}
             >
-              <span>♡</span>
+              <motion.span
+                aria-hidden="true"
+                animate={{ rotateX: letterOpen ? 180 : 0 }}
+                transition={{ duration: 0.45 }}
+                className="absolute inset-x-0 top-0 h-1/2 origin-top border-b border-[#e7b5bd]/20 bg-gradient-to-b from-[#81505e] to-[#4a2935]"
+                style={{ clipPath: "polygon(0 0, 100% 0, 50% 100%)" }}
+              />
+              <span className="relative text-3xl">♡</span>
+              <span className="relative mt-2 text-[10px] uppercase tracking-[0.22em]">
+                {isEnglish ? "Open your letter" : "បើកសំបុត្ររបស់អ្នក"}
+              </span>
             </motion.button>
           </article>
         </div>
@@ -184,21 +191,34 @@ export default function RomanticSections() {
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 30, scale: 0.96 }}
               onClick={(event) => event.stopPropagation()}
-              className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#d8a7b1]/30 bg-[#f8f1ef] p-8 text-[#21191d] shadow-2xl sm:p-12"
+              className="relative max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#d8a7b1]/30 bg-[#f8f1ef] p-8 text-[#21191d] shadow-2xl sm:p-12"
             >
+              <button
+                type="button"
+                onClick={() => setLetterOpen(false)}
+                className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full border border-[#21191d]/15 text-xl text-[#21191d]"
+                aria-label={isEnglish ? "Close letter" : "បិទសំបុត្រ"}
+              >
+                ×
+              </button>
               <p className="text-xs uppercase tracking-[0.28em] text-[#987d22]">
                 {isEnglish ? "A letter for you" : "សំបុត្រមួយសម្រាប់អ្នក"}
               </p>
-              <h3 className="mt-5 font-serif text-4xl">
-                {isEnglish ? "My dearest," : "ទៅមនុស្សដែលខ្ញុំស្រឡាញ់"}
-              </h3>
-              <p className="mt-6 text-base leading-8">
-                {isEnglish
-                  ? "Thank you for every shared smile, every quiet moment, and every beautiful chapter of our story. May we continue to create memories we will cherish forever."
-                  : "សូមអរគុណសម្រាប់ស្នាមញញឹម រាល់ពេលវេលាដ៏ស្ងប់សុខ និងជំពូកដ៏ស្រស់ស្អាតនៃរឿងរ៉ាវរបស់យើង។ សូមឲ្យពួកយើងបន្តបង្កើតអនុស្សាវរីយ៍ដែលនឹងនៅជាមួយយើងជានិច្ច។"}
-              </p>
+              <h3 className="mt-5 font-serif text-4xl">{loveLetter.greeting[language]}</h3>
+              {loveLetter.image && (
+                <div className="relative mt-6 aspect-[16/8] overflow-hidden rounded-xl">
+                  <Image
+                    src={loveLetter.image}
+                    alt={isEnglish ? "A photograph from our memories" : "រូបថតពីអនុស្សាវរីយ៍របស់យើង"}
+                    fill
+                    sizes="(max-width: 640px) 80vw, 520px"
+                    className="object-cover"
+                  />
+                </div>
+              )}
+              <p className="mt-6 text-base leading-8">{loveLetter.body[language]}</p>
               <p className="mt-8 font-serif text-2xl italic text-[#a96f7b]">
-                Forever, with love.
+                {loveLetter.signoff[language]}
               </p>
               <button
                 type="button"
@@ -212,41 +232,6 @@ export default function RomanticSections() {
         )}
       </AnimatePresence>
 
-      <AnimatePresence>
-        {surpriseOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            role="dialog"
-            aria-modal="true"
-            aria-label="Surprise"
-            className="fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/85 px-5 backdrop-blur-xl"
-            onClick={() => setSurpriseOpen(false)}
-          >
-            <motion.div
-              initial={{ scale: 0.92, y: 30 }}
-              animate={{ scale: 1, y: 0 }}
-              onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-3xl border border-[#d8a7b1]/25 bg-[#171319] p-8 text-center"
-            >
-              <div className="text-4xl text-[#d8a7b1]">♡</div>
-              <p className="mt-5 font-serif text-2xl text-[#f8f5f0]">
-                {isEnglish ? messages[surpriseIndex].en : messages[surpriseIndex].km}
-              </p>
-              <button
-                type="button"
-                onClick={() =>
-                  setSurpriseIndex((current) => (current + 1) % messages.length)
-                }
-                className="mt-7 rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition-colors hover:bg-rose-200/10"
-              >
-                {isEnglish ? "Another surprise" : "ច្រើនទៀត"}
-              </button>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
     </>
   );
 }

@@ -8,7 +8,7 @@ import { useLanguage } from "./LanguageContext";
 const links = [
   { href: "/", km: "ទំព័រដើម", en: "Home" },
   { href: "/gallery", km: "អនុស្សាវរីយ៍", en: "Memories" },
-  { href: "/events", km: "ពេលវេលារបស់យើង", en: "Our Moments" },
+  { href: "/events", km: "ពេលវេលាស្នេហា", en: "Love Timeline" },
   { href: "/about", km: "រឿងរ៉ាវរបស់យើង", en: "Our Story" },
   { href: "/contact", km: "ទាក់ទងមកយើង", en: "Say Hello" },
 ];

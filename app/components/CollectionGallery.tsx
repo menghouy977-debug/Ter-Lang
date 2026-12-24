@@ -2,9 +2,32 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { useLanguage } from "./LanguageContext";
 import PhotoLightbox, { LightboxPhoto } from "./PhotoLightbox";
+
+const FAVORITES_KEY = "our-memories-favorites";
+const FAVORITES_CHANGE_EVENT = "our-memories-favorites-change";
+
+function getFavoritesSnapshot() {
+  return window.localStorage.getItem(FAVORITES_KEY) ?? "";
+}
+
+function getServerFavoritesSnapshot() {
+  return "";
+}
+
+function subscribeToFavorites(callback: () => void) {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === FAVORITES_KEY || event.key === null) callback();
+  };
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(FAVORITES_CHANGE_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(FAVORITES_CHANGE_EVENT, callback);
+  };
+}
 
 export default function CollectionGallery({
   title,
@@ -17,8 +40,31 @@ export default function CollectionGallery({
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const savedFavorites = useSyncExternalStore(
+    subscribeToFavorites,
+    getFavoritesSnapshot,
+    getServerFavoritesSnapshot,
+  );
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
+  const [favoritesOnly, setFavoritesOnly] = useState(false);
+  const [loadedPhotos, setLoadedPhotos] = useState<Set<string>>(new Set());
+  const favorites = new Set(savedFavorites.split("\n").filter(Boolean));
+
+  const visiblePhotos = favoritesOnly
+    ? photos.filter((photo) => favorites.has(photo.src))
+    : photos;
+
+  const toggleFavorite = (src: string) => {
+    const updated = new Set(favorites);
+    if (updated.has(src)) {
+      updated.delete(src);
+    } else {
+      updated.add(src);
+    }
+    window.localStorage.setItem(FAVORITES_KEY, [...updated].join("\n"));
+    window.dispatchEvent(new Event(FAVORITES_CHANGE_EVENT));
+  };
 
   return (
     <main className="min-h-screen bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
@@ -37,37 +83,92 @@ export default function CollectionGallery({
           <h1 className="font-serif text-5xl font-semibold sm:text-6xl">
             {isEnglish ? title : titleKm}
           </h1>
+          <button
+            type="button"
+            onClick={() => setFavoritesOnly((current) => !current)}
+            aria-pressed={favoritesOnly}
+            className={`mt-6 rounded-full border px-5 py-2.5 text-sm transition-colors ${
+              favoritesOnly
+                ? "border-[#edc5cb]/70 bg-[#d8a7b1]/15 text-[#f4d5da]"
+                : "border-white/15 text-slate-300 hover:border-[#d8a7b1]/50 hover:text-[#edc5cb]"
+            }`}
+          >
+            {favoritesOnly
+              ? isEnglish
+                ? "♥ Favorites · Show all"
+                : "♥ ចំណូលចិត្ត · បង្ហាញទាំងអស់"
+              : isEnglish
+                ? "♡ Show favorites"
+                : "♡ បង្ហាញចំណូលចិត្ត"}
+          </button>
         </header>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
-          {photos.map((photo, photoIndex) => (
-            <button
+          {visiblePhotos.map((photo, visibleIndex) => {
+            const photoIndex = photos.findIndex((item) => item.src === photo.src);
+            return (
+            <article
               key={photo.src}
-              type="button"
-              onClick={() => {
-                setIndex(photoIndex);
-                setOpen(true);
-              }}
-              className={`group overflow-hidden rounded-2xl border border-white/10 bg-[#15151b] text-left ${
+              className={`group relative overflow-hidden rounded-2xl border border-white/10 bg-[#15151b] text-left ${
                 photoIndex === 0 ? "lg:col-span-7" : "lg:col-span-5"
               }`}
-              aria-label={photo.alt}
             >
-              <div className="relative h-72 overflow-hidden sm:h-80 lg:h-[520px]">
-                <Image
-                  src={photo.src}
-                  alt={photo.alt}
-                  fill
-                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 58vw"
-                  className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/70 via-transparent to-transparent" />
-                <span className="absolute bottom-5 left-5 text-xs uppercase tracking-[0.18em] text-white/75">
-                  {String(photoIndex + 1).padStart(2, "0")} · View
-                </span>
-              </div>
-            </button>
-          ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setIndex(photoIndex);
+                  setOpen(true);
+                }}
+                className="block w-full text-left"
+                aria-label={`${isEnglish ? "Open photo" : "បើករូបថត"}: ${photo.alt}`}
+              >
+                <div className="relative h-72 overflow-hidden bg-[#171319] sm:h-80 lg:h-[520px]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.alt}
+                    fill
+                    loading={visibleIndex === 0 ? "eager" : "lazy"}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 58vw"
+                    onLoad={() =>
+                      setLoadedPhotos((current) => new Set(current).add(photo.src))
+                    }
+                    className={`h-full w-full object-cover transition duration-700 group-hover:scale-[1.04] ${
+                      loadedPhotos.has(photo.src) ? "opacity-100" : "opacity-0"
+                    }`}
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/70 via-transparent to-transparent" />
+                  <span className="absolute bottom-5 left-5 text-xs uppercase tracking-[0.18em] text-white/75">
+                    {String(visibleIndex + 1).padStart(2, "0")} · {isEnglish ? "View" : "មើល"}
+                  </span>
+                </div>
+              </button>
+              <button
+                type="button"
+                onClick={() => toggleFavorite(photo.src)}
+                aria-pressed={favorites.has(photo.src)}
+                aria-label={
+                  favorites.has(photo.src)
+                    ? isEnglish
+                      ? "Remove from favorites"
+                      : "ដកចេញពីចំណូលចិត្ត"
+                    : isEnglish
+                      ? "Add to favorites"
+                      : "បន្ថែមទៅចំណូលចិត្ត"
+                }
+                className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full border border-white/25 bg-black/35 text-xl text-[#f4cbd2] backdrop-blur-md hover:bg-black/60"
+              >
+                {favorites.has(photo.src) ? "♥" : "♡"}
+              </button>
+            </article>
+            );
+          })}
+          {visiblePhotos.length === 0 && (
+            <p className="col-span-full rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-slate-300">
+              {isEnglish
+                ? "No favorites in this collection yet. Tap the heart on a photo to save it."
+                : "មិនទាន់មានរូបចំណូលចិត្តក្នុងបណ្ដុំនេះទេ។ ចុចបេះដូងលើរូបថតដើម្បីរក្សាទុក។"}
+            </p>
+          )}
         </div>
       </div>
 

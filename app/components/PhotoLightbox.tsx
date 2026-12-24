@@ -2,7 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { useLanguage } from "./LanguageContext";
 
 export type LightboxPhoto = {
   src: string;
@@ -21,10 +22,13 @@ export default function PhotoLightbox({
   open: boolean;
   onClose: () => void;
 }) {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
   const [index, setIndex] = useState(initialIndex);
+  const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || photos.length === 0) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -44,9 +48,11 @@ export default function PhotoLightbox({
     };
   }, [open, onClose, photos.length]);
 
-  if (!open) return null;
+  if (!open || photos.length === 0) return null;
 
   const photo = photos[index];
+  const showPrevious = () => setIndex((current) => (current - 1 + photos.length) % photos.length);
+  const showNext = () => setIndex((current) => (current + 1) % photos.length);
 
   return (
     <AnimatePresence>
@@ -56,7 +62,7 @@ export default function PhotoLightbox({
         exit={{ opacity: 0 }}
         role="dialog"
         aria-modal="true"
-        aria-label="Photo viewer"
+        aria-label={isEnglish ? "Photo viewer" : "កម្មវិធីមើលរូបថត"}
         className="fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/95 px-4 py-16 backdrop-blur-xl"
         onClick={onClose}
       >
@@ -64,7 +70,7 @@ export default function PhotoLightbox({
           type="button"
           onClick={onClose}
           className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/15 text-xl text-white"
-          aria-label="Close photo viewer"
+          aria-label={isEnglish ? "Close photo viewer" : "បិទកម្មវិធីមើលរូបថត"}
         >
           ×
         </button>
@@ -75,6 +81,22 @@ export default function PhotoLightbox({
           exit={{ scale: 0.94, opacity: 0 }}
           className="relative max-h-[78vh] max-w-5xl"
           onClick={(event) => event.stopPropagation()}
+          onTouchStart={(event) => {
+            const touch = event.touches[0];
+            touchStart.current = { x: touch.clientX, y: touch.clientY };
+          }}
+          onTouchEnd={(event) => {
+            const start = touchStart.current;
+            const touch = event.changedTouches[0];
+            touchStart.current = null;
+            if (!start || !touch) return;
+            const deltaX = touch.clientX - start.x;
+            const deltaY = touch.clientY - start.y;
+            if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
+              if (deltaX < 0) showNext();
+              else showPrevious();
+            }
+          }}
         >
           <Image
             src={photo.src}
@@ -95,10 +117,10 @@ export default function PhotoLightbox({
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
-                setIndex((current) => (current - 1 + photos.length) % photos.length);
+                showPrevious();
               }}
               className="absolute left-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/30 text-2xl"
-              aria-label="Previous photo"
+              aria-label={isEnglish ? "Previous photo" : "រូបថតមុន"}
             >
               ‹
             </button>
@@ -106,10 +128,10 @@ export default function PhotoLightbox({
               type="button"
               onClick={(event) => {
                 event.stopPropagation();
-                setIndex((current) => (current + 1) % photos.length);
+                showNext();
               }}
               className="absolute right-4 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/30 text-2xl"
-              aria-label="Next photo"
+              aria-label={isEnglish ? "Next photo" : "រូបថតបន្ទាប់"}
             >
               ›
             </button>

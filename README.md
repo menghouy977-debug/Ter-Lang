@@ -20,6 +20,10 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Customizing your story
+
+Update `app/data/story.ts` to edit the relationship start date, add dated timeline milestones, or personalize the bilingual love letter. Timeline entries should use dates and photos from your own collection; use `public/` image paths for milestone and letter photos.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
