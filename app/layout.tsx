@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Cormorant_Garamond, Geist, Noto_Sans_Khmer } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import "./globals.css";
+import { FESTIVAL_THEME_BOOTSTRAP } from "../config/festivalThemes";
+import FestivalDecorations from "./components/FestivalDecorations";
+import { FestivalThemeProvider } from "./components/FestivalThemeContext";
 import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import MusicPlayer from "./components/MusicPlayer";
@@ -43,16 +46,27 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="km"
       data-scroll-behavior="smooth"
+      suppressHydrationWarning
       className={`${geistSans.variable} ${serif.variable} ${khmer.variable} h-full antialiased`}
     >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: FESTIVAL_THEME_BOOTSTRAP }} />
+      </head>
       <body className="min-h-full flex flex-col">
         <MotionConfig reducedMotion="user">
           <LanguageProvider>
             <ThemeProvider>
-              <SiteHeader />
-              <LanguageSwitcher />
-              <MusicPlayer />
-              <PageTransition>{children}</PageTransition>
+              <FestivalThemeProvider>
+                <div className="relative isolate z-0 flex min-h-full flex-1 flex-col">
+                  <FestivalDecorations />
+                  <div className="relative z-[1] flex flex-1 flex-col">
+                    <SiteHeader />
+                    <LanguageSwitcher />
+                    <MusicPlayer />
+                    <PageTransition>{children}</PageTransition>
+                  </div>
+                </div>
+              </FestivalThemeProvider>
             </ThemeProvider>
           </LanguageProvider>
         </MotionConfig>

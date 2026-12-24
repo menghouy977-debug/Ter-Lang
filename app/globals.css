@@ -294,3 +294,208 @@ html[data-theme="light"] .collection-search::placeholder {
     animation: none;
   }
 }
+
+html[data-festival-theme="khmer-new-year"] {
+  --festival-accent: #edcc72;
+  --festival-glow: rgba(224, 172, 70, 0.18);
+  --festival-border: rgba(237, 204, 114, 0.3);
+  --festival-header: rgba(30, 25, 16, 0.9);
+}
+
+html[data-festival-theme="pchum-ben"] {
+  --festival-accent: #cbb0ed;
+  --festival-glow: rgba(137, 103, 183, 0.19);
+  --festival-border: rgba(203, 176, 237, 0.3);
+  --festival-header: rgba(27, 21, 37, 0.9);
+}
+
+html[data-festival-theme="visak-bochea"] {
+  --festival-accent: #f1d99b;
+  --festival-glow: rgba(242, 219, 161, 0.2);
+  --festival-border: rgba(241, 217, 155, 0.3);
+  --festival-header: rgba(32, 29, 21, 0.9);
+}
+
+html[data-festival-theme="water-festival"] {
+  --festival-accent: #8ad9e8;
+  --festival-glow: rgba(73, 161, 203, 0.2);
+  --festival-border: rgba(138, 217, 232, 0.3);
+  --festival-header: rgba(13, 30, 43, 0.92);
+}
+
+html[data-festival-theme="valentines-day"] {
+  --festival-accent: #f1a7be;
+  --festival-glow: rgba(209, 99, 137, 0.2);
+  --festival-border: rgba(241, 167, 190, 0.32);
+  --festival-header: rgba(39, 19, 30, 0.91);
+}
+
+html[data-festival-theme="halloween"] {
+  --festival-accent: #ffad68;
+  --festival-glow: rgba(156, 80, 177, 0.2);
+  --festival-border: rgba(255, 173, 104, 0.32);
+  --festival-header: rgba(35, 20, 38, 0.92);
+}
+
+html[data-festival-theme="christmas"] {
+  --festival-accent: #f2b1a7;
+  --festival-glow: rgba(112, 150, 99, 0.18);
+  --festival-border: rgba(198, 95, 92, 0.32);
+  --festival-header: rgba(22, 34, 29, 0.92);
+}
+
+html[data-festival-theme="international-new-year"] {
+  --festival-accent: #f0d7a1;
+  --festival-glow: rgba(223, 185, 112, 0.22);
+  --festival-border: rgba(240, 215, 161, 0.34);
+  --festival-header: rgba(35, 29, 21, 0.92);
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) body {
+  background:
+    radial-gradient(ellipse at 86% 4%, var(--festival-glow), transparent 34rem),
+    radial-gradient(ellipse at 8% 52%, color-mix(in srgb, var(--festival-accent) 7%, transparent), transparent 30rem),
+    var(--background);
+}
+
+html[data-theme="light"][data-festival-theme]:not([data-festival-theme="original"]) body {
+  background:
+    radial-gradient(ellipse at 86% 4%, color-mix(in srgb, var(--festival-accent) 17%, transparent), transparent 34rem),
+    #f7f3ed;
+  color: #2b2630;
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) .site-header {
+  border-color: var(--festival-border);
+  background: linear-gradient(110deg, var(--festival-header), rgba(11, 13, 18, 0.82));
+}
+
+html[data-theme="light"][data-festival-theme]:not([data-festival-theme="original"]) .site-header {
+  background: color-mix(in srgb, var(--festival-accent) 8%, rgba(249, 246, 241, 0.94));
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) .site-header-progress {
+  background: linear-gradient(90deg, var(--festival-accent), rgba(255, 255, 255, 0.8), var(--festival-accent));
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) .hero-spotlight {
+  background: radial-gradient(ellipse at 76% 38%, var(--festival-glow), transparent 40%);
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) main
+  :is([class*="text-[#d8a7b1]"], [class*="text-[#edc5cb]"], [class*="text-[#f0d7bc]"]) {
+  color: var(--festival-accent) !important;
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) main
+  :is([class*="border-[#d8a7b1]"], [class*="border-rose-200"]) {
+  border-color: var(--festival-border) !important;
+}
+
+.festival-atmosphere {
+  position: fixed;
+  z-index: 0;
+  pointer-events: none;
+  inset: 0;
+  overflow: hidden;
+  color: var(--festival-accent);
+}
+
+.festival-symbol {
+  position: absolute;
+  opacity: 0.2;
+  color: var(--festival-accent);
+  font-family: var(--font-cormorant), serif;
+  text-shadow: 0 0 30px var(--festival-glow);
+  animation: festival-drift 14s ease-in-out infinite;
+}
+
+.festival-symbol-1 {
+  top: 17%;
+  left: 3%;
+  font-size: clamp(2.2rem, 5vw, 4.5rem);
+}
+
+.festival-symbol-2 {
+  top: 48%;
+  right: 3%;
+  font-size: clamp(2rem, 4vw, 3.8rem);
+  animation-delay: -5s;
+}
+
+.festival-symbol-3 {
+  bottom: 14%;
+  left: 9%;
+  font-size: clamp(1.7rem, 3vw, 3rem);
+  animation-delay: -9s;
+}
+
+.festival-atmosphere--water-festival::before,
+.festival-atmosphere--international-new-year::before {
+  position: absolute;
+  right: -10%;
+  bottom: -16rem;
+  left: -10%;
+  height: 28rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, var(--festival-glow), transparent 70%);
+  content: "";
+  animation: festival-glow 8s ease-in-out infinite alternate;
+}
+
+.festival-atmosphere--christmas::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    #c65f5c 0 12px,
+    transparent 12px 25px,
+    #7d9b6b 25px 37px,
+    transparent 37px 50px
+  );
+  opacity: 0.55;
+  content: "";
+}
+
+.festival-snowflake {
+  position: absolute;
+  top: -5%;
+  color: #fff8e9;
+  font-size: 2rem;
+  opacity: 0.45;
+  animation: festival-snowfall 12s linear infinite;
+}
+
+.festival-snowflake-1 { left: 12%; animation-delay: -2s; }
+.festival-snowflake-2 { left: 28%; animation-delay: -8s; }
+.festival-snowflake-3 { left: 46%; animation-delay: -4s; }
+.festival-snowflake-4 { left: 63%; animation-delay: -10s; }
+.festival-snowflake-5 { left: 79%; animation-delay: -6s; }
+.festival-snowflake-6 { left: 92%; animation-delay: -1s; }
+
+@keyframes festival-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
+  50% { transform: translate3d(0, -12px, 0) rotate(8deg); }
+}
+
+@keyframes festival-glow {
+  from { transform: translateX(-3%) scale(0.96); opacity: 0.35; }
+  to { transform: translateX(3%) scale(1.04); opacity: 0.7; }
+}
+
+@keyframes festival-snowfall {
+  from { transform: translate3d(0, -5vh, 0); }
+  to { transform: translate3d(18px, 110vh, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festival-symbol,
+  .festival-atmosphere--water-festival::before,
+  .festival-atmosphere--international-new-year::before,
+  .festival-snowflake {
+    animation: none;
+  }
+}

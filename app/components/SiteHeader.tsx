@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
 import ThemeToggle from "./ThemeToggle";
+import FestivalThemeSettings from "./FestivalThemeSettings";
 
 const links = [
   { href: "/", km: "ទំព័រដើម", en: "Home" },
@@ -32,7 +33,7 @@ export default function SiteHeader() {
             <span className="block text-sm font-semibold tracking-[0.08em] text-[#fff7f4] sm:text-base">
               Our Memories
             </span>
-            <span className="block text-[9px] tracking-[0.08em] text-[#d8a7b1] sm:text-[10px] sm:tracking-[0.16em]">
+            <span             className="block text-[9px] tracking-[0.08em] text-[#d8a7b1] max-[380px]:hidden sm:text-[10px] sm:tracking-[0.16em]">
               {language === "km"
                 ? "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"
                 : "Every Moment, Our Story"}
@@ -63,8 +64,9 @@ export default function SiteHeader() {
           ))}
         </nav>
 
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
+          <FestivalThemeSettings />
           <button
             type="button"
             onClick={() => setMenuOpen((open) => !open)}
@@ -91,7 +93,7 @@ export default function SiteHeader() {
 
       <motion.div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-[#d8b576] via-[#edc5cb] to-[#d8b576]"
+        className="site-header-progress pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-[#d8b576] via-[#edc5cb] to-[#d8b576]"
         style={{ scaleX: scrollYProgress }}
       />
 

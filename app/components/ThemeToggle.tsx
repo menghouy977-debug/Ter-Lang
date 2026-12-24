@@ -30,7 +30,7 @@ export default function ThemeToggle() {
             ? "Dark mode"
             : "ពន្លឺយប់"
       }
-      className="theme-toggle grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-lg text-[#f4d8bd] transition hover:border-[#d8a7b1]/60 hover:bg-white/10"
+      className="theme-toggle grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/15 text-lg text-[#f4d8bd] transition hover:border-[#d8a7b1]/60 hover:bg-white/10 sm:h-10 sm:w-10"
     >
       <span aria-hidden="true">{theme === "dark" ? "☼" : "◐"}</span>
     </button>
