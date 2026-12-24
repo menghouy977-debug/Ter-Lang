@@ -30,12 +30,22 @@ export interface AboutUsConfiguration {
   featuredPhoto: string;
   importantDates: AboutUsDate[];
   favoriteMemories: FavoriteMemory[];
+  contact: {
+    email: string;
+    phone: string;
+    address: string;
+    googleMapsUrl: string;
+    googleMapsEmbedUrl: string;
+  };
 }
 
 // Edit these names and localized descriptions to update the shared story copy.
 const relationshipStartDate = "2025-07-14";
 
 // Add only verified relationship dates and memories from the existing collection.
+const contactAddress = "Ph'av Village, Ph'av Commune, Baray District, Kampong Cham, Cambodia";
+const contactAddressQuery = encodeURIComponent(contactAddress);
+
 export const aboutUsConfig: AboutUsConfiguration = {
   displayNames: {
     en: { first: "Ty Ratter", second: "Chem Soklang" },
@@ -95,4 +105,12 @@ export const aboutUsConfig: AboutUsConfiguration = {
       image: "/images2/future.jpg",
     },
   ],
+  // Update these values to change the contact cards and map destination.
+  contact: {
+    email: "tyratter0@gmail.com",
+    phone: "+855 93 725 577",
+    address: contactAddress,
+    googleMapsUrl: `https://www.google.com/maps/search/?api=1&query=${contactAddressQuery}`,
+    googleMapsEmbedUrl: `https://maps.google.com/maps?q=${contactAddressQuery}&output=embed`,
+  },
 };
