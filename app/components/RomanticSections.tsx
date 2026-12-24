@@ -92,7 +92,7 @@ export default function RomanticSections() {
       <section className="px-5 py-20 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <div className="mb-8 text-center">
-            <p className="text-xs uppercase tracking-[0.28em] text-[#d4af37]">
+            <p className="text-xs uppercase tracking-[0.28em] text-[#d8a7b1]">
               {isEnglish ? "Our time together" : "ពេលវេលារបស់យើង"}
             </p>
             <h2 className="mt-3 font-serif text-4xl font-semibold sm:text-5xl">
@@ -105,9 +105,9 @@ export default function RomanticSections() {
               <motion.div
                 key={unit.label}
                 whileHover={{ y: -6 }}
-                className="rounded-2xl border border-[#d4af37]/15 bg-[#15151b] px-3 py-7 text-center shadow-[0_20px_60px_rgba(0,0,0,.22)]"
+                className="rounded-2xl border border-[#d8a7b1]/20 bg-[#171319] px-3 py-7 text-center shadow-[0_20px_60px_rgba(0,0,0,.22)]"
               >
-                <strong className="block font-serif text-4xl text-[#f5d77a] sm:text-5xl">
+                <strong className="block font-serif text-4xl text-[#edc5cb] sm:text-5xl">
                   {unit.value}
                 </strong>
                 <span className="mt-2 block text-xs uppercase tracking-[0.18em] text-[#a9a9b3]">
@@ -141,7 +141,7 @@ export default function RomanticSections() {
                 <button
                   type="button"
                   onClick={() => setSurpriseOpen(true)}
-                  className="mt-7 self-start rounded-full border border-[#d4af37]/40 px-5 py-2.5 text-sm text-[#f5d77a]"
+                  className="mt-7 self-start rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition-colors hover:bg-rose-200/10"
                 >
                   {isEnglish ? "Surprise me" : "បង្ហាញសំណើច"}
                 </button>
@@ -149,8 +149,8 @@ export default function RomanticSections() {
             </div>
           </article>
 
-          <article className="relative overflow-hidden rounded-[2rem] border border-[#d4af37]/20 bg-[#15151b] p-8 text-center sm:p-12">
-            <div className="absolute left-1/2 top-0 h-32 w-32 -translate-x-1/2 rounded-full bg-[#d4af37]/10 blur-[55px]" />
+          <article className="relative overflow-hidden rounded-[2rem] border border-[#d8a7b1]/20 bg-[#171319] p-8 text-center sm:p-12">
+            <div className="absolute left-1/2 top-0 h-32 w-32 -translate-x-1/2 rounded-full bg-rose-300/10 blur-[55px]" />
             <p className="relative text-xs uppercase tracking-[0.25em] text-[#d8a7b1]">
               {isEnglish ? "A Letter For You" : "សំបុត្រមួយសម្រាប់អ្នក"}
             </p>
@@ -158,7 +158,7 @@ export default function RomanticSections() {
               type="button"
               whileHover={{ y: -5, rotate: -1 }}
               onClick={() => setLetterOpen(true)}
-              className="relative mx-auto mt-8 grid h-32 w-44 place-items-center rounded-lg border border-[#d4af37]/40 bg-gradient-to-br from-[#f5d77a]/15 to-transparent text-4xl"
+              className="relative mx-auto mt-8 grid h-32 w-44 place-items-center rounded-lg border border-[#d8a7b1]/40 bg-gradient-to-br from-rose-200/15 via-[#f5d77a]/10 to-transparent text-4xl text-[#edc5cb] transition-shadow hover:shadow-lg hover:shadow-rose-300/10"
               aria-label={isEnglish ? "Open love letter" : "បើកសំបុត្រស្នេហា"}
             >
               <span>♡</span>
@@ -184,7 +184,7 @@ export default function RomanticSections() {
               animate={{ y: 0, scale: 1 }}
               exit={{ y: 30, scale: 0.96 }}
               onClick={(event) => event.stopPropagation()}
-              className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#d4af37]/25 bg-[#f8f5f0] p-8 text-[#17151a] shadow-2xl sm:p-12"
+              className="max-h-[85vh] w-full max-w-xl overflow-y-auto rounded-3xl border border-[#d8a7b1]/30 bg-[#f8f1ef] p-8 text-[#21191d] shadow-2xl sm:p-12"
             >
               <p className="text-xs uppercase tracking-[0.28em] text-[#987d22]">
                 {isEnglish ? "A letter for you" : "សំបុត្រមួយសម្រាប់អ្នក"}
@@ -197,7 +197,7 @@ export default function RomanticSections() {
                   ? "Thank you for every shared smile, every quiet moment, and every beautiful chapter of our story. May we continue to create memories we will cherish forever."
                   : "សូមអរគុណសម្រាប់ស្នាមញញឹម រាល់ពេលវេលាដ៏ស្ងប់សុខ និងជំពូកដ៏ស្រស់ស្អាតនៃរឿងរ៉ាវរបស់យើង។ សូមឲ្យពួកយើងបន្តបង្កើតអនុស្សាវរីយ៍ដែលនឹងនៅជាមួយយើងជានិច្ច។"}
               </p>
-              <p className="mt-8 font-serif text-2xl italic text-[#987d22]">
+              <p className="mt-8 font-serif text-2xl italic text-[#a96f7b]">
                 Forever, with love.
               </p>
               <button
@@ -228,7 +228,7 @@ export default function RomanticSections() {
               initial={{ scale: 0.92, y: 30 }}
               animate={{ scale: 1, y: 0 }}
               onClick={(event) => event.stopPropagation()}
-              className="w-full max-w-md rounded-3xl border border-[#d4af37]/25 bg-[#15151b] p-8 text-center"
+              className="w-full max-w-md rounded-3xl border border-[#d8a7b1]/25 bg-[#171319] p-8 text-center"
             >
               <div className="text-4xl text-[#d8a7b1]">♡</div>
               <p className="mt-5 font-serif text-2xl text-[#f8f5f0]">
@@ -239,7 +239,7 @@ export default function RomanticSections() {
                 onClick={() =>
                   setSurpriseIndex((current) => (current + 1) % messages.length)
                 }
-                className="mt-7 rounded-full border border-[#d4af37]/40 px-5 py-2.5 text-sm text-[#f5d77a]"
+                className="mt-7 rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition-colors hover:bg-rose-200/10"
               >
                 {isEnglish ? "Another surprise" : "ច្រើនទៀត"}
               </button>

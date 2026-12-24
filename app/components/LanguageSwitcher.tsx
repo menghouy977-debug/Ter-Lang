@@ -9,15 +9,15 @@ export default function LanguageSwitcher() {
     <div
       className="fixed bottom-4 right-4 z-[100] flex rounded-full border border-[#d4af37]/30 bg-[#11141b]/95 p-1 shadow-2xl backdrop-blur-xl"
       role="group"
-      aria-label="Language selector"
+      aria-label={language === "en" ? "Language selector" : "ជ្រើសរើសភាសា"}
     >
       <button
         type="button"
         onClick={() => setLanguage("km")}
         className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
           language === "km"
-            ? "bg-blue-500 text-white"
-            : "text-gray-300 hover:text-white"
+            ? "bg-gradient-to-r from-[#d8a7b1] to-[#f0c7ad] text-[#25171d]"
+            : "text-gray-300 hover:text-[#fff1f4]"
         }`}
         aria-pressed={language === "km"}
       >
@@ -28,8 +28,8 @@ export default function LanguageSwitcher() {
         onClick={() => setLanguage("en")}
         className={`rounded-full px-3 py-1.5 text-xs font-bold transition ${
           language === "en"
-            ? "bg-blue-500 text-white"
-            : "text-gray-300 hover:text-white"
+            ? "bg-gradient-to-r from-[#d8a7b1] to-[#f0c7ad] text-[#25171d]"
+            : "text-gray-300 hover:text-[#fff1f4]"
         }`}
         aria-pressed={language === "en"}
       >

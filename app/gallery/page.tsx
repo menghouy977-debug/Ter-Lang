@@ -40,9 +40,13 @@ export default function GalleryPage() {
   }));
 
   return (
-    <main className="min-h-screen bg-[#0b0b0f] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
+    <main className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -right-40 top-24 h-96 w-96 rounded-full bg-rose-400/[0.08] blur-[120px]"
+      />
       <div className="mx-auto max-w-6xl">
-        <h1 className="mb-10 text-center text-4xl font-bold md:text-6xl">
+        <h1 className="relative mb-10 text-center font-serif text-4xl font-semibold md:text-6xl">
           {isEnglish ? "Our Gallery" : "វិចិត្រសាលរបស់យើង"}
         </h1>
 
@@ -50,7 +54,7 @@ export default function GalleryPage() {
           {galleries.map((gallery, index) => (
             <article
               key={gallery.href}
-              className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#15151b]"
+              className="group overflow-hidden rounded-[1.75rem] border border-[#d8a7b1]/15 bg-[#151218] transition-colors duration-300 hover:border-[#d8a7b1]/40"
             >
               <button
                 type="button"
@@ -77,7 +81,7 @@ export default function GalleryPage() {
                 </h2>
                 <Link
                   href={gallery.href}
-                  className="rounded-full border border-[#d4af37]/30 px-4 py-2 text-sm text-[#f5d77a]"
+                  className="rounded-full border border-[#d8a7b1]/35 px-4 py-2 text-sm text-[#edc5cb] transition-colors hover:bg-rose-200/10"
                 >
                   {isEnglish ? "View" : "មើល"}
                 </Link>

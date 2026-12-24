@@ -61,7 +61,7 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#0b0d12] text-[#f4f1ea]">
       <section className="relative overflow-hidden px-5 pb-16 pt-32 sm:px-8 lg:min-h-[780px] lg:px-10 lg:pb-24 lg:pt-36">
-        <div className="pointer-events-none absolute right-[-12rem] top-[-10rem] h-[32rem] w-[32rem] rounded-full bg-amber-300/[0.07] blur-[110px]" />
+        <div className="pointer-events-none absolute right-[-12rem] top-[-10rem] h-[32rem] w-[32rem] rounded-full bg-rose-300/[0.08] blur-[110px]" />
 
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
           <motion.div
@@ -70,41 +70,41 @@ export default function Home() {
             transition={{ duration: 0.7 }}
             className="relative z-10"
           >
-            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.32em] text-amber-200">
-              <span className="h-px w-10 bg-amber-200/70" />
-              {isEnglish ? "Personal profile" : "ប្រវត្តិរូបផ្ទាល់"}
+            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.32em] text-[#d8a7b1]">
+              <span className="h-px w-10 bg-[#d8a7b1]/70" />
+              {isEnglish ? "Our story, close to heart" : "រឿងរ៉ាវរបស់យើងនៅជិតបេះដូង"}
             </p>
 
             <h1 className="max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-7xl lg:text-[6.5rem]">
               {isEnglish ? (
                 <>
                   Ty Ratter
-                  <span className="block font-serif italic text-amber-200">& Chem Soklang</span>
+                  <span className="block font-serif italic text-[#e7b5bd]">& Chem Soklang</span>
                 </>
               ) : (
                 <>
                   ទី រ៉ាត់ទ័រ
-                  <span className="block font-serif italic text-amber-200">& ជីម សុខឡាង</span>
+                  <span className="block font-serif italic text-[#e7b5bd]">& ជីម សុខឡាង</span>
                 </>
               )}
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
               {isEnglish
-                ? "A curated collection of our journey, milestones, and the moments that define us."
-                : "បណ្តុំរបស់យើងអំពីដំណើរជីវិត ការរីកចម្រើន និងពេលវេលាដ៏មានន័យ។"}
+                ? "A little space for the moments, laughter, and memories we share."
+                : "កន្លែងតូចមួយសម្រាប់ពេលវេលា ស្នាមញញឹម និងអនុស្សាវរីយ៍ដែលយើងបានចែករំលែក។"}
             </p>
 
             <div className="mt-9 flex flex-wrap gap-3">
               <Link
                 href="/gallery"
-                className="rounded-full bg-[#f4f1ea] px-6 py-3 text-sm font-semibold text-[#101216] transition hover:bg-amber-200"
+                className="rounded-full bg-[#f8f1ef] px-6 py-3 text-sm font-semibold text-[#25171d] transition-colors hover:bg-[#e7b5bd]"
               >
-                {isEnglish ? "Explore the archive" : "ស្វែងរកអនុស្សាវរីយ៍"}
+                {isEnglish ? "Explore our memories" : "ស្វែងយល់ពីអនុស្សាវរីយ៍របស់យើង"}
               </Link>
               <Link
                 href="/about"
-                className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-200 transition hover:border-amber-200/50 hover:text-amber-200"
+                className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-[#d8a7b1]/60 hover:text-[#e7b5bd]"
               >
                 {isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"}
               </Link>
@@ -132,7 +132,7 @@ export default function Home() {
             transition={{ duration: 0.8, delay: 0.12 }}
             className="relative mx-auto w-full max-w-xl"
           >
-            <div className="absolute -left-5 -top-5 h-full w-full rounded-[2rem] border border-amber-200/15" />
+            <div className="absolute -left-5 -top-5 h-full w-full rounded-[2rem] border border-[#d8a7b1]/20" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-slate-900">
               <Image
                 src="/hero/hero.jpg"
@@ -148,7 +148,7 @@ export default function Home() {
                 <p className="text-xs uppercase tracking-[0.24em] text-white/70">
                   {isEnglish ? "Est. 14 July 2025" : "ចាប់ផ្តើម 14 កក្កដា 2025"}
                 </p>
-                <span className="text-2xl text-amber-200">♡</span>
+                <span className="text-2xl text-[#e7b5bd]">♡</span>
               </div>
             </div>
           </motion.div>
@@ -159,7 +159,7 @@ export default function Home() {
         <div className="mx-auto max-w-7xl">
           <div className="mb-9 flex items-end justify-between">
             <div>
-              <p className="mb-3 text-xs uppercase tracking-[0.28em] text-amber-200">
+              <p className="mb-3 text-xs uppercase tracking-[0.28em] text-[#d8a7b1]">
                 {isEnglish ? "Featured collections" : "បណ្ដុំពិសេស"}
               </p>
               <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
@@ -168,7 +168,7 @@ export default function Home() {
             </div>
             <Link
               href="/gallery"
-              className="hidden text-sm text-slate-400 transition hover:text-amber-200 sm:block"
+              className="hidden text-sm text-slate-400 transition-colors hover:text-[#e7b5bd] sm:block"
             >
               {isEnglish ? "View all →" : "មើលទាំងអស់ →"}
             </Link>
@@ -194,7 +194,7 @@ export default function Home() {
                     {item.index}
                   </span>
                   <div className="absolute bottom-5 left-5 right-5">
-                    <p className="mb-2 text-xs uppercase tracking-[0.18em] text-amber-200">
+                    <p className="mb-2 text-xs uppercase tracking-[0.18em] text-[#d8a7b1]">
                       {isEnglish ? item.enMeta : item.kmMeta}
                     </p>
                     <h3 className="text-2xl font-semibold">
@@ -211,16 +211,21 @@ export default function Home() {
       <RomanticSections />
 
       <footer className="px-5 py-10 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-slate-500">
-          <p className="max-w-[70%]">
-            {isEnglish
-              ? "Ty Ratter & Chem Soklang"
-              : "ទី រ៉ាត់ទ័រ & ជីម សុខឡាង"} · {isEnglish ? "Personal Archive" : "អង្គារផ្ទាល់ខ្លួន"}
-          </p>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 border-t border-white/10 pt-8">
+          <div>
+            <p className="text-sm font-medium text-[#f8f5f0]">
+              Our Memories
+            </p>
+            <p className="mt-1 text-xs text-[#d8a7b1]">
+              {isEnglish
+                ? "Every Moment, Our Story"
+                : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
+            </p>
+          </div>
           <button
             type="button"
             onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d4af37]/30 text-[#f5d77a]"
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d8a7b1]/35 text-[#e7b5bd] transition-colors hover:bg-rose-200/10"
             aria-label={isEnglish ? "Back to top" : "ត្រឡប់ទៅខាងលើ"}
           >
             ↑

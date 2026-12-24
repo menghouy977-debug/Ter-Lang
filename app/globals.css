@@ -18,7 +18,7 @@
 
 html {
   scroll-behavior: smooth;
-  background: #0b0b0f;
+  background: #100d12;
 }
 
 body {
@@ -37,12 +37,12 @@ html:lang(km) body {
 }
 
 ::selection {
-  background: rgba(212, 175, 55, 0.28);
+  background: rgba(216, 167, 177, 0.28);
   color: #f8f5f0;
 }
 
 :focus-visible {
-  outline: 2px solid #f5d77a;
+  outline: 2px solid #edc5cb;
   outline-offset: 4px;
 }
 

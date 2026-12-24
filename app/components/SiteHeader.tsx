@@ -7,10 +7,10 @@ import { useLanguage } from "./LanguageContext";
 
 const links = [
   { href: "/", km: "ទំព័រដើម", en: "Home" },
-  { href: "/gallery", km: "វិចិត្រសាល", en: "Gallery" },
-  { href: "/events", km: "ព្រឹត្តិការណ៍", en: "Events" },
-  { href: "/about", km: "អំពីពួកយើង", en: "Our Story" },
-  { href: "/contact", km: "ទំនាក់ទំនង", en: "Contact" },
+  { href: "/gallery", km: "អនុស្សាវរីយ៍", en: "Memories" },
+  { href: "/events", km: "ពេលវេលារបស់យើង", en: "Our Moments" },
+  { href: "/about", km: "រឿងរ៉ាវរបស់យើង", en: "Our Story" },
+  { href: "/contact", km: "ទាក់ទងមកយើង", en: "Say Hello" },
 ];
 
 export default function SiteHeader() {
@@ -21,17 +21,17 @@ export default function SiteHeader() {
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d12]/85 backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
         <Link href="/" className="group flex items-center gap-3">
-          <span className="grid h-10 w-10 place-items-center rounded-full border border-amber-200/30 bg-amber-200/10 text-lg">
-            TM
+          <span className="grid h-10 w-10 place-items-center rounded-full border border-[#d8a7b1]/35 bg-gradient-to-br from-rose-200/15 to-amber-100/10 font-serif text-xl text-[#f3cbd1]">
+            ♡
           </span>
           <span>
-            <span className="block text-sm font-semibold tracking-[0.18em] text-white">
-              {language === "km"
-                ? "ទី រ៉ាត់ទ័រ & ជីម សុខឡាង"
-                : "Ty Ratter & Chem Soklang"}
+            <span className="block text-sm font-semibold tracking-[0.08em] text-[#fff7f4] sm:text-base">
+              Our Memories
             </span>
-            <span className="block text-[10px] uppercase tracking-[0.28em] text-slate-400">
-              Personal Archive
+            <span className="block text-[9px] tracking-[0.08em] text-[#d8a7b1] sm:text-[10px] sm:tracking-[0.16em]">
+              {language === "km"
+                ? "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"
+                : "Every Moment, Our Story"}
             </span>
           </span>
         </Link>
@@ -41,7 +41,7 @@ export default function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-slate-300 transition hover:text-amber-200"
+              className="text-sm text-slate-300 transition-colors duration-300 hover:text-[#e8b3bd]"
             >
               {language === "km" ? link.km : link.en}
             </Link>

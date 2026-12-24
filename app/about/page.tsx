@@ -26,7 +26,7 @@ export default function AboutPage() {
           <h1 className="mb-5 text-4xl font-bold tracking-wide sm:text-6xl">
             {isEnglish ? "About " : "អំពី "}
             <span className="bg-gradient-to-r from-rose-200 via-pink-300 to-amber-200 bg-clip-text text-transparent">
-              {isEnglish ? "Our Memories" : "Photo Engage"}
+            {isEnglish ? "Our Memories" : "អនុស្សាវរីយ៍របស់យើង"}
             </span>
           </h1>
 
@@ -64,8 +64,8 @@ export default function AboutPage() {
 
             <p>
               {isEnglish
-                ? "This website is more than a place to store photographs. It is a place to preserve memories and feelings, and to remember someone who holds a truly special place in my life."
-                : "កម្មវិធីនេះមិនមែនគ្រាន់តែជាកន្លែង សម្រាប់រក្សាទុករូបថតនោះទេ។ វាជាកន្លែងសម្រាប់រក្សាទុកអនុស្សាវរីយ៍ រក្សាទុកអារម្មណ៍ និងរំលឹកពីមនុស្សដែលខ្ញុំស្រឡាញ់ មនុស្សម្នាក់ដែលមានអត្ថន័យយ៉ាងពិសេស ក្នុងជីវិតរបស់ខ្ញុំ។"}
+                ? "This website is more than a collection of photographs. It is a little home for our memories, the feelings tied to them, and the person who holds a special place in my heart."
+                : "គេហទំព័រនេះមិនមែនគ្រាន់តែជាបណ្ដុំរូបថតនោះទេ។ វាជាកន្លែងតូចមួយសម្រាប់អនុស្សាវរីយ៍ អារម្មណ៍ដែលភ្ជាប់ជាមួយពួកវា និងមនុស្សដែលមានកន្លែងពិសេសក្នុងបេះដូងរបស់ខ្ញុំ។"}
             </p>
 
           </div>
@@ -117,7 +117,13 @@ export default function AboutPage() {
               : "រូបថតអាចរសាត់តាមពេលវេលា តែអនុស្សាវរីយ៍នៅតែមានន័យ។"}
           </p>
           <p className="mt-3 text-xs text-gray-600">
-            © · Our memories, forever
+            <span className="font-medium text-[#f8f5f0]">Our Memories</span>
+            <span className="mx-2 text-rose-300/60">·</span>
+            <span className="text-rose-200/80">
+              {isEnglish
+                ? "Every Moment, Our Story"
+                : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
+            </span>
           </p>
         </footer>
 

@@ -29,8 +29,14 @@ const khmer = Noto_Sans_Khmer({
 });
 
 export const metadata: Metadata = {
-  title: "Our Memories",
-  description: "A beautiful collection of our memories together.",
+  title: "Our Memories | Every Moment, Our Story",
+  description:
+    "A personal home for the moments, laughter, and memories we cherish together.",
+  openGraph: {
+    title: "Our Memories",
+    description: "Every Moment, Our Story.",
+    type: "website",
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

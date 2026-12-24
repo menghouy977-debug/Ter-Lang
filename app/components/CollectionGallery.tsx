@@ -21,17 +21,17 @@ export default function CollectionGallery({
   const [index, setIndex] = useState(0);
 
   return (
-    <main className="min-h-screen bg-[#0b0b0f] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
+    <main className="min-h-screen bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <Link
           href="/gallery"
-          className="text-sm text-[#a9a9b3] transition hover:text-[#f5d77a]"
+          className="text-sm text-[#cbbdc3] transition-colors hover:text-[#edc5cb]"
         >
           ← {isEnglish ? "Back to gallery" : "ត្រឡប់ទៅវិចិត្រសាល"}
         </Link>
 
         <header className="mb-10 mt-8">
-          <p className="mb-3 text-xs uppercase tracking-[0.28em] text-[#d4af37]">
+          <p className="mb-3 text-xs uppercase tracking-[0.28em] text-[#d8a7b1]">
             {isEnglish ? "Memory collection" : "បណ្ដុំនៃអនុស្សាវរីយ៍"}
           </p>
           <h1 className="font-serif text-5xl font-semibold sm:text-6xl">
