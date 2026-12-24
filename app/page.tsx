@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
+import { useLanguage } from "./components/LanguageContext";
 
 export default function Home() {
+  const { language } = useLanguage();
   const startDate = new Date("2025-07-14T00:00:00");
 
   const [timeTogether, setTimeTogether] = useState({
@@ -60,28 +62,28 @@ export default function Home() {
 
       {/* Navigation */}
 <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/30 border-b border-white/10 flex flex-col md:flex-row justify-between items-center px-6 md:px-10 py-6 gap-4">        <h1 className="text-xl md:text-3xl font-bold text-blue-400">
-          📸 អនុស្សាវរីយ៍របស់ពួកយើង
+          {language === "km" ? "📸 អនុស្សាវរីយ៍របស់ពួកយើង" : "📸 Our Memories"}
         </h1>
 
         <div className="flex flex-wrap justify-center gap-4 text-sm md:text-base">
           <Link href="/" className="hover:text-blue-400">
-            ទំព័រដើម
+            {language === "km" ? "ទំព័រដើម" : "Home"}
           </Link>
 
           <Link href="/gallery" className="hover:text-blue-400">
-            វិចិត្រសាល
+            {language === "km" ? "វិចិត្រសាល" : "Gallery"}
           </Link>
 
           <Link href="/events" className="hover:text-blue-400">
-            ព្រឹត្តិការណ៍
+            {language === "km" ? "ព្រឹត្តិការណ៍" : "Events"}
           </Link>
 
           <Link href="/about" className="hover:text-blue-400">
-            អំពីយើង
+            {language === "km" ? "អំពីយើង" : "About"}
           </Link>
 
           <Link href="/contact" className="hover:text-blue-400">
-            ទំនាក់ទំនង
+            {language === "km" ? "ទំនាក់ទំនង" : "Contact"}
           </Link>
         </div>
       </nav>
@@ -94,7 +96,7 @@ export default function Home() {
         className="relative z-10 text-center py-16 md:py-24 px-4"
       >
         <h1 className="text-4xl md:text-7xl font-bold text-white drop-shadow-[0_0_25px_rgba(255,0,120,0.9)]">
-          អនុស្សាវរីយ៍របស់ពួកយើង ❤️
+          {language === "km" ? "អនុស្សាវរីយ៍របស់ពួកយើង" : "Our Memories"} ❤️
         </h1>
 
         <p className="text-lg md:text-2xl text-gray-300 mt-6">
@@ -102,7 +104,9 @@ export default function Home() {
         </p>
 
         <p className="text-sm md:text-lg text-gray-400 mt-4">
-          រក្សាទុកគ្រប់ពេលវេលាពិសេសៗនៃដំណើរជីវិតរបស់ពួកយើង។
+          {language === "km"
+            ? "រក្សាទុកគ្រប់ពេលវេលាពិសេសៗនៃដំណើរជីវិតរបស់ពួកយើង។"
+            : "Saving every special moment in our journey together."}
         </p>
 
         <motion.div
@@ -129,7 +133,9 @@ export default function Home() {
           className="max-w-6xl mx-auto bg-white/10 backdrop-blur-lg rounded-3xl p-8 shadow-2xl"
         >
           <h2 className="text-3xl md:text-4xl font-bold text-center mb-3">
-            ❤️ ចាប់តាំងពីពួកយើងបានជួបគ្នា
+            ❤️ {language === "km"
+              ? "ចាប់តាំងពីពួកយើងបានជួបគ្នា"
+              : "Since We Met"}
           </h2>
 
           <p className="text-center text-gray-300 mb-8">
@@ -139,32 +145,32 @@ export default function Home() {
           <div className="grid grid-cols-2 md:grid-cols-6 gap-4 text-center">
             {[
               {
-                label: "ឆ្នាំ",
+                label: language === "km" ? "ឆ្នាំ" : "Years",
                 value: timeTogether.years,
                 color: "text-pink-400",
               },
               {
-                label: "ខែ",
+                label: language === "km" ? "ខែ" : "Months",
                 value: timeTogether.months,
                 color: "text-purple-400",
               },
               {
-                label: "ថ្ងៃ",
+                label: language === "km" ? "ថ្ងៃ" : "Days",
                 value: timeTogether.days,
                 color: "text-blue-400",
               },
               {
-                label: "ម៉ោង",
+                label: language === "km" ? "ម៉ោង" : "Hours",
                 value: timeTogether.hours,
                 color: "text-green-400",
               },
               {
-                label: "នាទី",
+                label: language === "km" ? "នាទី" : "Minutes",
                 value: timeTogether.minutes,
                 color: "text-yellow-400",
               },
               {
-                label: "វិនាទី",
+                label: language === "km" ? "វិនាទី" : "Seconds",
                 value: timeTogether.seconds,
                 color: "text-red-400",
               },
@@ -191,7 +197,7 @@ export default function Home() {
       {/* Featured Memories */}
       <section className="relative z-10 max-w-6xl mx-auto px-6 pb-20">
         <h2 className="text-3xl md:text-4xl font-bold mb-8 text-center">
-          អនុស្សាវរីយ៍ពិសេសៗ
+          {language === "km" ? "អនុស្សាវរីយ៍ពិសេសៗ" : "Special Memories"}
         </h2>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -208,17 +214,21 @@ export default function Home() {
             />
 
             <div className="p-5">
-              <h3 className="text-2xl font-bold">🌴 ដំណើរកម្សាន្ត</h3>
+              <h3 className="text-2xl font-bold">
+                {language === "km" ? "🌴 ដំណើរកម្សាន្ត" : "🌴 Trips"}
+              </h3>
 
               <p className="text-gray-300 mt-2 mb-4">
-                ដំណើរកម្សាន្ត និងសកម្មភាពដ៏រីករាយ។
+                {language === "km"
+                  ? "ដំណើរកម្សាន្ត និងសកម្មភាពដ៏រីករាយ។"
+                  : "Trips and joyful activities we shared."}
               </p>
 
               <Link
                 href="/gallery/trip"
                 className="inline-block bg-gradient-to-r from-blue-500 to-purple-600 px-5 py-2 rounded-xl font-semibold hover:scale-105 transition"
               >
-                មើលរូបភាព
+                {language === "km" ? "មើលរូបភាព" : "View Photos"}
               </Link>
             </div>
           </motion.div>
@@ -236,17 +246,21 @@ export default function Home() {
             />
 
             <div className="p-5">
-              <h3 className="text-2xl font-bold">🎓 បញ្ចប់ការសិក្សា</h3>
+              <h3 className="text-2xl font-bold">
+                {language === "km" ? "🎓 បញ្ចប់ការសិក្សា" : "🎓 Graduation"}
+              </h3>
 
               <p className="text-gray-300 mt-2 mb-4">
-                អនុស្សាវរីយ៍នៃថ្ងៃបញ្ចប់ការសិក្សា និងភាពជោគជ័យ។
+                {language === "km"
+                  ? "អនុស្សាវរីយ៍នៃថ្ងៃបញ្ចប់ការសិក្សា និងភាពជោគជ័យ។"
+                  : "Memories of our graduation day and achievements."}
               </p>
 
               <Link
                 href="/gallery/graduation"
                 className="inline-block bg-gradient-to-r from-blue-500 to-purple-600 px-5 py-2 rounded-xl font-semibold hover:scale-105 transition"
               >
-                មើលរូបភាព
+                {language === "km" ? "មើលរូបភាព" : "View Photos"}
               </Link>
             </div>
           </motion.div>
@@ -264,17 +278,21 @@ export default function Home() {
             />
 
             <div className="p-5">
-              <h3 className="text-2xl font-bold">🌟 អនាគតរួមគ្នា</h3>
+              <h3 className="text-2xl font-bold">
+                {language === "km" ? "🌟 អនាគតរួមគ្នា" : "🌟 Our Future"}
+              </h3>
 
               <p className="text-gray-300 mt-2 mb-4">
-                កសាងក្ដីសុបិន សម្រេចគោលដៅ និងបង្កើតអនុស្សាវរីយ៍ថ្មីៗជាមួយគ្នា។
+                {language === "km"
+                  ? "កសាងក្ដីសុបិន សម្រេចគោលដៅ និងបង្កើតអនុស្សាវរីយ៍ថ្មីៗជាមួយគ្នា។"
+                  : "Building dreams, reaching goals, and creating new memories together."}
               </p>
 
               <Link
                 href="/gallery/future"
                 className="inline-block bg-gradient-to-r from-blue-500 to-purple-600 px-5 py-2 rounded-xl font-semibold hover:scale-105 transition"
               >
-                មើលរូបភាព
+                {language === "km" ? "មើលរូបភាព" : "View Photos"}
               </Link>
             </div>
           </motion.div>
@@ -291,7 +309,9 @@ export default function Home() {
         className="relative z-10 text-center py-10 border-t border-gray-800"
       >
         <p className="text-gray-400">
-          ❤️ អនុស្សាវរីយ៍របស់ពួកយើង • ទី រ៉ាត់ទ័រ & ជីម សុខឡាង
+          ❤️ {language === "km"
+            ? "អនុស្សាវរីយ៍របស់ពួកយើង"
+            : "Our Memories"} • ទី រ៉ាត់ទ័រ & ជីម សុខឡាង
         </p>
       </motion.footer>
     </main>

@@ -1,4 +1,11 @@
+"use client";
+
+import { useLanguage } from "../components/LanguageContext";
+
 export default function AboutPage() {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#080808] px-5 py-16 text-white sm:px-10">
 
@@ -13,18 +20,20 @@ export default function AboutPage() {
           <div className="mb-6 text-4xl">♡</div>
 
           <p className="mb-4 text-xs uppercase tracking-[0.5em] text-rose-300">
-            OUR STORY • OUR MEMORIES
+            {isEnglish ? "OUR STORY • OUR MEMORIES" : "រឿងរ៉ាវរបស់យើង • អនុស្សាវរីយ៍"}
           </p>
 
           <h1 className="mb-5 text-4xl font-bold tracking-wide sm:text-6xl">
-            អំពី{" "}
+            {isEnglish ? "About " : "អំពី "}
             <span className="bg-gradient-to-r from-rose-200 via-pink-300 to-amber-200 bg-clip-text text-transparent">
-              Photo Engage
+              {isEnglish ? "Our Memories" : "Photo Engage"}
             </span>
           </h1>
 
           <p className="text-sm tracking-widest text-gray-400 sm:text-base">
-            អនុស្សាវរីយ៍របស់យើង ដែលនឹងនៅក្នុងបេះដូងជានិច្ច
+            {isEnglish
+              ? "Our memories, forever kept close to our hearts"
+              : "អនុស្សាវរីយ៍របស់យើង ដែលនឹងនៅក្នុងបេះដូងជានិច្ច"}
           </p>
 
           <div className="mx-auto mt-8 h-px w-28 bg-gradient-to-r from-transparent via-rose-300 to-transparent" />
@@ -42,30 +51,21 @@ export default function AboutPage() {
           <div className="space-y-8 text-base leading-9 text-gray-300 sm:text-lg sm:leading-10">
 
             <p>
-              រូបថតនីមួយៗ មានរឿងរ៉ាវ និងអនុស្សាវរីយ៍
-              ដែលមិនអាចបំភ្លេចបាន។ រាល់ស្នាមញញឹម
-              រាល់ពេលវេលាដែលយើងបាននៅក្បែរគ្នា
-              និងរាល់ថ្ងៃដែលយើងធ្លាប់មានគ្នា
-              សុទ្ធតែជាផ្នែកមួយនៃរឿងរ៉ាវដ៏ស្រស់ស្អាត
-              ដែលខ្ញុំនឹងរក្សាទុកក្នុងបេះដូងជានិច្ច។
+              {isEnglish
+                ? "Every photograph holds a story and a memory that cannot be forgotten. Every smile, every moment beside one another, and every day we shared is part of a beautiful story I will keep in my heart forever."
+                : "រូបថតនីមួយៗ មានរឿងរ៉ាវ និងអនុស្សាវរីយ៍ ដែលមិនអាចបំភ្លេចបាន។ រាល់ស្នាមញញឹម រាល់ពេលវេលាដែលយើងបាននៅក្បែរគ្នា និងរាល់ថ្ងៃដែលយើងធ្លាប់មានគ្នា សុទ្ធតែជាផ្នែកមួយនៃរឿងរ៉ាវដ៏ស្រស់ស្អាត ដែលខ្ញុំនឹងរក្សាទុកក្នុងបេះដូងជានិច្ច។"}
             </p>
 
             <p>
-              ទោះបីពេលវេលាបានកន្លងផុតទៅក៏ដោយ
-              អនុស្សាវរីយ៍ទាំងនោះនៅតែមានន័យសម្រាប់ខ្ញុំ។
-              ពេលខ្លះ រូបថតមួយសន្លឹកអាចនាំឱ្យខ្ញុំ
-              នឹកឃើញដល់មនុស្សដែលខ្ញុំស្រឡាញ់
-              ស្នាមញញឹមរបស់អូន និងពេលវេលា
-              ដែលខ្ញុំប្រាថ្នាថាអាចត្រឡប់ទៅវិញបាន។
+              {isEnglish
+                ? "Even as time passes, those memories remain meaningful. Sometimes a single photograph brings back the person I love, the smile that lights up my day, and moments I wish could happen again."
+                : "ទោះបីពេលវេលាបានកន្លងផុតទៅក៏ដោយ អនុស្សាវរីយ៍ទាំងនោះនៅតែមានន័យសម្រាប់ខ្ញុំ។ ពេលខ្លះ រូបថតមួយសន្លឹកអាចនាំឱ្យខ្ញុំ នឹកឃើញដល់មនុស្សដែលខ្ញុំស្រឡាញ់ ស្នាមញញឹមរបស់អូន និងពេលវេលា ដែលខ្ញុំប្រាថ្នាថាអាចត្រឡប់ទៅវិញបាន។"}
             </p>
 
             <p>
-              កម្មវិធីនេះមិនមែនគ្រាន់តែជាកន្លែង
-              សម្រាប់រក្សាទុករូបថតនោះទេ។
-              វាជាកន្លែងសម្រាប់រក្សាទុកអនុស្សាវរីយ៍
-              រក្សាទុកអារម្មណ៍ និងរំលឹកពីមនុស្សដែលខ្ញុំស្រឡាញ់
-              មនុស្សម្នាក់ដែលមានអត្ថន័យយ៉ាងពិសេស
-              ក្នុងជីវិតរបស់ខ្ញុំ។
+              {isEnglish
+                ? "This website is more than a place to store photographs. It is a place to preserve memories and feelings, and to remember someone who holds a truly special place in my life."
+                : "កម្មវិធីនេះមិនមែនគ្រាន់តែជាកន្លែង សម្រាប់រក្សាទុករូបថតនោះទេ។ វាជាកន្លែងសម្រាប់រក្សាទុកអនុស្សាវរីយ៍ រក្សាទុកអារម្មណ៍ និងរំលឹកពីមនុស្សដែលខ្ញុំស្រឡាញ់ មនុស្សម្នាក់ដែលមានអត្ថន័យយ៉ាងពិសេស ក្នុងជីវិតរបស់ខ្ញុំ។"}
             </p>
 
           </div>
@@ -78,13 +78,21 @@ export default function AboutPage() {
             </div>
 
             <p className="text-xl font-semibold leading-10 text-rose-100 sm:text-2xl sm:leading-[3rem]">
-              យើងនឹងនៅក្បែរគ្នាជានិច្ច
+              {isEnglish
+                ? "We will always be close to one another"
+                : "យើងនឹងនៅក្បែរគ្នាជានិច្ច"}
               <br />
-              មិនថាយើងទៅដល់ទីណាក៏ដោយ
+              {isEnglish
+                ? "No matter where life takes us"
+                : "មិនថាយើងទៅដល់ទីណាក៏ដោយ"}
               <br />
-              បេះដូងខ្ញុំនៅតែនឹករលឹកអូន
+              {isEnglish
+                ? "My heart will always remember you"
+                : "បេះដូងខ្ញុំនៅតែនឹករលឹកអូន"}
               <br />
-              ហើយខ្ញុំនឹងចងចាំអូនតែម្នាក់គត់។
+              {isEnglish
+                ? "And I will cherish you always"
+                : "ហើយខ្ញុំនឹងចងចាំអូនតែម្នាក់គត់។"}
             </p>
 
             <p className="mt-6 text-sm italic tracking-wider text-gray-400">
@@ -104,7 +112,9 @@ export default function AboutPage() {
         {/* Footer */}
         <footer className="mt-10 text-center">
           <p className="text-sm text-gray-500">
-            រូបថតអាចរសាត់តាមពេលវេលា តែអនុស្សាវរីយ៍នៅតែមានន័យ។
+            {isEnglish
+              ? "Photographs may fade with time, but memories remain meaningful."
+              : "រូបថតអាចរសាត់តាមពេលវេលា តែអនុស្សាវរីយ៍នៅតែមានន័យ។"}
           </p>
           <p className="mt-3 text-xs text-gray-600">
             © · Our memories, forever
