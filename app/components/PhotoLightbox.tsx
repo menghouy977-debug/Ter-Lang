@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 
 export type LightboxPhoto = {
@@ -21,10 +22,6 @@ export default function PhotoLightbox({
   onClose: () => void;
 }) {
   const [index, setIndex] = useState(initialIndex);
-
-  useEffect(() => {
-    setIndex(initialIndex);
-  }, [initialIndex, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -79,9 +76,12 @@ export default function PhotoLightbox({
           className="relative max-h-[78vh] max-w-5xl"
           onClick={(event) => event.stopPropagation()}
         >
-          <img
+          <Image
             src={photo.src}
             alt={photo.alt}
+            width={1600}
+            height={1200}
+            sizes="(max-width: 768px) calc(100vw - 2rem), 80vw"
             className="max-h-[78vh] max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl"
           />
           {photo.caption && (

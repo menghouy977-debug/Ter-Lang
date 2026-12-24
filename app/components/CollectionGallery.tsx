@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import PhotoLightbox, { LightboxPhoto } from "./PhotoLightbox";
@@ -53,10 +54,11 @@ export default function CollectionGallery({
               aria-label={photo.alt}
             >
               <div className="relative h-72 overflow-hidden sm:h-80 lg:h-[520px]">
-                <img
+                <Image
                   src={photo.src}
                   alt={photo.alt}
-                  loading="lazy"
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 58vw"
                   className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/70 via-transparent to-transparent" />
@@ -70,6 +72,7 @@ export default function CollectionGallery({
       </div>
 
       <PhotoLightbox
+        key={`${open}-${index}`}
         photos={photos}
         initialIndex={index}
         open={open}

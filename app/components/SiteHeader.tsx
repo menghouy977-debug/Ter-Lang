@@ -8,6 +8,7 @@ import { useLanguage } from "./LanguageContext";
 const links = [
   { href: "/", km: "ទំព័រដើម", en: "Home" },
   { href: "/gallery", km: "វិចិត្រសាល", en: "Gallery" },
+  { href: "/events", km: "ព្រឹត្តិការណ៍", en: "Events" },
   { href: "/about", km: "អំពីពួកយើង", en: "Our Story" },
   { href: "/contact", km: "ទំនាក់ទំនង", en: "Contact" },
 ];
@@ -53,6 +54,7 @@ export default function SiteHeader() {
           className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 md:hidden"
           aria-label={menuOpen ? "Close navigation" : "Open navigation"}
           aria-expanded={menuOpen}
+          aria-controls={menuOpen ? "mobile-navigation" : undefined}
         >
           <motion.span
             animate={menuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
@@ -75,6 +77,7 @@ export default function SiteHeader() {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
+            id="mobile-navigation"
             className="overflow-hidden border-t border-white/10 bg-[#0b0d12] md:hidden"
             aria-label="Mobile navigation"
           >

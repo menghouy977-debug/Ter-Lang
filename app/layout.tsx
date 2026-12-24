@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Cormorant_Garamond, Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google";
+import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
@@ -35,15 +36,17 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="en"
+      lang="km"
       className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} ${khmer.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <LanguageProvider>
-          <SiteHeader />
-          <LanguageSwitcher />
-          {children}
-        </LanguageProvider>
+        <MotionConfig reducedMotion="user">
+          <LanguageProvider>
+            <SiteHeader />
+            <LanguageSwitcher />
+            {children}
+          </LanguageProvider>
+        </MotionConfig>
       </body>
     </html>
   );

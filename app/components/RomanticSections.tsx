@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 
@@ -25,11 +26,11 @@ export default function RomanticSections() {
   const [letterOpen, setLetterOpen] = useState(false);
   const [surpriseOpen, setSurpriseOpen] = useState(false);
   const [surpriseIndex, setSurpriseIndex] = useState(0);
-  const [dayIndex, setDayIndex] = useState(0);
   const [time, setTime] = useState({
     years: 0,
     months: 0,
     days: 0,
+    dayIndex: 0,
     hours: 0,
     minutes: 0,
     seconds: 0,
@@ -58,6 +59,7 @@ export default function RomanticSections() {
         years,
         months,
         days,
+        dayIndex: Math.floor(now.getTime() / 86_400_000) % 3,
         hours: now.getHours(),
         minutes: now.getMinutes(),
         seconds: now.getSeconds(),
@@ -67,10 +69,6 @@ export default function RomanticSections() {
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    setDayIndex(Math.floor(Date.now() / 86_400_000) % 3);
   }, []);
 
   const units = [
@@ -87,7 +85,7 @@ export default function RomanticSections() {
     { src: "/images1/graduation.jpg", en: "A milestone celebrated", km: "ថ្ងៃគោលដៅដែលបានរស់រាន" },
     { src: "/images2/future.jpg", en: "A future imagined", km: "អនាគតដែលយើងសុបិន" },
   ];
-  const memory = memories[dayIndex];
+  const memory = memories[time.dayIndex];
 
   return (
     <>
@@ -125,9 +123,12 @@ export default function RomanticSections() {
         <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
           <article className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#15151b]">
             <div className="grid md:grid-cols-[0.9fr_1.1fr]">
-              <img
+              <Image
                 src={memory.src}
                 alt={isEnglish ? memory.en : memory.km}
+                width={960}
+                height={1280}
+                sizes="(max-width: 768px) 100vw, 45vw"
                 className="h-72 w-full object-cover md:h-full"
               />
               <div className="flex flex-col justify-center p-8">

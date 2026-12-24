@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useLanguage } from "../components/LanguageContext";
@@ -60,9 +61,11 @@ export default function GalleryPage() {
                 className="block w-full text-left"
               >
                 <div className="relative h-72 overflow-hidden md:h-[430px]">
-                  <img
+                  <Image
                     src={gallery.image}
                     alt={gallery.title}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/85 via-transparent to-transparent" />
@@ -85,6 +88,7 @@ export default function GalleryPage() {
       </div>
 
       <PhotoLightbox
+        key={`${lightboxOpen}-${lightboxIndex}`}
         photos={photos}
         initialIndex={lightboxIndex}
         open={lightboxOpen}

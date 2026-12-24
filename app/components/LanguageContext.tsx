@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 export type Language = "km" | "en";
 
@@ -11,23 +11,45 @@ type LanguageContextValue = {
 
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguageState] = useState<Language>("km");
+const LANGUAGE_CHANGE_EVENT = "language-change";
 
-  useEffect(() => {
-    const savedLanguage = window.localStorage.getItem("language");
-    if (savedLanguage === "en" || savedLanguage === "km") {
-      setLanguageState(savedLanguage);
-    }
-  }, []);
+function getLanguageSnapshot(): Language {
+  const savedLanguage = window.localStorage.getItem("language");
+  return savedLanguage === "en" || savedLanguage === "km" ? savedLanguage : "km";
+}
+
+function getServerLanguageSnapshot(): Language {
+  return "km";
+}
+
+function subscribeToLanguage(callback: () => void) {
+  const handleStorage = (event: StorageEvent) => {
+    if (event.key === "language" || event.key === null) callback();
+  };
+
+  window.addEventListener("storage", handleStorage);
+  window.addEventListener(LANGUAGE_CHANGE_EVENT, callback);
+
+  return () => {
+    window.removeEventListener("storage", handleStorage);
+    window.removeEventListener(LANGUAGE_CHANGE_EVENT, callback);
+  };
+}
+
+export function LanguageProvider({ children }: { children: React.ReactNode }) {
+  const language = useSyncExternalStore(
+    subscribeToLanguage,
+    getLanguageSnapshot,
+    getServerLanguageSnapshot,
+  );
 
   useEffect(() => {
     document.documentElement.lang = language === "km" ? "km" : "en";
   }, [language]);
 
   const setLanguage = (nextLanguage: Language) => {
-    setLanguageState(nextLanguage);
     window.localStorage.setItem("language", nextLanguage);
+    window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
   };
 
   return (

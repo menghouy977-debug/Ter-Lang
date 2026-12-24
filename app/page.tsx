@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
@@ -133,11 +134,13 @@ export default function Home() {
           >
             <div className="absolute -left-5 -top-5 h-full w-full rounded-[2rem] border border-amber-200/15" />
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-slate-900">
-              <img
+              <Image
                 src="/hero/hero.jpg"
                 alt={isEnglish
                   ? "Ty Ratter and Chem Soklang"
                   : "ទី រ៉ាត់ទ័រ និង ជីម សុខឡាង"}
+                fill
+                sizes="(max-width: 1024px) 100vw, 50vw"
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/70 via-transparent to-transparent" />
@@ -179,9 +182,11 @@ export default function Home() {
                 className="group overflow-hidden rounded-2xl border border-white/10 bg-[#11141b]"
               >
                 <div className="relative aspect-[4/5] overflow-hidden">
-                  <img
+                  <Image
                     src={item.image}
                     alt={isEnglish ? item.enTitle : item.kmTitle}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/90 via-transparent to-transparent" />
