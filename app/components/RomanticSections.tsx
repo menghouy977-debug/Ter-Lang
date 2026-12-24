@@ -2,21 +2,13 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import {
-  FEATURED_COUPLE_PHOTO,
   formatStoryDate,
   loveLetter,
   RELATIONSHIP_START_DATE,
 } from "../data/story";
-
-const memories = [
-  { src: "/images/trip.jpg", en: "A journey remembered", km: "ដំណើរដែលយើងចងចាំ" },
-  { src: "/images1/graduation.jpg", en: "A milestone celebrated", km: "ពេលវេលាសំខាន់ដែលយើងបានអបអរ" },
-  { src: FEATURED_COUPLE_PHOTO, en: "A moment together", km: "ពេលវេលារបស់យើងជាមួយគ្នា" },
-];
 
 export default function RomanticSections() {
   const { language } = useLanguage();
@@ -26,7 +18,6 @@ export default function RomanticSections() {
     years: 0,
     months: 0,
     days: 0,
-    dayIndex: 0,
     hours: 0,
     minutes: 0,
     seconds: 0,
@@ -55,11 +46,6 @@ export default function RomanticSections() {
         years,
         months,
         days,
-        dayIndex:
-          Math.floor(
-            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) /
-              86_400_000,
-          ) % memories.length,
         hours: now.getHours(),
         minutes: now.getMinutes(),
         seconds: now.getSeconds(),
@@ -79,8 +65,6 @@ export default function RomanticSections() {
     { label: isEnglish ? "Minutes" : "នាទី", value: time.minutes },
     { label: isEnglish ? "Seconds" : "វិនាទី", value: time.seconds },
   ];
-
-  const memory = memories[time.dayIndex];
 
   return (
     <>
@@ -117,34 +101,7 @@ export default function RomanticSections() {
       </section>
 
       <section className="px-5 py-16 sm:px-8 lg:px-10">
-        <div className="mx-auto grid max-w-7xl gap-6 lg:grid-cols-2">
-          <article className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#15151b]">
-            <div className="grid md:grid-cols-[0.9fr_1.1fr]">
-              <Image
-                src={memory.src}
-                alt={isEnglish ? memory.en : memory.km}
-                width={960}
-                height={1280}
-                sizes="(max-width: 768px) 100vw, 45vw"
-                className="h-72 w-full object-cover md:h-full"
-              />
-              <div className="flex flex-col justify-center p-8">
-                <p className="text-xs uppercase tracking-[0.25em] text-[#d8a7b1]">
-                  {isEnglish ? "Today's memory" : "អនុស្សាវរីយ៍ថ្ងៃនេះ"}
-                </p>
-                <h3 className="mt-4 font-serif text-3xl">
-                  {isEnglish ? memory.en : memory.km}
-                </h3>
-                <Link
-                  href="/gallery"
-                  className="mt-7 self-start rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition-colors hover:bg-rose-200/10"
-                >
-                  {isEnglish ? "Explore more memories" : "ស្វែងយល់អនុស្សាវរីយ៍បន្ថែម"} →
-                </Link>
-              </div>
-            </div>
-          </article>
-
+        <div className="mx-auto max-w-3xl">
           <article className="relative overflow-hidden rounded-[2rem] border border-[#d8a7b1]/20 bg-[#171319] p-8 text-center sm:p-12">
             <div className="absolute left-1/2 top-0 h-32 w-32 -translate-x-1/2 rounded-full bg-rose-300/10 blur-[55px]" />
             <p className="relative text-xs uppercase tracking-[0.25em] text-[#d8a7b1]">
