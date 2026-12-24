@@ -2,8 +2,10 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, motion, useScroll } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
+import ThemeToggle from "./ThemeToggle";
 
 const links = [
   { href: "/", km: "ទំព័រដើម", en: "Home" },
@@ -16,9 +18,11 @@ const links = [
 export default function SiteHeader() {
   const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const pathname = usePathname();
+  const { scrollYProgress } = useScroll();
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d12]/85 backdrop-blur-xl">
+    <header className="site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d12]/85 backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
         <Link href="/" className="group flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-full border border-[#d8a7b1]/35 bg-gradient-to-br from-rose-200/15 to-amber-100/10 font-serif text-xl text-[#f3cbd1]">
@@ -41,35 +45,55 @@ export default function SiteHeader() {
             <Link
               key={link.href}
               href={link.href}
-              className="text-sm text-slate-300 transition-colors duration-300 hover:text-[#e8b3bd]"
+              aria-current={
+                link.href === "/"
+                  ? pathname === "/" ? "page" : undefined
+                  : pathname === link.href || pathname.startsWith(`${link.href}/`)
+                    ? "page"
+                    : undefined
+              }
+              className={`text-sm transition-colors duration-300 hover:text-[#e8b3bd] ${
+                pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`))
+                  ? "text-[#e7b5bd]"
+                  : "text-slate-300"
+              }`}
             >
               {language === "km" ? link.km : link.en}
             </Link>
           ))}
         </nav>
 
-        <button
-          type="button"
-          onClick={() => setMenuOpen((open) => !open)}
-          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 md:hidden"
-          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-          aria-expanded={menuOpen}
-          aria-controls={menuOpen ? "mobile-navigation" : undefined}
-        >
-          <motion.span
-            animate={menuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
-            className="h-px w-5 bg-white"
-          />
-          <motion.span
-            animate={menuOpen ? { opacity: 0 } : { opacity: 1 }}
-            className="h-px w-5 bg-white"
-          />
-          <motion.span
-            animate={menuOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
-            className="h-px w-5 bg-white"
-          />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle />
+          <button
+            type="button"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 md:hidden"
+            aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={menuOpen}
+            aria-controls={menuOpen ? "mobile-navigation" : undefined}
+          >
+            <motion.span
+              animate={menuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
+              className="h-px w-5 bg-white"
+            />
+            <motion.span
+              animate={menuOpen ? { opacity: 0 } : { opacity: 1 }}
+              className="h-px w-5 bg-white"
+            />
+            <motion.span
+              animate={menuOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
+              className="h-px w-5 bg-white"
+            />
+          </button>
+        </div>
       </div>
+
+      <motion.div
+        aria-hidden="true"
+        className="pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-[#d8b576] via-[#edc5cb] to-[#d8b576]"
+        style={{ scaleX: scrollYProgress }}
+      />
 
       <AnimatePresence>
         {menuOpen && (
@@ -87,7 +111,18 @@ export default function SiteHeader() {
                   key={link.href}
                   href={link.href}
                   onClick={() => setMenuOpen(false)}
-                  className="border-b border-white/8 py-4 text-base text-slate-200"
+                  aria-current={
+                    link.href === "/"
+                      ? pathname === "/" ? "page" : undefined
+                      : pathname === link.href || pathname.startsWith(`${link.href}/`)
+                        ? "page"
+                        : undefined
+                  }
+                  className={`border-b border-white/8 py-4 text-base ${
+                    pathname === link.href || (link.href !== "/" && pathname.startsWith(`${link.href}/`))
+                      ? "text-[#e7b5bd]"
+                      : "text-slate-200"
+                  }`}
                 >
                   {language === "km" ? link.km : link.en}
                 </Link>

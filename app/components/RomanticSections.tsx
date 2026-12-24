@@ -183,7 +183,7 @@ export default function RomanticSections() {
             role="dialog"
             aria-modal="true"
             aria-label={isEnglish ? "Love letter" : "សំបុត្រស្នេហា"}
-            className="fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/90 px-5 backdrop-blur-xl"
+            className="love-letter-overlay fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/90 px-5 backdrop-blur-xl"
             onClick={() => setLetterOpen(false)}
           >
             <motion.article

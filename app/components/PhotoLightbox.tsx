@@ -63,7 +63,7 @@ export default function PhotoLightbox({
         role="dialog"
         aria-modal="true"
         aria-label={isEnglish ? "Photo viewer" : "កម្មវិធីមើលរូបថត"}
-        className="fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/95 px-4 py-16 backdrop-blur-xl"
+        className="photo-lightbox fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/95 px-4 py-16 backdrop-blur-xl"
         onClick={onClose}
       >
         <button

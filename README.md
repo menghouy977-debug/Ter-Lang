@@ -24,6 +24,8 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 Update `app/data/story.ts` to edit the relationship start date, add dated timeline milestones, or personalize the bilingual love letter. Timeline entries should use dates and photos from your own collection; use `public/` image paths for milestone and letter photos.
 
+The cinematic welcome is shown once per browser tab session. The header appearance switch saves the chosen theme, and the gallery search filters the existing memory collections.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

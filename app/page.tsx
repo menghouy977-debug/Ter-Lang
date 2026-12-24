@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useRef, useState } from "react";
+import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
 import RomanticSections from "./components/RomanticSections";
+import WelcomeExperience from "./components/WelcomeExperience";
 import {
   FEATURED_COUPLE_PHOTO,
   formatStoryDate,
@@ -46,6 +47,12 @@ export default function Home() {
   const { language } = useLanguage();
   const [daysTogether, setDaysTogether] = useState(0);
   const isEnglish = language === "en";
+  const heroRef = useRef<HTMLElement | null>(null);
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ["start start", "end start"],
+  });
+  const heroImageOffset = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
 
   useEffect(() => {
     const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
@@ -65,107 +72,126 @@ export default function Home() {
 
   return (
     <main className="min-h-screen bg-[#0b0d12] text-[#f4f1ea]">
-      <section className="relative overflow-hidden px-5 pb-16 pt-32 sm:px-8 lg:min-h-[780px] lg:px-10 lg:pb-24 lg:pt-36">
-        <div className="pointer-events-none absolute right-[-12rem] top-[-10rem] h-[32rem] w-[32rem] rounded-full bg-rose-300/[0.08] blur-[110px]" />
+      <WelcomeExperience />
+      <section
+        ref={heroRef}
+        className="cinematic-hero relative isolate flex min-h-[min(900px,100svh)] overflow-hidden bg-[#080d16] px-5 pb-24 pt-32 sm:px-8 lg:px-10 lg:pb-28 lg:pt-36"
+      >
+        <motion.div
+          aria-hidden="true"
+          className="absolute inset-x-0 -top-[12%] h-[124%]"
+          style={{ y: heroImageOffset }}
+        >
+          <Image
+            src={FEATURED_COUPLE_PHOTO}
+            alt=""
+            fill
+            priority
+            sizes="100vw"
+            className="hero-photo object-cover"
+          />
+        </motion.div>
+        <div aria-hidden="true" className="hero-image-shade absolute inset-0" />
+        <div aria-hidden="true" className="hero-spotlight absolute inset-0" />
 
-        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
+        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-end gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 26 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="relative z-10"
+            transition={{ duration: 0.8, ease: "easeOut" }}
+            className="max-w-4xl"
           >
-            <p className="mb-6 flex items-center gap-3 text-xs font-semibold uppercase tracking-[0.32em] text-[#d8a7b1]">
-              <span className="h-px w-10 bg-[#d8a7b1]/70" />
-              {isEnglish ? "Our story, close to heart" : "រឿងរ៉ាវរបស់យើងនៅជិតបេះដូង"}
+            <p className="mb-7 flex items-center gap-4 text-[10px] font-medium uppercase tracking-[0.34em] text-[#f0d7bc] sm:text-xs">
+              <span className="h-px w-10 bg-[#d8b576]" />
+              {isEnglish
+                ? `A story held close · ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
+                : `រឿងរ៉ាវក្នុងបេះដូង · ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
             </p>
 
-            <h1 className="max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-7xl lg:text-[6.5rem]">
+            <h1 className="max-w-5xl font-serif text-5xl font-medium leading-[0.92] tracking-[-0.045em] text-[#fffaf4] sm:text-7xl lg:text-[6.8rem]">
               {isEnglish ? (
                 <>
                   Ty Ratter
-                  <span className="block font-serif italic text-[#e7b5bd]">& Chem Soklang</span>
+                  <span className="block pl-1 italic text-[#f0d7bc]">&amp; Chem Soklang</span>
                 </>
               ) : (
                 <>
                   ទី រ៉ាត់ទ័រ
-                  <span className="block font-serif italic text-[#e7b5bd]">& ជីម សុខឡាង</span>
+                  <span className="mt-3 block text-[#f0d7bc]">&amp; ជីម សុខឡាង</span>
                 </>
               )}
             </h1>
 
-            <p className="mt-7 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
+            <p className="mt-7 max-w-xl text-base leading-8 text-white/80 sm:text-lg">
               {isEnglish
-                ? "A little space for the moments, laughter, and memories we share."
-                : "កន្លែងតូចមួយសម្រាប់ពេលវេលា ស្នាមញញឹម និងអនុស្សាវរីយ៍ដែលយើងបានចែករំលែក។"}
+                ? "A little world for the photographs, milestones, and moments we keep."
+                : "ពិភពតូចមួយសម្រាប់រូបថត ព្រឹត្តិការណ៍ និងពេលវេលាដែលយើងរក្សាទុក។"}
             </p>
 
-            <div className="mt-9 flex flex-wrap gap-3">
+            <div className="mt-9 flex flex-wrap items-center gap-3">
               <Link
                 href="/gallery"
-                className="rounded-full bg-[#f8f1ef] px-6 py-3 text-sm font-semibold text-[#25171d] transition-colors hover:bg-[#e7b5bd]"
+                className="hero-cta-primary group inline-flex items-center gap-3 rounded-full bg-[#f0d7bc] px-6 py-3.5 text-sm font-semibold text-[#17151a] shadow-[0_12px_42px_rgba(216,181,118,.2)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#fae9d1] hover:shadow-[0_18px_50px_rgba(216,181,118,.32)]"
               >
                 {isEnglish ? "Explore our memories" : "ស្វែងយល់ពីអនុស្សាវរីយ៍របស់យើង"}
+                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
               </Link>
               <Link
-                href="/about"
-                className="rounded-full border border-white/15 px-6 py-3 text-sm font-semibold text-slate-200 transition-colors hover:border-[#d8a7b1]/60 hover:text-[#e7b5bd]"
+                href="/events"
+                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:border-[#f0d7bc]/70 hover:bg-white/[0.12]"
               >
-                {isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"}
+                {isEnglish ? "Our timeline" : "ពេលវេលារបស់យើង"}
               </Link>
             </div>
-
-            <div className="mt-12 flex items-center gap-10 border-t border-white/10 pt-7">
-              <div>
-                <strong className="block text-2xl font-semibold">{daysTogether}</strong>
-                <span className="text-xs uppercase tracking-[0.2em] text-slate-500">
-                  {isEnglish ? "Days together" : "ថ្ងៃរួមគ្នា"}
-                </span>
-              </div>
-              <div>
-                <strong className="block text-2xl font-semibold">3</strong>
-                <span className="text-xs uppercase tracking-[0.2em] text-slate-500">
-                  {isEnglish ? "Collections" : "បណ្ដុំរូប"}
-                </span>
-              </div>
-            </div>
           </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.8, delay: 0.12 }}
-            className="relative mx-auto w-full max-w-xl"
+          <motion.aside
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.25 }}
+            className="hero-glass-panel hidden rounded-3xl border border-white/20 bg-[#0b1220]/45 p-6 shadow-[0_24px_70px_rgba(0,0,0,.24)] backdrop-blur-xl lg:block"
           >
-            <div className="absolute -left-5 -top-5 h-full w-full rounded-[2rem] border border-[#d8a7b1]/20" />
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-slate-900">
-              <span aria-hidden="true" className="floating-heart heart-one">♡</span>
-              <span aria-hidden="true" className="floating-heart heart-two">♡</span>
-              <Image
-                src={FEATURED_COUPLE_PHOTO}
-                alt={isEnglish
-                  ? "Ty Ratter and Chem Soklang"
-                  : "ទី រ៉ាត់ទ័រ និង ជីម សុខឡាង"}
-                fill
-                loading="eager"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="h-full w-full object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/70 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between">
-                <p className="text-xs uppercase tracking-[0.24em] text-white/70">
-                  {isEnglish
-                    ? `Est. ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
-                    : `ចាប់ផ្តើម ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
-                </p>
-                <span className="text-2xl text-[#e7b5bd]">♡</span>
-              </div>
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[#f0d7bc]">
+              {isEnglish ? "Every moment, our story" : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
+            </p>
+            <div className="mt-5 flex items-end gap-3">
+              <span className="font-serif text-6xl leading-none text-[#fffaf4]">{daysTogether}</span>
+              <span className="pb-1 text-xs uppercase tracking-[0.2em] text-white/65">
+                {isEnglish ? "days together" : "ថ្ងៃរួមគ្នា"}
+              </span>
             </div>
-          </motion.div>
+            <div className="my-5 h-px bg-gradient-to-r from-[#d8b576]/70 to-transparent" />
+            <p className="text-sm leading-6 text-white/70">
+              {isEnglish
+                ? `Since ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
+                : `ចាប់ពី ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
+            </p>
+            <Link
+              href="/about"
+              className="mt-5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#f0d7bc] transition hover:text-white"
+            >
+              {isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"} <span aria-hidden="true">↗</span>
+            </Link>
+          </motion.aside>
         </div>
+
+        <a
+          href="#featured-collections"
+          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[9px] uppercase tracking-[0.3em] text-white/60 transition hover:text-white"
+        >
+          {isEnglish ? "Discover" : "ស្វែងយល់"}
+          <motion.span
+            aria-hidden="true"
+            animate={{ y: [0, 5, 0] }}
+            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+            className="text-lg text-[#f0d7bc]"
+          >
+            ↓
+          </motion.span>
+        </a>
       </section>
 
-      <section className="border-y border-white/10 px-5 py-16 sm:px-8 lg:px-10">
+      <section id="featured-collections" className="border-y border-white/10 px-5 py-16 sm:px-8 lg:px-10">
         <div className="mx-auto max-w-7xl">
           <div className="mb-9 flex items-end justify-between">
             <div>
@@ -227,26 +253,39 @@ export default function Home() {
 
       <RomanticSections />
 
-      <footer className="px-5 py-10 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 border-t border-white/10 pt-8">
-          <div>
-            <p className="text-sm font-medium text-[#f8f5f0]">
-              Our Memories
+      <footer className="relative overflow-hidden border-t border-white/10 px-5 py-14 sm:px-8 lg:px-10">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full bg-[#d8b576]/[0.08] blur-[90px]" />
+        <div className="relative mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-end">
+          <div className="max-w-2xl">
+            <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
+              {isEnglish ? "Our story, still unfolding" : "រឿងរ៉ាវរបស់យើងនៅតែបន្ត"}
             </p>
-            <p className="mt-1 text-xs text-[#d8a7b1]">
+            <h2 className="mt-4 font-serif text-3xl leading-tight text-[#fff7f4] sm:text-4xl">
               {isEnglish
-                ? "Every Moment, Our Story"
-                : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
+                ? "Some moments are too precious to leave in a camera roll."
+                : "ពេលវេលាខ្លះមានតម្លៃខ្លាំងពេកក្នុងការទុកត្រឹមតែក្នុងទូរស័ព្ទ។"}
+            </h2>
+            <p className="mt-4 text-sm text-slate-400">
+              Our Memories <span className="mx-2 text-[#d8b576]">♡</span>
+              {isEnglish ? "Every Moment, Our Story" : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d8a7b1]/35 text-[#e7b5bd] transition-colors hover:bg-rose-200/10"
-            aria-label={isEnglish ? "Back to top" : "ត្រឡប់ទៅខាងលើ"}
-          >
-            ↑
-          </button>
+          <div className="flex flex-wrap items-center gap-3">
+            <Link
+              href="/gallery"
+              className="rounded-full bg-[#f0d7bc] px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#17151a] transition hover:-translate-y-0.5 hover:bg-[#fae9d1]"
+            >
+              {isEnglish ? "Revisit the memories" : "ត្រឡប់ទៅអនុស្សាវរីយ៍"} →
+            </Link>
+            <button
+              type="button"
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d8a7b1]/35 text-[#e7b5bd] transition-colors hover:bg-rose-200/10"
+              aria-label={isEnglish ? "Back to top" : "ត្រឡប់ទៅខាងលើ"}
+            >
+              ↑
+            </button>
+          </div>
         </div>
       </footer>
     </main>

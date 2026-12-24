@@ -1,18 +1,15 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Geist, Geist_Mono, Noto_Sans_Khmer } from "next/font/google";
+import { Cormorant_Garamond, Geist, Noto_Sans_Khmer } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
+import PageTransition from "./components/PageTransition";
 import SiteHeader from "./components/SiteHeader";
+import { ThemeProvider } from "./components/ThemeContext";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
@@ -26,6 +23,7 @@ const khmer = Noto_Sans_Khmer({
   variable: "--font-khmer",
   subsets: ["khmer"],
   weight: ["400", "500", "600", "700"],
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -44,14 +42,16 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="km"
       data-scroll-behavior="smooth"
-      className={`${geistSans.variable} ${geistMono.variable} ${serif.variable} ${khmer.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${serif.variable} ${khmer.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <MotionConfig reducedMotion="user">
           <LanguageProvider>
-            <SiteHeader />
-            <LanguageSwitcher />
-            {children}
+            <ThemeProvider>
+              <SiteHeader />
+              <LanguageSwitcher />
+              <PageTransition>{children}</PageTransition>
+            </ThemeProvider>
           </LanguageProvider>
         </MotionConfig>
       </body>
