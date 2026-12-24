@@ -9,6 +9,7 @@ export type LightboxPhoto = {
   src: string;
   alt: string;
   caption?: string;
+  unoptimized?: boolean;
 };
 
 export default function PhotoLightbox({
@@ -103,6 +104,7 @@ export default function PhotoLightbox({
             alt={photo.alt}
             width={1600}
             height={1200}
+            unoptimized={photo.unoptimized}
             sizes="(max-width: 768px) calc(100vw - 2rem), 80vw"
             className="max-h-[78vh] max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl"
           />

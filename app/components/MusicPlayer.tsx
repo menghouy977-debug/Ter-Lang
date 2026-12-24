@@ -8,6 +8,7 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
 const playlist = [
@@ -120,6 +121,7 @@ function shuffledTrackIndex(currentIndex: number) {
 
 export default function MusicPlayer() {
   const { language } = useLanguage();
+  const pathname = usePathname();
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -507,12 +509,14 @@ export default function MusicPlayer() {
     }
 
     avoidPageContent();
+    const transitionTimer = window.setTimeout(avoidPageContent, 560);
     window.addEventListener("scroll", avoidPageContent, { passive: true });
     return () => {
+      window.clearTimeout(transitionTimer);
       window.removeEventListener("scroll", avoidPageContent);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [applyPosition, preferencesLoaded]);
+  }, [applyPosition, pathname, preferencesLoaded]);
 
   function changeMode(nextMode: PlayerMode) {
     const panel = playerRef.current;

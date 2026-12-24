@@ -5,6 +5,8 @@ import Image from "next/image";
 import { useState, useSyncExternalStore } from "react";
 import { useLanguage } from "./LanguageContext";
 import PhotoLightbox, { LightboxPhoto } from "./PhotoLightbox";
+import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
+import type { PhotoCategory } from "../../lib/supabase/database.types";
 
 const FAVORITES_KEY = "our-memories-favorites";
 const FAVORITES_CHANGE_EVENT = "our-memories-favorites-change";
@@ -33,10 +35,12 @@ export default function CollectionGallery({
   title,
   titleKm,
   photos,
+  category,
 }: {
   title: string;
   titleKm: string;
   photos: LightboxPhoto[];
+  category: PhotoCategory;
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
@@ -49,11 +53,25 @@ export default function CollectionGallery({
   const [index, setIndex] = useState(0);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [loadedPhotos, setLoadedPhotos] = useState<Set<string>>(new Set());
+  const {
+    photos: uploadedPhotos,
+    loading: uploadedPhotosLoading,
+    error: uploadedPhotosError,
+  } = usePublicMemoryPhotos(category);
+  const allPhotos: LightboxPhoto[] = [
+    ...photos,
+    ...uploadedPhotos.map((photo) => ({
+      src: photo.src,
+      alt: photo.title,
+      caption: photo.description || photo.title,
+      unoptimized: true,
+    })),
+  ];
   const favorites = new Set(savedFavorites.split("\n").filter(Boolean));
 
   const visiblePhotos = favoritesOnly
-    ? photos.filter((photo) => favorites.has(photo.src))
-    : photos;
+    ? allPhotos.filter((photo) => favorites.has(photo.src))
+    : allPhotos;
 
   const toggleFavorite = (src: string) => {
     const updated = new Set(favorites);
@@ -83,6 +101,18 @@ export default function CollectionGallery({
           <h1 className="font-serif text-5xl font-semibold sm:text-6xl">
             {isEnglish ? title : titleKm}
           </h1>
+          {uploadedPhotosError && (
+            <p role="status" className="mt-4 text-sm text-rose-200/80">
+              {isEnglish
+                ? "Uploaded photos are temporarily unavailable."
+                : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
+            </p>
+          )}
+          {uploadedPhotosLoading && (
+            <p role="status" className="mt-4 text-sm text-slate-400">
+              {isEnglish ? "Loading shared photos…" : "កំពុងផ្ទុករូបថតដែលបានចែករំលែក..."}
+            </p>
+          )}
           <button
             type="button"
             onClick={() => setFavoritesOnly((current) => !current)}
@@ -105,7 +135,7 @@ export default function CollectionGallery({
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-12">
           {visiblePhotos.map((photo, visibleIndex) => {
-            const photoIndex = photos.findIndex((item) => item.src === photo.src);
+            const photoIndex = allPhotos.findIndex((item) => item.src === photo.src);
             return (
             <article
               key={photo.src}
@@ -127,6 +157,7 @@ export default function CollectionGallery({
                     src={photo.src}
                     alt={photo.alt}
                     fill
+                    unoptimized={photo.unoptimized}
                     loading={visibleIndex === 0 ? "eager" : "lazy"}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 58vw"
                     onLoad={() =>
@@ -174,7 +205,7 @@ export default function CollectionGallery({
 
       <PhotoLightbox
         key={`${open}-${index}`}
-        photos={photos}
+        photos={allPhotos}
         initialIndex={index}
         open={open}
         onClose={() => setOpen(false)}

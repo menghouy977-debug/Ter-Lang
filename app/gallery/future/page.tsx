@@ -7,6 +7,7 @@ export default function FutureGallery() {
     <CollectionGallery
       title="Our Future"
       titleKm="អនាគតរួមគ្នា"
+      category="future"
       photos={[
         { src: "/future/future1.jpg", alt: "Future memory 1", caption: "A dream for tomorrow" },
         { src: "/future/future2.jpg", alt: "Future memory 2", caption: "Our next chapter" },

@@ -1,0 +1,79 @@
+"use client";
+
+import Link from "next/link";
+import { useLanguage } from "../../../components/LanguageContext";
+
+export default function AdminDashboardContent({
+  counts,
+}: {
+  counts: { total: number; public: number; private: number };
+}) {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+  const stats = [
+    [isEnglish ? "Ready photos" : "រូបថតរួចរាល់", counts.total],
+    [isEnglish ? "Public" : "សាធារណៈ", counts.public],
+    [isEnglish ? "Private" : "ឯកជន", counts.private],
+  ];
+
+  return (
+    <main className="px-5 py-12 sm:px-8">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
+          {isEnglish ? "Private collection" : "បណ្ដុំឯកជន"}
+        </p>
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
+          {isEnglish ? "Photo dashboard" : "ផ្ទាំងគ្រប់គ្រងរូបថត"}
+        </h1>
+        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
+          {isEnglish
+            ? "Upload and organize photos that will remain in your private Supabase storage. Only published, verified photos are shown in the public gallery."
+            : "បង្ហោះ និងរៀបចំរូបថតដែលរក្សាទុកក្នុង Supabase ឯកជន។ មានតែរូបថតដែលបានផ្ទៀងផ្ទាត់ និងដាក់ជាសាធារណៈប៉ុណ្ណោះដែលបង្ហាញក្នុងវិចិត្រសាល។"}
+        </p>
+
+        <div className="mt-9 grid gap-4 sm:grid-cols-3">
+          {stats.map(([label, count]) => (
+            <article
+              key={label}
+              className="rounded-2xl border border-white/10 bg-white/[0.035] p-6"
+            >
+              <p className="text-sm text-slate-400">{label}</p>
+              <p className="mt-3 font-serif text-4xl text-[#edc5cb]">{count}</p>
+            </article>
+          ))}
+        </div>
+
+        <div className="mt-8 grid gap-4 sm:grid-cols-2">
+          <Link
+            href="/admin/photos#upload"
+            className="group rounded-2xl border border-[#d8a7b1]/25 bg-gradient-to-br from-[#d8a7b1]/[0.11] to-[#d8b576]/[0.06] p-7 transition hover:border-[#d8a7b1]/50"
+          >
+            <span className="text-2xl text-[#edc5cb]" aria-hidden="true">＋</span>
+            <h2 className="mt-4 font-serif text-2xl">
+              {isEnglish ? "Upload photos" : "បង្ហោះរូបថត"}
+            </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              {isEnglish
+                ? "Add one or several images with memory details."
+                : "បន្ថែមរូបភាពមួយ ឬច្រើនជាមួយព័ត៌មានអនុស្សាវរីយ៍។"}
+            </p>
+          </Link>
+          <Link
+            href="/admin/photos#manage"
+            className="rounded-2xl border border-white/10 bg-white/[0.035] p-7 transition hover:border-white/25"
+          >
+            <span className="text-2xl text-[#d8b576]" aria-hidden="true">↗</span>
+            <h2 className="mt-4 font-serif text-2xl">
+              {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
+            </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              {isEnglish
+                ? "Edit details, change visibility, or remove an image."
+                : "កែព័ត៌មាន ប្ដូរភាពមើលឃើញ ឬលុបរូបភាព។"}
+            </p>
+          </Link>
+        </div>
+      </div>
+    </main>
+  );
+}

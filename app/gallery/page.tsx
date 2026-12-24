@@ -6,6 +6,7 @@ import { useState } from "react";
 import { motion } from "framer-motion";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useLanguage } from "../components/LanguageContext";
+import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 
 export default function GalleryPage() {
   const { language } = useLanguage();
@@ -147,6 +148,7 @@ export default function GalleryPage() {
             </div>
           )}
         </div>
+        <UploadedMemoryGallery query={query} />
       </div>
 
       <PhotoLightbox

@@ -1,0 +1,752 @@
+"use client";
+
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import type { AdminPhotoView } from "../../../../lib/photos/admin";
+import {
+  MAX_PHOTO_BYTES,
+  MAX_PHOTO_DESCRIPTION_LENGTH,
+  MAX_PHOTO_TITLE_LENGTH,
+  PHOTO_CATEGORIES,
+  type PhotoMetadataInput,
+} from "../../../../lib/photos/validation";
+import type {
+  PhotoCategory,
+  PhotoContentType,
+  PhotoVisibility,
+} from "../../../../lib/supabase/database.types";
+import { getPublicSupabaseConfig } from "../../../../lib/supabase/env";
+import { createSupabaseBrowserClient } from "../../../../lib/supabase/browser";
+import {
+  beginPhotoUpload,
+  cancelPhotoUpload,
+  completePhotoUpload,
+  deletePhoto,
+  updatePhoto,
+} from "../../actions";
+import { useLanguage } from "../../../components/LanguageContext";
+
+type UploadDraft = {
+  key: string;
+  file: File;
+  preview: string;
+  contentType: PhotoContentType;
+  title: string;
+  description: string;
+  memoryDate: string;
+  category: PhotoCategory;
+  visibility: PhotoVisibility;
+  progress: number;
+  status: "queued" | "uploading" | "complete" | "error";
+  error?: string;
+};
+
+type UploadStage = "identity" | "storage" | "metadata" | "verification" | "finalize" | "cleanup";
+
+class PhotoUploadError extends Error {
+  constructor(
+    message: string,
+    readonly stage: UploadStage,
+  ) {
+    super(message);
+    this.name = "PhotoUploadError";
+  }
+}
+
+const CATEGORY_LABELS: Record<PhotoCategory, { en: string; km: string }> = {
+  trip: { en: "Trips", km: "ដំណើរកម្សាន្ត" },
+  graduation: { en: "Graduation", km: "បញ្ចប់ការសិក្សា" },
+  future: { en: "Our Future", km: "អនាគតរួមគ្នា" },
+  other: { en: "Other", km: "ផ្សេងៗ" },
+};
+
+function getContentType(file: File): PhotoContentType | null {
+  const allowed: PhotoContentType[] = ["image/jpeg", "image/png", "image/webp"];
+  if (allowed.includes(file.type as PhotoContentType)) {
+    return file.type as PhotoContentType;
+  }
+  if (file.type) return null;
+
+  const extension = file.name.split(".").pop()?.toLowerCase();
+  if (extension === "jpg" || extension === "jpeg") return "image/jpeg";
+  if (extension === "png") return "image/png";
+  if (extension === "webp") return "image/webp";
+  return null;
+}
+
+async function uploadWithProgress(
+  file: File,
+  storagePath: string,
+  contentType: PhotoContentType,
+  expectedUserId: string,
+  onProgress: (progress: number) => void,
+) {
+  const client = createSupabaseBrowserClient();
+  const { data, error } = await client.auth.getSession();
+  if (error || !data.session) {
+    throw new PhotoUploadError("No active Supabase session was found.", "identity");
+  }
+
+  const { data: verified, error: verificationError } = await client.auth.getUser(
+    data.session.access_token,
+  );
+  if (
+    verificationError ||
+    !verified.user ||
+    verified.user.id !== expectedUserId
+  ) {
+    throw new PhotoUploadError(
+      "The active browser session does not match the authorized admin session.",
+      "identity",
+    );
+  }
+
+  const { url, publishableKey } = getPublicSupabaseConfig();
+  const encodedPath = storagePath
+    .split("/")
+    .map((part) => encodeURIComponent(part))
+    .join("/");
+
+  return new Promise<void>((resolve, reject) => {
+    const request = new XMLHttpRequest();
+    request.open(
+      "POST",
+      `${url.replace(/\/$/, "")}/storage/v1/object/memories/${encodedPath}`,
+    );
+    request.setRequestHeader("apikey", publishableKey);
+    request.setRequestHeader("Authorization", `Bearer ${data.session.access_token}`);
+    request.setRequestHeader("Content-Type", contentType);
+    request.setRequestHeader("cache-control", "max-age=3600");
+    request.setRequestHeader("x-upsert", "false");
+    request.timeout = 120_000;
+    request.upload.onprogress = (event) => {
+      if (event.lengthComputable) {
+        onProgress(Math.round((event.loaded / event.total) * 100));
+      }
+    };
+    request.onload = () => {
+      if (request.status >= 200 && request.status < 300) {
+        onProgress(100);
+        resolve();
+        return;
+      }
+
+      let detail = "";
+      try {
+        const body = JSON.parse(request.responseText) as {
+          message?: string;
+          error?: string;
+        };
+        detail = body.message || body.error || "";
+      } catch {
+        detail = "";
+      }
+      const isRlsError =
+        request.status === 401 ||
+        request.status === 403 ||
+        /row-level security|row level security|rls/i.test(detail);
+      reject(
+        new PhotoUploadError(
+          isRlsError
+            ? `Storage rejected the object insert under its row policies (${request.status || "authorization"}). Verify the admin session and apply the photo upload policy migration.`
+            : `Storage rejected the object insert (${request.status || "network error"}).`,
+          "storage",
+        ),
+      );
+    };
+    request.onerror = () =>
+      reject(new PhotoUploadError("Network error during the storage insert.", "storage"));
+    request.ontimeout = () =>
+      reject(new PhotoUploadError("Storage insert timed out.", "storage"));
+    request.send(file);
+  });
+}
+
+function localizeError(error: string, isEnglish: boolean) {
+  if (isEnglish) return error;
+  if (error.includes("Title must")) return "ចំណងជើងត្រូវមានពី ១ ដល់ ១៦០ តួអក្សរ។";
+  if (error.includes("Description must")) return "ការពិពណ៌នាវែងពេក។";
+  if (error.includes("valid memory date")) return "សូមជ្រើសរើសកាលបរិច្ឆេទត្រឹមត្រូវ។";
+  if (error.includes("visibility")) return "សូមជ្រើសរើសភាពមើលឃើញត្រឹមត្រូវ។";
+  if (error.includes("category")) return "សូមជ្រើសរើសប្រភេទរូបថតត្រឹមត្រូវ។";
+  if (error.includes("10 MB") || error.includes("supported image")) {
+    return "ប្រើរូបភាព JPG, PNG ឬ WebP ដែលមានទំហំមិនលើស ១០ MB។";
+  }
+  return "មិនអាចបញ្ចប់សកម្មភាពនេះបានទេ។ សូមព្យាយាមម្ដងទៀត។";
+}
+
+function formatUploadError(error: unknown, isEnglish: boolean) {
+  const stage =
+    error instanceof PhotoUploadError ? error.stage : undefined;
+  const message = error instanceof Error ? error.message : "Photo upload failed.";
+
+  if (!isEnglish && stage === "identity") {
+    return `ផ្ទៀងផ្ទាត់គណនីបានបរាជ័យ៖ ${message.includes("authorized admin") ? "គណនីកម្មវិធីរុករកមិនត្រូវគ្នានឹងអ្នកគ្រប់គ្រងដែលបានអនុញ្ញាតទេ។" : "សូមចូលគណនីអ្នកគ្រប់គ្រងម្ដងទៀត។"}`;
+  }
+  if (!isEnglish && stage === "storage") {
+    return `ការរក្សាទុកក្នុង Storage ត្រូវបានបដិសេធ៖ ${message.includes("row policies") ? "សិទ្ធិ RLS បានបដិសេធការបង្កើតវត្ថុ។ សូមផ្ទៀងផ្ទាត់គណនីអ្នកគ្រប់គ្រង និងអនុវត្ត migration គោលការណ៍ upload។" : "ការបង្កើតវត្ថុក្នុង Storage បានបរាជ័យ។"}`;
+  }
+  if (!isEnglish && stage === "metadata") {
+    return "ការបង្កើតកំណត់ត្រារូបថតកំពុងរង់ចាំបានបរាជ័យ។";
+  }
+  if (!isEnglish && stage === "verification") {
+    return "ការផ្ទៀងផ្ទាត់រូបភាពដែលបានផ្ទុកបានបរាជ័យ។";
+  }
+  if (!isEnglish && stage === "finalize") {
+    return "ឯកសារបានផ្ទុក ប៉ុន្តែមិនអាចបញ្ចប់កំណត់ត្រារូបថតបានទេ។";
+  }
+  if (!isEnglish && stage === "cleanup") {
+    return "ការសម្អាតឯកសារផ្នែកខ្លះមិនបានបញ្ចប់ទេ។ សូមពិនិត្យធាតុដែលកំពុងរង់ចាំនៅក្នុង Manage Photos។";
+  }
+
+  if (stage === "identity") return `Account verification failed: ${message}`;
+  if (stage === "storage") return `Storage object insert failed: ${message}`;
+  if (stage === "metadata") return `Pending metadata insert failed: ${message}`;
+  if (stage === "verification") return `Uploaded-file verification failed: ${message}`;
+  if (stage === "finalize") return `Photo finalization failed: ${message}`;
+  if (stage === "cleanup") return `Partial-upload cleanup failed: ${message}`;
+  return localizeError(message, isEnglish);
+}
+
+export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }) {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+  const router = useRouter();
+  const [drafts, setDrafts] = useState<UploadDraft[]>([]);
+  const [selectionError, setSelectionError] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const draftsRef = useRef(drafts);
+
+  useEffect(() => {
+    draftsRef.current = drafts;
+  }, [drafts]);
+  useEffect(
+    () => () => {
+      draftsRef.current.forEach((draft) => URL.revokeObjectURL(draft.preview));
+    },
+    [],
+  );
+
+  function addFiles(files: FileList | null) {
+    if (!files) return;
+    setSelectionError("");
+    const accepted: UploadDraft[] = [];
+    const errors: string[] = [];
+
+    for (const file of Array.from(files)) {
+      const contentType = getContentType(file);
+      if (!contentType) {
+        errors.push(`${file.name}: ${isEnglish ? "Use JPG, PNG, or WebP." : "ប្រើ JPG, PNG ឬ WebP។"}`);
+        continue;
+      }
+      if (file.size < 1 || file.size > MAX_PHOTO_BYTES) {
+        errors.push(`${file.name}: ${isEnglish ? "Maximum size is 10 MB." : "ទំហំអតិបរមា ១០ MB។"}`);
+        continue;
+      }
+
+      accepted.push({
+        key: crypto.randomUUID(),
+        file,
+        preview: URL.createObjectURL(file),
+        contentType,
+        title: file.name.replace(/\.[^.]+$/, "").slice(0, MAX_PHOTO_TITLE_LENGTH),
+        description: "",
+        memoryDate: "",
+        category: "other",
+        visibility: "private",
+        progress: 0,
+        status: "queued",
+      });
+    }
+
+    if (accepted.length) {
+      setDrafts((current) => [...current, ...accepted]);
+    }
+    if (errors.length) setSelectionError(errors.join("\n"));
+  }
+
+  function patchDraft(key: string, patch: Partial<UploadDraft>) {
+    setDrafts((current) =>
+      current.map((draft) => (draft.key === key ? { ...draft, ...patch } : draft)),
+    );
+  }
+
+  function removeDraft(key: string) {
+    const draft = drafts.find((item) => item.key === key);
+    if (draft) URL.revokeObjectURL(draft.preview);
+    setDrafts((current) => current.filter((item) => item.key !== key));
+  }
+
+  async function uploadQueued() {
+    if (uploading) return;
+    const queued = drafts.filter(
+      (draft) => draft.status === "queued" || draft.status === "error",
+    );
+    if (!queued.length) return;
+
+    setUploading(true);
+    let completed = 0;
+    for (const draft of queued) {
+      patchDraft(draft.key, { status: "uploading", progress: 0, error: undefined });
+      let photoId: string | undefined;
+      let failureStage: UploadStage = "metadata";
+
+      try {
+        const started = await beginPhotoUpload({
+          title: draft.title,
+          description: draft.description,
+          memoryDate: draft.memoryDate || null,
+          category: draft.category,
+          visibility: draft.visibility,
+          contentType: draft.contentType,
+          fileSize: draft.file.size,
+        });
+        if (!started.ok || !started.data) {
+          const error = new PhotoUploadError(
+            started.ok ? "Upload could not be prepared." : started.error,
+            started.ok ? "metadata" : started.stage ?? "metadata",
+          );
+          throw error;
+        }
+        photoId = started.data.id;
+        failureStage = "identity";
+
+        await uploadWithProgress(
+          draft.file,
+          started.data.storagePath,
+          draft.contentType,
+          started.data.userId,
+          (progress) => patchDraft(draft.key, { progress }),
+        );
+
+        failureStage = "finalize";
+        const finalized = await completePhotoUpload(photoId);
+        if (!finalized.ok) {
+          throw new PhotoUploadError(
+            finalized.error,
+            finalized.stage ?? "finalize",
+          );
+        }
+        patchDraft(draft.key, { status: "complete", progress: 100 });
+        completed += 1;
+      } catch (uploadError) {
+        let reportedError = uploadError;
+        if (photoId) {
+          try {
+            const cleanup = await cancelPhotoUpload(photoId);
+            if (!cleanup.ok) {
+              reportedError = new PhotoUploadError(
+                cleanup.error,
+                cleanup.stage ?? "cleanup",
+              );
+            }
+          } catch {
+            reportedError = new PhotoUploadError(
+              "The pending file or record could not be cleaned up.",
+              "cleanup",
+            );
+          }
+        } else if (!(uploadError instanceof PhotoUploadError)) {
+          reportedError = new PhotoUploadError(
+            uploadError instanceof Error
+              ? uploadError.message
+              : "Unable to prepare the photo record.",
+            failureStage,
+          );
+        }
+        patchDraft(draft.key, {
+          status: "error",
+          error: formatUploadError(reportedError, isEnglish),
+        });
+      }
+    }
+
+    setUploading(false);
+    if (completed) router.refresh();
+  }
+
+  return (
+    <main className="px-5 py-10 sm:px-8">
+      <div className="mx-auto max-w-6xl">
+        <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
+          {isEnglish ? "Your private collection" : "បណ្ដុំរូបថតឯកជនរបស់អ្នក"}
+        </p>
+        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
+          {isEnglish ? "Photo management" : "ការគ្រប់គ្រងរូបថត"}
+        </h1>
+
+        <section
+          id="upload"
+          className="mt-9 scroll-mt-8 rounded-[1.75rem] border border-white/10 bg-[#171319]/90 p-5 sm:p-8"
+        >
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h2 className="font-serif text-2xl sm:text-3xl">
+                {isEnglish ? "Upload photos" : "បង្ហោះរូបថត"}
+              </h2>
+              <p className="mt-2 text-sm text-slate-400">
+                {isEnglish
+                  ? "JPG, PNG, or WebP · up to 10 MB each. New photos are private by default."
+                  : "JPG, PNG ឬ WebP · មិនលើស ១០ MB ក្នុងមួយរូប។ រូបថតថ្មីចាប់ផ្ដើមជាឯកជន។"}
+              </p>
+            </div>
+            <label className="cursor-pointer rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition hover:bg-rose-200/10">
+              {isEnglish ? "Choose photos" : "ជ្រើសរើសរូបថត"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                multiple
+                className="sr-only"
+                onChange={(event) => {
+                  addFiles(event.currentTarget.files);
+                  event.currentTarget.value = "";
+                }}
+              />
+            </label>
+          </div>
+
+          {selectionError && (
+            <p role="alert" className="mt-5 whitespace-pre-line rounded-xl border border-rose-200/20 bg-rose-200/[0.05] p-4 text-sm text-rose-100">
+              {selectionError}
+            </p>
+          )}
+
+          <div className="mt-6 space-y-5">
+            {drafts.map((draft) => (
+              <article
+                key={draft.key}
+                className="grid gap-5 rounded-2xl border border-white/10 bg-black/15 p-4 sm:grid-cols-[180px_1fr]"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-black/20 sm:aspect-auto sm:min-h-40">
+                  <Image src={draft.preview} alt="" fill unoptimized className="object-cover" />
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="space-y-1.5 text-xs text-slate-400">
+                    <span>{isEnglish ? "Title" : "ចំណងជើង"}</span>
+                    <input
+                      value={draft.title}
+                      maxLength={MAX_PHOTO_TITLE_LENGTH}
+                      onChange={(event) => patchDraft(draft.key, { title: event.target.value })}
+                      className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+                    />
+                  </label>
+                  <label className="space-y-1.5 text-xs text-slate-400">
+                    <span>{isEnglish ? "Memory date" : "កាលបរិច្ឆេទអនុស្សាវរីយ៍"}</span>
+                    <input
+                      type="date"
+                      value={draft.memoryDate}
+                      onChange={(event) => patchDraft(draft.key, { memoryDate: event.target.value })}
+                      className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+                    />
+                  </label>
+                  <label className="space-y-1.5 text-xs text-slate-400">
+                    <span>{isEnglish ? "Category" : "ប្រភេទ"}</span>
+                    <select
+                      value={draft.category}
+                      onChange={(event) =>
+                        patchDraft(draft.key, { category: event.target.value as PhotoCategory })
+                      }
+                      className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+                    >
+                      {PHOTO_CATEGORIES.map((category) => (
+                        <option key={category} value={category}>
+                          {isEnglish
+                            ? CATEGORY_LABELS[category].en
+                            : CATEGORY_LABELS[category].km}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1.5 text-xs text-slate-400">
+                    <span>{isEnglish ? "Visibility" : "ភាពមើលឃើញ"}</span>
+                    <select
+                      value={draft.visibility}
+                      onChange={(event) =>
+                        patchDraft(draft.key, {
+                          visibility: event.target.value as PhotoVisibility,
+                        })
+                      }
+                      className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+                    >
+                      <option value="private">{isEnglish ? "Private" : "ឯកជន"}</option>
+                      <option value="public">{isEnglish ? "Public" : "សាធារណៈ"}</option>
+                    </select>
+                  </label>
+                  <label className="space-y-1.5 text-xs text-slate-400 sm:col-span-2">
+                    <span>{isEnglish ? "Description" : "ការពិពណ៌នា"}</span>
+                    <textarea
+                      value={draft.description}
+                      maxLength={MAX_PHOTO_DESCRIPTION_LENGTH}
+                      rows={2}
+                      onChange={(event) =>
+                        patchDraft(draft.key, { description: event.target.value })
+                      }
+                      className="w-full resize-y rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+                    />
+                  </label>
+                  <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+                    <div className="min-w-36 flex-1">
+                      <div className="flex justify-between text-xs text-slate-400">
+                        <span>
+                          {draft.status === "complete"
+                            ? isEnglish
+                              ? "Uploaded"
+                              : "បានបង្ហោះ"
+                            : draft.status === "error"
+                              ? isEnglish
+                                ? "Needs attention"
+                                : "ត្រូវការការកែតម្រូវ"
+                              : draft.status === "uploading"
+                                ? isEnglish
+                                  ? "Uploading"
+                                  : "កំពុងបង្ហោះ"
+                                : isEnglish
+                                  ? `${(draft.file.size / 1024 / 1024).toFixed(1)} MB`
+                                  : `${(draft.file.size / 1024 / 1024).toFixed(1)} MB`}
+                        </span>
+                        <span>{draft.progress}%</span>
+                      </div>
+                      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-white/10">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] transition-[width]"
+                          style={{ width: `${draft.progress}%` }}
+                        />
+                      </div>
+                      {draft.error && (
+                        <p role="alert" className="mt-2 text-xs text-rose-200">{draft.error}</p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={uploading}
+                      onClick={() => removeDraft(draft.key)}
+                      className="rounded-full px-3 py-2 text-xs text-slate-400 transition hover:text-rose-200 disabled:opacity-40"
+                    >
+                      {isEnglish ? "Remove" : "ដកចេញ"}
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+
+          {drafts.some((draft) => draft.status === "queued" || draft.status === "error") && (
+            <button
+              type="button"
+              onClick={() => void uploadQueued()}
+              disabled={uploading}
+              className="mt-6 rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] px-6 py-3 text-sm font-medium text-[#1b1317] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
+            >
+              {uploading
+                ? isEnglish
+                  ? "Uploading…"
+                  : "កំពុងបង្ហោះ..."
+                : isEnglish
+                  ? `Upload ${drafts.filter((draft) => draft.status === "queued" || draft.status === "error").length} photo(s)`
+                  : `បង្ហោះរូបថត ${drafts.filter((draft) => draft.status === "queued" || draft.status === "error").length} សន្លឹក`}
+            </button>
+          )}
+        </section>
+
+        <section id="manage" className="mt-14 scroll-mt-8">
+          <div className="mb-6">
+            <p className="text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
+              {isEnglish ? "Library" : "បណ្ណាល័យ"}
+            </p>
+            <h2 className="mt-2 font-serif text-3xl">
+              {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
+            </h2>
+          </div>
+          {photos.length === 0 ? (
+            <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
+              {isEnglish ? "No photos uploaded yet." : "មិនទាន់មានរូបថតដែលបានបង្ហោះទេ។"}
+            </p>
+          ) : (
+            <div className="grid gap-5 md:grid-cols-2">
+              {photos.map((photo) => (
+                <PhotoRecord key={photo.id} photo={photo} />
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </main>
+  );
+}
+
+function PhotoRecord({ photo }: { photo: AdminPhotoView }) {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+  const router = useRouter();
+  const [values, setValues] = useState<PhotoMetadataInput>({
+    title: photo.title,
+    description: photo.description,
+    memoryDate: photo.memory_date,
+    category: photo.category,
+    visibility: photo.visibility,
+  });
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function saveDetails() {
+    setBusy(true);
+    setMessage("");
+    const result = await updatePhoto(photo.id, values);
+    setBusy(false);
+    if (!result.ok) {
+      setMessage(localizeError(result.error, isEnglish));
+      return;
+    }
+    setMessage(isEnglish ? "Photo details saved." : "បានរក្សាទុកព័ត៌មានរូបថត។");
+    router.refresh();
+  }
+
+  async function removePhoto() {
+    const confirmed = window.confirm(
+      isEnglish
+        ? `Delete "${photo.title}" and its stored image? This cannot be undone.`
+        : `លុប "${photo.title}" និងរូបភាពដែលបានរក្សាទុក? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។`,
+    );
+    if (!confirmed) return;
+    setBusy(true);
+    setMessage("");
+    const result = await deletePhoto(photo.id);
+    setBusy(false);
+    if (!result.ok) {
+      setMessage(localizeError(result.error, isEnglish));
+      return;
+    }
+    router.refresh();
+  }
+
+  return (
+    <article className="overflow-hidden rounded-2xl border border-white/10 bg-[#171319]">
+      {photo.imageUrl ? (
+        <div className="relative aspect-[16/9] bg-black/25">
+          <Image
+            src={photo.imageUrl}
+            alt={photo.title}
+            fill
+            unoptimized
+            sizes="(max-width: 768px) 100vw, 50vw"
+            className="object-cover"
+          />
+        </div>
+      ) : (
+        <div className="grid aspect-[16/9] place-items-center bg-black/20 text-sm text-slate-500">
+          {isEnglish ? "Pending upload" : "កំពុងរង់ចាំការបង្ហោះ"}
+        </div>
+      )}
+      <div className="space-y-4 p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="text-xs text-slate-400">
+            {photo.status === "ready"
+              ? isEnglish
+                ? "Verified"
+                : "បានផ្ទៀងផ្ទាត់"
+              : isEnglish
+                ? "Pending verification"
+                : "កំពុងរង់ចាំការផ្ទៀងផ្ទាត់"}
+          </span>
+          <span className="rounded-full border border-white/10 px-3 py-1 text-xs text-[#edc5cb]">
+            {values.visibility === "public"
+              ? isEnglish
+                ? "Public"
+                : "សាធារណៈ"
+              : isEnglish
+                ? "Private"
+                : "ឯកជន"}
+          </span>
+        </div>
+        <label className="block space-y-1.5 text-xs text-slate-400">
+          <span>{isEnglish ? "Title" : "ចំណងជើង"}</span>
+          <input
+            value={values.title}
+            maxLength={MAX_PHOTO_TITLE_LENGTH}
+            onChange={(event) => setValues({ ...values, title: event.target.value })}
+            className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+          />
+        </label>
+        <label className="block space-y-1.5 text-xs text-slate-400">
+          <span>{isEnglish ? "Description" : "ការពិពណ៌នា"}</span>
+          <textarea
+            value={values.description}
+            maxLength={MAX_PHOTO_DESCRIPTION_LENGTH}
+            rows={2}
+            onChange={(event) => setValues({ ...values, description: event.target.value })}
+            className="w-full resize-y rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+          />
+        </label>
+        <div className="grid gap-4 sm:grid-cols-3">
+          <label className="space-y-1.5 text-xs text-slate-400">
+            <span>{isEnglish ? "Memory date" : "កាលបរិច្ឆេទ"}</span>
+            <input
+              type="date"
+              value={values.memoryDate ?? ""}
+              onChange={(event) =>
+                setValues({ ...values, memoryDate: event.target.value || null })
+              }
+              className="w-full rounded-lg border border-white/10 bg-[#171319] px-2 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+            />
+          </label>
+          <label className="space-y-1.5 text-xs text-slate-400">
+            <span>{isEnglish ? "Category" : "ប្រភេទ"}</span>
+            <select
+              value={values.category}
+              onChange={(event) =>
+                setValues({ ...values, category: event.target.value as PhotoCategory })
+              }
+              className="w-full rounded-lg border border-white/10 bg-[#171319] px-2 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+            >
+              {PHOTO_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {isEnglish
+                    ? CATEGORY_LABELS[category].en
+                    : CATEGORY_LABELS[category].km}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="space-y-1.5 text-xs text-slate-400">
+            <span>{isEnglish ? "Visibility" : "ភាពមើលឃើញ"}</span>
+            <select
+              value={values.visibility}
+              onChange={(event) =>
+                setValues({
+                  ...values,
+                  visibility: event.target.value as PhotoVisibility,
+                })
+              }
+              className="w-full rounded-lg border border-white/10 bg-[#171319] px-2 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+            >
+              <option value="private">{isEnglish ? "Private" : "ឯកជន"}</option>
+              <option value="public">{isEnglish ? "Public" : "សាធារណៈ"}</option>
+            </select>
+          </label>
+        </div>
+        {message && (
+          <p role="status" className="text-sm text-[#edc5cb]">{message}</p>
+        )}
+        <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => void saveDetails()}
+            disabled={busy}
+            className="rounded-full border border-[#d8a7b1]/40 px-4 py-2 text-sm text-[#edc5cb] transition hover:bg-rose-200/10 disabled:opacity-50"
+          >
+            {isEnglish ? "Save details" : "រក្សាទុកព័ត៌មាន"}
+          </button>
+          <button
+            type="button"
+            onClick={() => void removePhoto()}
+            disabled={busy}
+            className="rounded-full border border-rose-300/20 px-4 py-2 text-sm text-rose-200/80 transition hover:bg-rose-200/10 disabled:opacity-50"
+          >
+            {isEnglish ? "Delete photo" : "លុបរូបថត"}
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

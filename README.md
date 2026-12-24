@@ -28,6 +28,21 @@ The bilingual love letter remains editable in `app/data/story.ts`. The canonical
 
 The cinematic welcome is shown once per browser tab session. The header appearance switch saves the chosen theme, and the gallery search filters the existing memory collections.
 
+## Private photo administration
+
+The photo manager is available at `/admin/login`. There is no public registration flow; create or invite the authorized account through Supabase Auth. Access is checked on the server against the configured admin user ID, and the database and storage policies enforce the same restriction.
+
+Before using the photo manager:
+
+1. Apply `supabase/migrations/20261225010000_admin_photo_management.sql`, followed by `supabase/migrations/20261225020000_fix_photo_upload_storage_rls.sql`, to the existing Supabase project (for example, in the Supabase SQL Editor). The migrations expect the existing `memories` storage bucket to exist and remain private. They add admin-only policies and do not add public bucket access. The second migration configures Supabase Storage's native 10 MB/JPG-PNG-WebP limits and changes upload RLS to authorize only a matching pending admin metadata row, rather than relying on Storage-generated metadata JSON during the row check.
+2. Keep the existing `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` settings.
+3. Add `SUPABASE_SERVICE_ROLE_KEY` to the local `.env.local` and the Vercel project’s server-side environment variables. Use the project’s service-role secret from Supabase; never prefix it with `NEXT_PUBLIC_`, expose it to client code, or commit it. The server uses it only to query published metadata and create short-lived photo links after checking each photo is public and verified.
+4. Restart the local development server after changing environment variables.
+
+The manager accepts JPG, PNG, and WebP files up to 10 MB each. Uploads use server-generated paths, begin as pending, and become visible only after the server verifies the stored file’s size and image signature. New photos default to private. Only ready photos marked public are returned by the server-side gallery endpoints; private storage objects have no public storage policy.
+
+The original static gallery photos remain unchanged. Published uploads appear in the main gallery and their matching Trips, Graduation, and Our Future collection pages. Run `npm run lint` and `npm run build` after applying the migration and configuring the server-only environment variable.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

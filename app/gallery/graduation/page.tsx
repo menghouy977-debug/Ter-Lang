@@ -7,6 +7,7 @@ export default function GraduationGallery() {
     <CollectionGallery
       title="Graduation Memories"
       titleKm="បញ្ចប់ការសិក្សា"
+      category="graduation"
       photos={[
         { src: "/images1/graduation.jpg", alt: "Graduation memory", caption: "A milestone celebrated" },
         { src: "/hero/hero.jpg", alt: "Shared moment", caption: "A meaningful chapter" },

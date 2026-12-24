@@ -7,6 +7,7 @@ export default function TripGallery() {
     <CollectionGallery
       title="Trip Memories"
       titleKm="ដំណើរកម្សាន្ត"
+      category="trip"
       photos={[
         { src: "/images/trip.jpg", alt: "Trip memory", caption: "A journey remembered" },
         { src: "/hero/hero.jpg", alt: "Shared moment", caption: "A shared moment" },

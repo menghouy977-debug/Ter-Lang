@@ -1,0 +1,123 @@
+"use client";
+
+import Image from "next/image";
+import { useState } from "react";
+import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
+import { useLanguage } from "./LanguageContext";
+import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
+
+export default function UploadedMemoryGallery({ query }: { query: string }) {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+  const { photos, loading, error } = usePublicMemoryPhotos();
+  const [open, setOpen] = useState(false);
+  const [index, setIndex] = useState(0);
+  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const visiblePhotos = photos.filter((photo) =>
+    `${photo.title} ${photo.description} ${photo.category}`
+      .toLocaleLowerCase()
+      .includes(normalizedQuery),
+  );
+  const lightboxPhotos: LightboxPhoto[] = visiblePhotos.map((photo) => ({
+    src: photo.src,
+    alt: photo.title,
+    caption: photo.description || photo.title,
+    unoptimized: true,
+  }));
+
+  return (
+    <section className="mt-16 border-t border-white/10 pt-12" aria-labelledby="uploaded-memories">
+      <header className="mb-7">
+        <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
+          {isEnglish ? "Newly shared" : "អនុស្សាវរីយ៍ដែលបានចែករំលែក"}
+        </p>
+        <h2 id="uploaded-memories" className="font-serif text-3xl sm:text-4xl">
+          {isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម"}
+        </h2>
+        <p className="mt-2 text-sm text-slate-400">
+          {isEnglish
+            ? "Photos shared from our private memory collection."
+            : "រូបថតដែលបានចែករំលែកពីបណ្ដុំអនុស្សាវរីយ៍ឯកជនរបស់យើង។"}
+        </p>
+      </header>
+
+      {loading && (
+        <p role="status" className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-sm text-slate-300">
+          {isEnglish ? "Loading shared photos…" : "កំពុងផ្ទុករូបថត..."}
+        </p>
+      )}
+      {error && (
+        <p role="status" className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-6 text-sm text-rose-100/80">
+          {isEnglish
+            ? "Uploaded photos are temporarily unavailable."
+            : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
+        </p>
+      )}
+      {!loading && !error && visiblePhotos.length === 0 && (
+        <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-300">
+          {photos.length === 0
+            ? isEnglish
+              ? "No additional photos have been shared yet."
+              : "មិនទាន់មានរូបថតបន្ថែមដែលបានចែករំលែកទេ។"
+            : isEnglish
+              ? "No uploaded memories match your search."
+              : "រកមិនឃើញអនុស្សាវរីយ៍ដែលបានបង្ហោះតាមពាក្យស្វែងរកទេ។"}
+        </p>
+      )}
+
+      {visiblePhotos.length > 0 && (
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {visiblePhotos.map((photo, photoIndex) => (
+            <article
+              key={photo.id}
+              className="group overflow-hidden rounded-2xl border border-white/10 bg-[#151218]"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setIndex(photoIndex);
+                  setOpen(true);
+                }}
+                aria-label={`${isEnglish ? "Open photo" : "បើករូបថត"}: ${photo.title}`}
+                className="block w-full text-left"
+              >
+                <div className="relative aspect-[4/3] overflow-hidden bg-[#171319]">
+                  <Image
+                    src={photo.src}
+                    alt={photo.title}
+                    fill
+                    unoptimized
+                    loading={photoIndex < 3 ? "eager" : "lazy"}
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition duration-700 group-hover:scale-[1.04]"
+                  />
+                </div>
+              </button>
+              <div className="p-5">
+                <h3 className="font-serif text-xl text-[#f8f5f0]">{photo.title}</h3>
+                {photo.description && (
+                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-400">
+                    {photo.description}
+                  </p>
+                )}
+                {photo.memoryDate && (
+                  <p className="mt-3 text-xs tracking-wide text-[#d8b576]">
+                    {photo.memoryDate}
+                  </p>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <PhotoLightbox
+        key={`${open}-${index}-${lightboxPhotos.length}`}
+        photos={lightboxPhotos}
+        initialIndex={index}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
+    </section>
+  );
+}
