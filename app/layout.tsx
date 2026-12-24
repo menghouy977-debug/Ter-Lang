@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
+import MusicPlayer from "./components/MusicPlayer";
 import PageTransition from "./components/PageTransition";
 import SiteHeader from "./components/SiteHeader";
 import { ThemeProvider } from "./components/ThemeContext";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ThemeProvider>
               <SiteHeader />
               <LanguageSwitcher />
+              <MusicPlayer />
               <PageTransition>{children}</PageTransition>
             </ThemeProvider>
           </LanguageProvider>
