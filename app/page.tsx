@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
 import RomanticSections from "./components/RomanticSections";
+import PublicGalleryStats from "./components/PublicGalleryStats";
 import WelcomeExperience from "./components/WelcomeExperience";
 import { aboutUsConfig } from "../config/aboutUs";
 import {
@@ -90,14 +91,17 @@ export default function Home() {
               {aboutUsConfig.websiteDescription[language]}
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-3">
-              <Link
-                href="/gallery"
-                className="hero-cta-primary group inline-flex items-center gap-3 rounded-full bg-[#f0d7bc] px-6 py-3.5 text-sm font-semibold text-[#17151a] shadow-[0_12px_42px_rgba(216,181,118,.2)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#fae9d1] hover:shadow-[0_18px_50px_rgba(216,181,118,.32)]"
-              >
-                {isEnglish ? "Explore our memories" : "ស្វែងយល់ពីអនុស្សាវរីយ៍របស់យើង"}
-                <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
-              </Link>
+            <div className="mt-9 flex flex-wrap items-start gap-3">
+              <div className="flex w-full max-w-[26rem] flex-col items-start gap-3">
+                <Link
+                  href="/gallery"
+                  className="hero-cta-primary group inline-flex items-center gap-3 rounded-full bg-[#f0d7bc] px-6 py-3.5 text-sm font-semibold text-[#17151a] shadow-[0_12px_42px_rgba(216,181,118,.2)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#fae9d1] hover:shadow-[0_18px_50px_rgba(216,181,118,.32)]"
+                >
+                  {isEnglish ? "A Lot of Photos" : "រូបថតជាច្រើន"}
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
+                </Link>
+                <PublicGalleryStats />
+              </div>
               <Link
                 href="/events"
                 className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:border-[#f0d7bc]/70 hover:bg-white/[0.12]"

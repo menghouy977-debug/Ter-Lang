@@ -34,6 +34,10 @@ type ActionResult<T = undefined> =
         | "cover";
     };
 
+function revalidateHomepageGalleryCounts() {
+  revalidatePath("/", "page");
+}
+
 export type AlbumInput = {
   name: string;
   description: string;
@@ -301,6 +305,7 @@ export async function createAlbum(
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/photos");
   revalidatePath("/gallery");
+  revalidateHomepageGalleryCounts();
   return { ok: true, data: { id } };
 }
 
@@ -374,6 +379,7 @@ export async function updateAlbum(
   ) {
     revalidatePath("/admin/dashboard");
     revalidatePath("/gallery");
+    revalidateHomepageGalleryCounts();
     return {
       ok: true,
       data: { cleanupWarning: "Album saved, but the previous cover file could not be removed." },
@@ -384,6 +390,7 @@ export async function updateAlbum(
   revalidatePath("/admin/photos");
   revalidatePath("/gallery");
   revalidatePath(`/gallery/albums/${albumSlug(validated.value.name, albumId)}`);
+  revalidateHomepageGalleryCounts();
   return { ok: true };
 }
 
@@ -649,6 +656,7 @@ export async function deleteAlbum(albumId: string): Promise<ActionResult> {
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/photos");
   revalidatePath("/gallery");
+  revalidateHomepageGalleryCounts();
   return { ok: true };
 }
 
@@ -793,6 +801,7 @@ export async function completePhotoUpload(
 
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
+  revalidateHomepageGalleryCounts();
   return { ok: true };
 }
 
@@ -882,6 +891,7 @@ export async function updatePhoto(
   revalidatePath("/gallery");
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/photos");
+  revalidateHomepageGalleryCounts();
   return { ok: true };
 }
 
@@ -918,5 +928,6 @@ export async function deletePhoto(photoId: string): Promise<ActionResult> {
 
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
+  revalidateHomepageGalleryCounts();
   return { ok: true };
 }
