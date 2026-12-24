@@ -7,7 +7,7 @@ export default function AboutPage() {
   const isEnglish = language === "en";
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#080808] px-5 py-16 text-white sm:px-10">
+    <main className="relative min-h-screen overflow-hidden bg-[#0b0d12] px-5 pb-16 pt-32 text-[#f4f1ea] sm:px-10">
 
       {/* Background glow */}
       <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-rose-500/10 blur-[120px]" />

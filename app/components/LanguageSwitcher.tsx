@@ -6,7 +6,7 @@ export default function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
 
   return (
-    <div className="fixed right-4 top-4 z-[100] flex rounded-full border border-white/15 bg-black/70 p-1 shadow-lg backdrop-blur-xl">
+    <div className="fixed bottom-4 right-4 z-[100] flex rounded-full border border-white/15 bg-[#11141b]/95 p-1 shadow-2xl backdrop-blur-xl">
       <button
         type="button"
         onClick={() => setLanguage("km")}

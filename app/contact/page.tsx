@@ -7,7 +7,7 @@ export default function ContactPage() {
   const isEnglish = language === "en";
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-blue-950 text-white p-6 md:p-10">
+    <main className="min-h-screen bg-[#0b0d12] px-5 pb-16 pt-32 text-[#f4f1ea] sm:px-10">
       <div className="max-w-4xl mx-auto">
         <h1 className="text-4xl md:text-6xl font-bold text-center mb-8">
           {isEnglish ? "📞 Contact" : "📞 ទំនាក់ទំនង"}
