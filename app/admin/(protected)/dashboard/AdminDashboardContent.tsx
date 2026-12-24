@@ -1,12 +1,18 @@
 "use client";
 
 import Link from "next/link";
+import type { AdminAlbumPhoto, AdminAlbumView } from "../../../../lib/albums/admin";
+import AlbumManagement from "./AlbumManagement";
 import { useLanguage } from "../../../components/LanguageContext";
 
 export default function AdminDashboardContent({
   counts,
+  albums,
+  photos,
 }: {
   counts: { total: number; public: number; private: number };
+  albums: AdminAlbumView[];
+  photos: AdminAlbumPhoto[];
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
@@ -73,6 +79,7 @@ export default function AdminDashboardContent({
             </p>
           </Link>
         </div>
+        <AlbumManagement albums={albums} photos={photos} />
       </div>
     </main>
   );

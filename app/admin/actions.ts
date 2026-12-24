@@ -12,6 +12,7 @@ import {
   type PhotoMetadataInput,
 } from "../../lib/photos/validation";
 import type { PhotoContentType } from "../../lib/supabase/database.types";
+import type { AlbumVisibility } from "../../lib/supabase/database.types";
 
 const MIME_EXTENSION: Record<PhotoContentType, string> = {
   "image/jpeg": "jpg",
@@ -24,14 +25,73 @@ type ActionResult<T = undefined> =
   | {
       ok: false;
       error: string;
-      stage?: "metadata" | "verification" | "finalize" | "cleanup";
+      stage?: "metadata" | "verification" | "finalize" | "cleanup" | "album";
     };
+
+export type AlbumInput = {
+  name: string;
+  description: string;
+  visibility: AlbumVisibility;
+  coverPhotoId: string | null;
+};
 
 function failure<T = undefined>(
   error: string,
-  stage?: "metadata" | "verification" | "finalize" | "cleanup",
+  stage?: "metadata" | "verification" | "finalize" | "cleanup" | "album",
 ): ActionResult<T> {
   return { ok: false, error, stage };
+}
+
+function validateAlbumInput(value: AlbumInput) {
+  const name = typeof value.name === "string" ? value.name.trim() : "";
+  const description =
+    typeof value.description === "string" ? value.description.trim() : "";
+  if (!name || name.length > 120) {
+    return { ok: false as const, error: "Album name must be between 1 and 120 characters." };
+  }
+  if (description.length > 2000) {
+    return { ok: false as const, error: "Album description must be at most 2000 characters." };
+  }
+  if (value.visibility !== "public" && value.visibility !== "private") {
+    return { ok: false as const, error: "Choose a valid album visibility." };
+  }
+  if (value.coverPhotoId !== null && !isPhotoId(value.coverPhotoId)) {
+    return { ok: false as const, error: "Choose a valid cover photo." };
+  }
+  return {
+    ok: true as const,
+    value: { name, description, visibility: value.visibility, coverPhotoId: value.coverPhotoId },
+  };
+}
+
+function albumSlug(name: string, fallbackId: string) {
+  const slug = name
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 100)
+    .replace(/-$/g, "");
+  return slug || `album-${fallbackId.slice(0, 8)}`;
+}
+
+async function validateAlbumCover(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  albumId: string,
+  coverPhotoId: string | null,
+  visibility: AlbumVisibility,
+) {
+  if (!coverPhotoId) return true;
+  const { data: photo, error } = await supabase
+    .from("memory_photos")
+    .select("id, album_id, status, visibility")
+    .eq("id", coverPhotoId)
+    .maybeSingle();
+  if (error || !photo || photo.album_id !== albumId || photo.status !== "ready") {
+    return false;
+  }
+  return visibility !== "public" || photo.visibility === "public";
 }
 
 function detectImageType(bytes: Uint8Array): PhotoContentType | null {
@@ -127,10 +187,155 @@ export async function signOutAdmin() {
   redirect("/admin/login");
 }
 
+export async function createAlbum(
+  input: AlbumInput,
+): Promise<ActionResult<{ id: string }>> {
+  const { supabase } = await requireAdmin();
+  const validated = validateAlbumInput(input);
+  if (!validated.ok) return failure(validated.error, "album");
+
+  const id = crypto.randomUUID();
+  const { data: lastAlbum, error: orderError } = await supabase
+    .from("memory_albums")
+    .select("sort_order")
+    .order("sort_order", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (orderError) {
+    console.error("Could not determine the new album sort order.", orderError);
+    return failure("Unable to create the album.", "album");
+  }
+  const { error } = await supabase.from("memory_albums").insert({
+    id,
+    name: validated.value.name,
+    slug: albumSlug(validated.value.name, id),
+    description: validated.value.description,
+    visibility: validated.value.visibility,
+    cover_photo_id: null,
+    sort_order: (lastAlbum?.sort_order ?? -1) + 1,
+  });
+  if (error) {
+    console.error("Could not create photo album.", error);
+    return failure(
+      error.code === "23505"
+        ? "An album with that name already exists. Rename it to make its URL unique."
+        : "Unable to create the album.",
+      "album",
+    );
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/photos");
+  revalidatePath("/gallery");
+  return { ok: true, data: { id } };
+}
+
+export async function updateAlbum(
+  albumId: string,
+  input: AlbumInput,
+): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isPhotoId(albumId)) return failure("Invalid album reference.", "album");
+  const validated = validateAlbumInput(input);
+  if (!validated.ok) return failure(validated.error, "album");
+  if (
+    !(await validateAlbumCover(
+      supabase,
+      albumId,
+      validated.value.coverPhotoId,
+      validated.value.visibility,
+    ))
+  ) {
+    return failure(
+      "The cover must be a ready photo in this album; public albums need a public cover photo.",
+      "album",
+    );
+  }
+
+  const { error } = await supabase
+    .from("memory_albums")
+    .update({
+      name: validated.value.name,
+      slug: albumSlug(validated.value.name, albumId),
+      description: validated.value.description,
+      visibility: validated.value.visibility,
+      cover_photo_id: validated.value.coverPhotoId,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", albumId);
+  if (error) {
+    console.error("Could not update photo album.", error);
+    return failure(
+      error.code === "23505"
+        ? "An album with that name already exists. Rename it to make its URL unique."
+        : "Unable to save album changes.",
+      "album",
+    );
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/photos");
+  revalidatePath("/gallery");
+  revalidatePath(`/gallery/albums/${albumSlug(validated.value.name, albumId)}`);
+  return { ok: true };
+}
+
+export async function deleteAlbum(albumId: string): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (!isPhotoId(albumId)) return failure("Invalid album reference.", "album");
+
+  const { count, error: countError } = await supabase
+    .from("memory_photos")
+    .select("id", { count: "exact", head: true })
+    .eq("album_id", albumId);
+  if (countError) {
+    console.error("Could not check whether album is empty.", countError);
+    return failure("Unable to check album photos.", "album");
+  }
+  if ((count ?? 0) > 0) {
+    return failure("Move or delete this album's photos before deleting the album.", "album");
+  }
+
+  const { error } = await supabase.from("memory_albums").delete().eq("id", albumId);
+  if (error) {
+    console.error("Could not delete empty photo album.", error);
+    return failure("Unable to delete this album.", "album");
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/admin/photos");
+  revalidatePath("/gallery");
+  return { ok: true };
+}
+
+export async function reorderAlbums(albumIds: string[]): Promise<ActionResult> {
+  const { supabase } = await requireAdmin();
+  if (
+    !Array.isArray(albumIds) ||
+    albumIds.some((id) => !isPhotoId(id)) ||
+    new Set(albumIds).size !== albumIds.length
+  ) {
+    return failure("Invalid album order.", "album");
+  }
+
+  const { error } = await supabase.rpc("admin_reorder_memory_albums", {
+    album_ids: albumIds,
+  });
+  if (error) {
+    console.error("Could not reorder photo albums.", error);
+    return failure("Unable to reorder albums.", "album");
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/gallery");
+  return { ok: true };
+}
+
 export async function beginPhotoUpload(
   input: PhotoMetadataInput & {
     contentType: string;
     fileSize: number;
+    albumId: string;
   },
 ): Promise<
   ActionResult<{ id: string; storagePath: string; userId: string }>
@@ -146,6 +351,18 @@ export async function beginPhotoUpload(
   ) {
     return failure("Use a JPG, PNG, or WebP image up to 10 MB.");
   }
+  if (!isPhotoId(input.albumId)) {
+    return failure("Choose a valid album.", "metadata");
+  }
+  const { data: album, error: albumError } = await admin.supabase
+    .from("memory_albums")
+    .select("id")
+    .eq("id", input.albumId)
+    .maybeSingle();
+  if (albumError || !album) {
+    if (albumError) console.error("Could not verify the selected photo album.", albumError);
+    return failure("The selected album is unavailable.", "metadata");
+  }
 
   const contentType = input.contentType as PhotoContentType;
   const id = crypto.randomUUID();
@@ -157,6 +374,7 @@ export async function beginPhotoUpload(
     description: metadata.value.description,
     memory_date: metadata.value.memoryDate,
     category: metadata.value.category,
+    album_id: album.id,
     visibility: metadata.value.visibility,
     content_type: contentType,
     file_size: input.fileSize,
@@ -258,12 +476,35 @@ export async function cancelPhotoUpload(photoId: string): Promise<ActionResult> 
 
 export async function updatePhoto(
   photoId: string,
-  input: PhotoMetadataInput,
+  input: PhotoMetadataInput & { albumId: string },
 ): Promise<ActionResult> {
   const admin = await requireAdmin();
   if (!isPhotoId(photoId)) return failure("Invalid photo reference.");
   const metadata = validatePhotoMetadata(input);
   if (!metadata.ok) return failure(metadata.error);
+  if (!isPhotoId(input.albumId)) {
+    return failure("Choose a valid album.", "metadata");
+  }
+
+  const { data: targetAlbum, error: albumError } = await admin.supabase
+    .from("memory_albums")
+    .select("id")
+    .eq("id", input.albumId)
+    .maybeSingle();
+  if (albumError || !targetAlbum) {
+    if (albumError) console.error("Could not verify the selected photo album.", albumError);
+    return failure("The selected album is unavailable.", "metadata");
+  }
+
+  const { data: existingPhoto, error: photoLookupError } = await admin.supabase
+    .from("memory_photos")
+    .select("album_id")
+    .eq("id", photoId)
+    .maybeSingle();
+  if (photoLookupError || !existingPhoto) {
+    if (photoLookupError) console.error("Could not load photo album assignment.", photoLookupError);
+    return failure("The photo record could not be loaded.", "metadata");
+  }
 
   const { error } = await admin.supabase
     .from("memory_photos")
@@ -272,6 +513,7 @@ export async function updatePhoto(
       description: metadata.value.description,
       memory_date: metadata.value.memoryDate,
       category: metadata.value.category,
+      album_id: targetAlbum.id,
       visibility: metadata.value.visibility,
       updated_at: new Date().toISOString(),
     })
@@ -281,7 +523,20 @@ export async function updatePhoto(
     return failure("Unable to save photo details.");
   }
 
+  if (existingPhoto.album_id !== targetAlbum.id) {
+    const { error: coverError } = await admin.supabase
+      .from("memory_albums")
+      .update({ cover_photo_id: null, updated_at: new Date().toISOString() })
+      .eq("id", existingPhoto.album_id)
+      .eq("cover_photo_id", photoId);
+    if (coverError) {
+      console.error("Could not clear the previous album cover after moving a photo.", coverError);
+      return failure("The photo moved, but its previous album cover could not be cleared.", "album");
+    }
+  }
+
   revalidatePath("/gallery");
+  revalidatePath("/admin/dashboard");
   revalidatePath("/admin/photos");
   return { ok: true };
 }

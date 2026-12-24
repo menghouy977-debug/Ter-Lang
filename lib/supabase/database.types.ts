@@ -2,6 +2,7 @@ export type PhotoCategory = "trip" | "graduation" | "future" | "other";
 export type PhotoVisibility = "public" | "private";
 export type PhotoStatus = "pending" | "ready";
 export type PhotoContentType = "image/jpeg" | "image/png" | "image/webp";
+export type AlbumVisibility = "public" | "private";
 
 export type MemoryPhoto = {
   id: string;
@@ -10,6 +11,7 @@ export type MemoryPhoto = {
   description: string;
   memory_date: string | null;
   category: PhotoCategory;
+  album_id: string;
   visibility: PhotoVisibility;
   content_type: PhotoContentType;
   file_size: number;
@@ -19,9 +21,28 @@ export type MemoryPhoto = {
   updated_at: string;
 };
 
+export type MemoryAlbum = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  cover_photo_id: string | null;
+  visibility: AlbumVisibility;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
+      memory_albums: {
+        Row: MemoryAlbum;
+        Insert: Omit<MemoryAlbum, "created_at" | "updated_at"> &
+          Partial<Pick<MemoryAlbum, "id" | "created_at" | "updated_at">>;
+        Update: Partial<MemoryAlbum>;
+        Relationships: [];
+      };
       memory_photos: {
         Row: MemoryPhoto;
         Insert: Omit<MemoryPhoto, "created_at" | "updated_at"> &
@@ -31,7 +52,12 @@ export type Database = {
       };
     };
     Views: Record<string, never>;
-    Functions: Record<string, never>;
+    Functions: {
+      admin_reorder_memory_albums: {
+        Args: { album_ids: string[] };
+        Returns: undefined;
+      };
+    };
     Enums: Record<string, never>;
     CompositeTypes: Record<string, never>;
   };

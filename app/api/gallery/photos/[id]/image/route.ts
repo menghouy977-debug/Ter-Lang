@@ -22,7 +22,7 @@ export async function GET(
     const supabase = createSupabaseServiceClient();
     const { data: photo, error } = await supabase
       .from("memory_photos")
-      .select("storage_path")
+      .select("storage_path, album_id")
       .eq("id", id)
       .eq("status", "ready")
       .eq("visibility", "public")
@@ -36,6 +36,26 @@ export async function GET(
       });
     }
     if (!photo) {
+      return new Response("Not found", {
+        status: 404,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+
+    const { data: album, error: albumError } = await supabase
+      .from("memory_albums")
+      .select("id")
+      .eq("id", photo.album_id)
+      .eq("visibility", "public")
+      .maybeSingle();
+    if (albumError) {
+      console.error("Public album authorization lookup failed.", albumError);
+      return new Response("Unable to authorize this photo.", {
+        status: 500,
+        headers: { "Cache-Control": "no-store" },
+      });
+    }
+    if (!album) {
       return new Response("Not found", {
         status: 404,
         headers: { "Cache-Control": "no-store" },

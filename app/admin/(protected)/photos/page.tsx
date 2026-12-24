@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { connection } from "next/server";
+import { listAlbumOptions } from "../../../../lib/albums/admin";
 import { listAdminPhotos } from "../../../../lib/photos/admin";
 import PhotoManagement from "./PhotoManagement";
 
@@ -15,8 +16,11 @@ export default function AdminPhotosPage() {
 
 async function AdminPhotosContent() {
   await connection();
-  const photos = await listAdminPhotos();
-  return <PhotoManagement photos={photos} />;
+  const [photos, albums] = await Promise.all([
+    listAdminPhotos(),
+    listAlbumOptions(),
+  ]);
+  return <PhotoManagement photos={photos} albums={albums} />;
 }
 
 function PhotoManagementFallback() {

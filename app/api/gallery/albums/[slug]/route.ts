@@ -1,0 +1,81 @@
+import { NextResponse } from "next/server";
+import { createSupabaseServiceClient } from "../../../../../lib/supabase/service";
+
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ slug: string }> },
+) {
+  const { slug } = await params;
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+    return NextResponse.json({ error: "Album not found." }, { status: 404 });
+  }
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    return NextResponse.json(
+      { error: "Server-side photo delivery is not configured." },
+      { status: 503, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  try {
+    const supabase = createSupabaseServiceClient();
+    const { data: album, error: albumError } = await supabase
+      .from("memory_albums")
+      .select("id, name, slug, description, cover_photo_id")
+      .eq("slug", slug)
+      .eq("visibility", "public")
+      .maybeSingle();
+
+    if (albumError) {
+      console.error("Public album detail lookup failed.", albumError);
+      return NextResponse.json(
+        { error: "Unable to load this album." },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    if (!album) {
+      return NextResponse.json(
+        { error: "Album not found." },
+        { status: 404, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    const { data: photos, error: photoError } = await supabase
+      .from("memory_photos")
+      .select("id, title, description, memory_date")
+      .eq("album_id", album.id)
+      .eq("status", "ready")
+      .eq("visibility", "public")
+      .order("memory_date", { ascending: false, nullsFirst: false })
+      .order("created_at", { ascending: false });
+
+    if (photoError) {
+      console.error("Public album photos lookup failed.", photoError);
+      return NextResponse.json(
+        { error: "Unable to load this album." },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
+    return NextResponse.json(
+      {
+        album: {
+          id: album.id,
+          name: album.name,
+          slug: album.slug,
+          description: album.description,
+          photos: photos.map((photo) => ({
+            ...photo,
+            src: `/api/gallery/photos/${photo.id}/image`,
+          })),
+        },
+      },
+      { headers: { "Cache-Control": "no-store" } },
+    );
+  } catch (error) {
+    console.error("Public album detail could not be initialized.", error);
+    return NextResponse.json(
+      { error: "Unable to load this album." },
+      { status: 500, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+}

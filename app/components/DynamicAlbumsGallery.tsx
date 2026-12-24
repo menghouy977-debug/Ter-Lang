@@ -1,0 +1,141 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { useLanguage } from "./LanguageContext";
+
+type PublicAlbumCard = {
+  id: string;
+  name: string;
+  slug: string;
+  description: string;
+  photoCount: number;
+  cover: { src: string; alt: string } | null;
+};
+
+export default function DynamicAlbumsGallery({ query }: { query: string }) {
+  const { language } = useLanguage();
+  const isEnglish = language === "en";
+  const [albums, setAlbums] = useState<PublicAlbumCard[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    async function loadAlbums() {
+      try {
+        const response = await fetch("/api/gallery/albums", { cache: "no-store" });
+        if (!response.ok) throw new Error("Unable to load public albums.");
+        const data = (await response.json()) as { albums?: PublicAlbumCard[] };
+        if (!Array.isArray(data.albums)) throw new Error("Invalid album response.");
+        if (active) {
+          setAlbums(data.albums);
+          setError(false);
+          setLoading(false);
+        }
+      } catch {
+        if (active) {
+          setError(true);
+          setLoading(false);
+        }
+      }
+    }
+
+    void loadAlbums();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const visibleAlbums = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return albums.filter((album) =>
+      `${album.name} ${album.description}`.toLocaleLowerCase().includes(needle),
+    );
+  }, [albums, query]);
+
+  if (loading) {
+    return (
+      <section className="mt-14 border-t border-white/10 pt-12" aria-busy="true">
+        <p className="animate-pulse text-sm text-slate-400">
+          {isEnglish ? "Loading albums…" : "កំពុងផ្ទុកអាល់ប៊ុម..."}
+        </p>
+      </section>
+    );
+  }
+  if (error) {
+    return (
+      <section className="mt-14 border-t border-white/10 pt-12">
+        <p role="status" className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-5 text-sm text-rose-100/80">
+          {isEnglish
+            ? "Public albums are temporarily unavailable."
+            : "អាល់ប៊ុមសាធារណៈមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
+        </p>
+      </section>
+    );
+  }
+  if (albums.length === 0) return null;
+
+  return (
+    <section className="mt-14 border-t border-white/10 pt-12" aria-labelledby="public-albums-heading">
+      <header className="mb-7">
+        <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
+          {isEnglish ? "Curated chapters" : "ជំពូកអនុស្សាវរីយ៍"}
+        </p>
+        <h2 id="public-albums-heading" className="font-serif text-3xl sm:text-4xl">
+          {isEnglish ? "Photo albums" : "អាល់ប៊ុមរូបថត"}
+        </h2>
+        <p className="mt-2 text-sm text-slate-400">
+          {isEnglish
+            ? "Explore shared memories, gathered into albums."
+            : "ស្វែងយល់អនុស្សាវរីយ៍ដែលបានចែករំលែក និងរៀបចំជាអាល់ប៊ុម។"}
+        </p>
+      </header>
+
+      {visibleAlbums.length === 0 ? (
+        <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-center text-sm text-slate-400">
+          {isEnglish ? "No public albums match your search." : "រកមិនឃើញអាល់ប៊ុមសាធារណៈតាមពាក្យស្វែងរកទេ។"}
+        </p>
+      ) : (
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {visibleAlbums.map((album) => (
+            <Link
+              key={album.id}
+              href={`/gallery/albums?slug=${encodeURIComponent(album.slug)}`}
+              className="group overflow-hidden rounded-[1.5rem] border border-[#d8a7b1]/15 bg-[#151218] transition duration-300 hover:-translate-y-1 hover:border-[#d8a7b1]/45"
+            >
+              <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#d8a7b1]/20 via-[#211a22] to-[#d8b576]/10">
+                {album.cover && (
+                  <Image
+                    src={album.cover.src}
+                    alt={album.cover.alt}
+                    fill
+                    unoptimized
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    className="object-cover transition duration-700 group-hover:scale-[1.04]"
+                  />
+                )}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#09090d]/80 via-transparent to-transparent" />
+                <span className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs text-white backdrop-blur-md">
+                  {album.photoCount} {isEnglish ? "photos" : "រូបថត"}
+                </span>
+                <span aria-hidden="true" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/25 text-lg text-white backdrop-blur-md transition group-hover:bg-white/15">
+                  ↗
+                </span>
+              </div>
+              <div className="p-5">
+                <h3 className="font-serif text-2xl text-[#f8f5f0]">{album.name}</h3>
+                {album.description && (
+                  <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">
+                    {album.description}
+                  </p>
+                )}
+              </div>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}

@@ -34,7 +34,7 @@ The photo manager is available at `/admin/login`. There is no public registratio
 
 Before using the photo manager:
 
-1. Apply `supabase/migrations/20261225010000_admin_photo_management.sql`, followed by `supabase/migrations/20261225020000_fix_photo_upload_storage_rls.sql`, to the existing Supabase project (for example, in the Supabase SQL Editor). The migrations expect the existing `memories` storage bucket to exist and remain private. They add admin-only policies and do not add public bucket access. The second migration configures Supabase Storage's native 10 MB/JPG-PNG-WebP limits and changes upload RLS to authorize only a matching pending admin metadata row, rather than relying on Storage-generated metadata JSON during the row check.
+1. For a fresh photo-admin setup, apply `supabase/migrations/20261225010000_admin_photo_management.sql`, then `supabase/migrations/20261225020000_fix_photo_upload_storage_rls.sql`, then `supabase/migrations/20261225030000_memory_albums.sql` to the existing Supabase project (for example, in the Supabase SQL Editor). If the first two migrations are already applied, apply only the new `20261225030000_memory_albums.sql` migration. Apply migrations manually in order; the app does not run them. They expect the existing `memories` storage bucket to exist and remain private. They add admin-only policies and do not add public bucket access. The second migration configures Supabase Storage's native 10 MB/JPG-PNG-WebP limits and changes upload RLS to authorize only a matching pending admin metadata row, rather than relying on Storage-generated metadata JSON during the row check. The albums migration creates and secures the album table, adds album assignments to existing photo rows based on their current category, and does not move storage objects or delete photo records.
 2. Keep the existing `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` settings.
 3. Add `SUPABASE_SERVICE_ROLE_KEY` to the local `.env.local` and the Vercel project’s server-side environment variables. Use the project’s service-role secret from Supabase; never prefix it with `NEXT_PUBLIC_`, expose it to client code, or commit it. The server uses it only to query published metadata and create short-lived photo links after checking each photo is public and verified.
 4. Restart the local development server after changing environment variables.
@@ -42,6 +42,8 @@ Before using the photo manager:
 The manager accepts JPG, PNG, and WebP files up to 10 MB each. Uploads use server-generated paths, begin as pending, and become visible only after the server verifies the stored file’s size and image signature. New photos default to private. Only ready photos marked public are returned by the server-side gallery endpoints; private storage objects have no public storage policy.
 
 The original static gallery photos remain unchanged. Published uploads appear in the main gallery and their matching Trips, Graduation, and Our Future collection pages. Run `npm run lint` and `npm run build` after applying the migration and configuring the server-only environment variable.
+
+Albums can be created, edited, reordered, and deleted when empty from the Albums section of `/admin/dashboard`. Existing categories remain separate metadata; existing photos are assigned to a corresponding starter album by the migration. New albums default to private, and only ready public photos in public albums are listed by public album/photo APIs.
 
 ## Learn More
 

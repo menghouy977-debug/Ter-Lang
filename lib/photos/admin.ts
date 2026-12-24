@@ -12,7 +12,7 @@ export async function listAdminPhotos(): Promise<AdminPhotoView[]> {
   const { data, error } = await supabase
     .from("memory_photos")
     .select(
-      "id, title, description, memory_date, category, visibility, content_type, file_size, status, created_by, created_at, updated_at",
+      "id, title, description, memory_date, category, album_id, visibility, content_type, file_size, status, created_by, created_at, updated_at",
     )
     .order("created_at", { ascending: false })
 

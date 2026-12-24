@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import type { AdminAlbumOption } from "../../../../lib/albums/admin";
 import type { AdminPhotoView } from "../../../../lib/photos/admin";
 import {
   MAX_PHOTO_BYTES,
@@ -36,13 +37,14 @@ type UploadDraft = {
   description: string;
   memoryDate: string;
   category: PhotoCategory;
+  albumId: string;
   visibility: PhotoVisibility;
   progress: number;
   status: "queued" | "uploading" | "complete" | "error";
   error?: string;
 };
 
-type UploadStage = "identity" | "storage" | "metadata" | "verification" | "finalize" | "cleanup";
+type UploadStage = "identity" | "storage" | "metadata" | "verification" | "finalize" | "cleanup" | "album";
 
 class PhotoUploadError extends Error {
   constructor(
@@ -199,6 +201,9 @@ function formatUploadError(error: unknown, isEnglish: boolean) {
   if (!isEnglish && stage === "cleanup") {
     return "ការសម្អាតឯកសារផ្នែកខ្លះមិនបានបញ្ចប់ទេ។ សូមពិនិត្យធាតុដែលកំពុងរង់ចាំនៅក្នុង Manage Photos។";
   }
+  if (!isEnglish && stage === "album") {
+    return "សកម្មភាពអាល់ប៊ុមបានបរាជ័យ។ សូមផ្ទៀងផ្ទាត់អាល់ប៊ុម ហើយសាកល្បងម្ដងទៀត។";
+  }
 
   if (stage === "identity") return `Account verification failed: ${message}`;
   if (stage === "storage") return `Storage object insert failed: ${message}`;
@@ -206,16 +211,24 @@ function formatUploadError(error: unknown, isEnglish: boolean) {
   if (stage === "verification") return `Uploaded-file verification failed: ${message}`;
   if (stage === "finalize") return `Photo finalization failed: ${message}`;
   if (stage === "cleanup") return `Partial-upload cleanup failed: ${message}`;
+  if (stage === "album") return `Album operation failed: ${message}`;
   return localizeError(message, isEnglish);
 }
 
-export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }) {
+export default function PhotoManagement({
+  photos,
+  albums,
+}: {
+  photos: AdminPhotoView[];
+  albums: AdminAlbumOption[];
+}) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const router = useRouter();
   const [drafts, setDrafts] = useState<UploadDraft[]>([]);
   const [selectionError, setSelectionError] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [filterAlbumId, setFilterAlbumId] = useState("");
   const draftsRef = useRef(drafts);
 
   useEffect(() => {
@@ -254,6 +267,7 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
         description: "",
         memoryDate: "",
         category: "other",
+        albumId: albums[0]?.id ?? "",
         visibility: "private",
         progress: 0,
         status: "queued",
@@ -299,6 +313,7 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
           memoryDate: draft.memoryDate || null,
           category: draft.category,
           visibility: draft.visibility,
+          albumId: draft.albumId,
           contentType: draft.contentType,
           fileSize: draft.file.size,
         });
@@ -390,6 +405,13 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
                   ? "JPG, PNG, or WebP · up to 10 MB each. New photos are private by default."
                   : "JPG, PNG ឬ WebP · មិនលើស ១០ MB ក្នុងមួយរូប។ រូបថតថ្មីចាប់ផ្ដើមជាឯកជន។"}
               </p>
+              {albums.length === 0 && (
+                <p className="mt-2 text-sm text-rose-200/90">
+                  {isEnglish
+                    ? "Create an album on the dashboard before uploading photos."
+                    : "សូមបង្កើតអាល់ប៊ុមនៅផ្ទាំងគ្រប់គ្រង មុនពេលបង្ហោះរូបថត។"}
+                </p>
+              )}
             </div>
             <label className="cursor-pointer rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition hover:bg-rose-200/10">
               {isEnglish ? "Choose photos" : "ជ្រើសរើសរូបថត"}
@@ -454,6 +476,24 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
                           {isEnglish
                             ? CATEGORY_LABELS[category].en
                             : CATEGORY_LABELS[category].km}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="space-y-1.5 text-xs text-slate-400">
+                    <span>{isEnglish ? "Album" : "អាល់ប៊ុម"}</span>
+                    <select
+                      value={draft.albumId}
+                      required
+                      disabled={albums.length === 0}
+                      onChange={(event) =>
+                        patchDraft(draft.key, { albumId: event.target.value })
+                      }
+                      className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60 disabled:opacity-50"
+                    >
+                      {albums.map((album) => (
+                        <option key={album.id} value={album.id}>
+                          {album.name}
                         </option>
                       ))}
                     </select>
@@ -535,7 +575,7 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
             <button
               type="button"
               onClick={() => void uploadQueued()}
-              disabled={uploading}
+              disabled={uploading || albums.length === 0}
               className="mt-6 rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] px-6 py-3 text-sm font-medium text-[#1b1317] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
             >
               {uploading
@@ -557,15 +597,36 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
             <h2 className="mt-2 font-serif text-3xl">
               {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
             </h2>
+            <label className="mt-5 block max-w-sm space-y-1.5 text-sm text-slate-400">
+              <span>{isEnglish ? "Filter by album" : "ត្រងតាមអាល់ប៊ុម"}</span>
+              <select
+                value={filterAlbumId}
+                onChange={(event) => setFilterAlbumId(event.target.value)}
+                className="w-full rounded-xl border border-white/10 bg-[#171319] px-4 py-3 text-sm text-white outline-none focus:border-[#d8b576]/60"
+              >
+                <option value="">{isEnglish ? "All albums" : "អាល់ប៊ុមទាំងអស់"}</option>
+                {albums.map((album) => (
+                  <option key={album.id} value={album.id}>{album.name}</option>
+                ))}
+              </select>
+            </label>
           </div>
-          {photos.length === 0 ? (
+          {photos.filter((photo) => !filterAlbumId || photo.album_id === filterAlbumId).length === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
-              {isEnglish ? "No photos uploaded yet." : "មិនទាន់មានរូបថតដែលបានបង្ហោះទេ។"}
+              {photos.length === 0
+                ? isEnglish
+                  ? "No photos uploaded yet."
+                  : "មិនទាន់មានរូបថតដែលបានបង្ហោះទេ។"
+                : isEnglish
+                  ? "No photos in this album."
+                  : "មិនមានរូបថតក្នុងអាល់ប៊ុមនេះទេ។"}
             </p>
           ) : (
             <div className="grid gap-5 md:grid-cols-2">
-              {photos.map((photo) => (
-                <PhotoRecord key={photo.id} photo={photo} />
+              {photos
+                .filter((photo) => !filterAlbumId || photo.album_id === filterAlbumId)
+                .map((photo) => (
+                <PhotoRecord key={photo.id} photo={photo} albums={albums} />
               ))}
             </div>
           )}
@@ -575,15 +636,22 @@ export default function PhotoManagement({ photos }: { photos: AdminPhotoView[] }
   );
 }
 
-function PhotoRecord({ photo }: { photo: AdminPhotoView }) {
+function PhotoRecord({
+  photo,
+  albums,
+}: {
+  photo: AdminPhotoView;
+  albums: AdminAlbumOption[];
+}) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const router = useRouter();
-  const [values, setValues] = useState<PhotoMetadataInput>({
+  const [values, setValues] = useState<PhotoMetadataInput & { albumId: string }>({
     title: photo.title,
     description: photo.description,
     memoryDate: photo.memory_date,
     category: photo.category,
+    albumId: photo.album_id,
     visibility: photo.visibility,
   });
   const [message, setMessage] = useState("");
@@ -679,6 +747,18 @@ function PhotoRecord({ photo }: { photo: AdminPhotoView }) {
           />
         </label>
         <div className="grid gap-4 sm:grid-cols-3">
+          <label className="space-y-1.5 text-xs text-slate-400">
+            <span>{isEnglish ? "Album" : "អាល់ប៊ុម"}</span>
+            <select
+              value={values.albumId}
+              onChange={(event) => setValues({ ...values, albumId: event.target.value })}
+              className="w-full rounded-lg border border-white/10 bg-[#171319] px-2 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
+            >
+              {albums.map((album) => (
+                <option key={album.id} value={album.id}>{album.name}</option>
+              ))}
+            </select>
+          </label>
           <label className="space-y-1.5 text-xs text-slate-400">
             <span>{isEnglish ? "Memory date" : "កាលបរិច្ឆេទ"}</span>
             <input

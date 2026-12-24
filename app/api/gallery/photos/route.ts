@@ -11,11 +11,27 @@ export async function GET() {
 
   try {
     const supabase = createSupabaseServiceClient();
+    const { data: albums, error: albumError } = await supabase
+      .from("memory_albums")
+      .select("id, name, slug")
+      .eq("visibility", "public");
+    if (albumError) {
+      console.error("Public gallery album visibility lookup failed.", albumError);
+      return NextResponse.json(
+        { error: "Unable to load published photos." },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    if (albums.length === 0) {
+      return NextResponse.json({ photos: [] }, { headers: { "Cache-Control": "no-store" } });
+    }
+
     const { data, error } = await supabase
       .from("memory_photos")
-      .select("id, title, description, memory_date, category")
+      .select("id, title, description, memory_date, category, album_id")
       .eq("status", "ready")
       .eq("visibility", "public")
+      .in("album_id", albums.map((album) => album.id))
       .order("memory_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
 
@@ -35,6 +51,8 @@ export async function GET() {
           description: photo.description,
           memoryDate: photo.memory_date,
           category: photo.category,
+          albumId: photo.album_id,
+          albumSlug: albums.find((album) => album.id === photo.album_id)?.slug ?? null,
           src: `/api/gallery/photos/${photo.id}/image`,
         })),
       },

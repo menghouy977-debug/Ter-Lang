@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import PhotoLightbox from "../components/PhotoLightbox";
 import { useLanguage } from "../components/LanguageContext";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
+import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
 
 export default function GalleryPage() {
   const { language } = useLanguage();
@@ -148,6 +149,7 @@ export default function GalleryPage() {
             </div>
           )}
         </div>
+        <DynamicAlbumsGallery query={query} />
         <UploadedMemoryGallery query={query} />
       </div>
 
