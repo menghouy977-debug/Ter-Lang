@@ -3,6 +3,7 @@ export type PhotoVisibility = "public" | "private";
 export type PhotoStatus = "pending" | "ready";
 export type PhotoContentType = "image/jpeg" | "image/png" | "image/webp";
 export type AlbumVisibility = "public" | "private";
+export type AlbumCoverStatus = "pending" | "ready";
 
 export type MemoryPhoto = {
   id: string;
@@ -27,8 +28,21 @@ export type MemoryAlbum = {
   slug: string;
   description: string;
   cover_photo_id: string | null;
+  cover_upload_id: string | null;
   visibility: AlbumVisibility;
   sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type MemoryAlbumCover = {
+  id: string;
+  album_id: string;
+  storage_path: string;
+  content_type: PhotoContentType;
+  file_size: number;
+  status: AlbumCoverStatus;
+  created_by: string;
   created_at: string;
   updated_at: string;
 };
@@ -36,6 +50,13 @@ export type MemoryAlbum = {
 export type Database = {
   public: {
     Tables: {
+      memory_album_covers: {
+        Row: MemoryAlbumCover;
+        Insert: Omit<MemoryAlbumCover, "created_at" | "updated_at"> &
+          Partial<Pick<MemoryAlbumCover, "id" | "created_at" | "updated_at">>;
+        Update: Partial<MemoryAlbumCover>;
+        Relationships: [];
+      };
       memory_albums: {
         Row: MemoryAlbum;
         Insert: Omit<MemoryAlbum, "created_at" | "updated_at"> &

@@ -13,7 +13,7 @@ export async function GET() {
     const supabase = createSupabaseServiceClient();
     const { data: albums, error: albumError } = await supabase
       .from("memory_albums")
-      .select("id, name, slug, description, cover_photo_id, sort_order")
+      .select("id, name, slug, description, cover_photo_id, cover_upload_id, sort_order")
       .eq("visibility", "public")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -45,7 +45,24 @@ export async function GET() {
       );
     }
 
+    const coverIds = albums.flatMap((album) =>
+      album.cover_upload_id ? [album.cover_upload_id] : [],
+    );
+    const { data: uploadedCovers, error: coverError } = await supabase
+      .from("memory_album_covers")
+      .select("id, album_id, status")
+      .in("id", coverIds)
+      .eq("status", "ready");
+    if (coverError) {
+      console.error("Public album covers query failed.", coverError);
+      return NextResponse.json(
+        { error: "Unable to load public albums." },
+        { status: 500, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
     const photoById = new Map(photos.map((photo) => [photo.id, photo]));
+    const coverById = new Map(uploadedCovers.map((cover) => [cover.id, cover]));
     const photoCounts = new Map<string, number>();
     for (const photo of photos) {
       photoCounts.set(photo.album_id, (photoCounts.get(photo.album_id) ?? 0) + 1);
@@ -58,18 +75,27 @@ export async function GET() {
             ? photoById.get(album.cover_photo_id)
             : undefined;
           const cover = coverCandidate?.album_id === album.id ? coverCandidate : undefined;
+          const uploadedCover = album.cover_upload_id
+            ? coverById.get(album.cover_upload_id)
+            : undefined;
           return {
             id: album.id,
             name: album.name,
             slug: album.slug,
             description: album.description,
             photoCount: photoCounts.get(album.id) ?? 0,
-            cover: cover
-              ? {
-                  src: `/api/gallery/photos/${cover.id}/image`,
-                  alt: cover.title,
-                }
-              : null,
+            cover:
+              uploadedCover?.album_id === album.id
+                ? {
+                    src: `/api/gallery/albums/${encodeURIComponent(album.slug)}/cover`,
+                    alt: album.name,
+                  }
+                : cover
+                  ? {
+                      src: `/api/gallery/photos/${cover.id}/image`,
+                      alt: cover.title,
+                    }
+                  : null,
           };
         }),
       },

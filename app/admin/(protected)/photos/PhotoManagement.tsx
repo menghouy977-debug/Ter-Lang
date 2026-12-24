@@ -44,7 +44,7 @@ type UploadDraft = {
   error?: string;
 };
 
-type UploadStage = "identity" | "storage" | "metadata" | "verification" | "finalize" | "cleanup" | "album";
+type UploadStage = "identity" | "storage" | "metadata" | "verification" | "finalize" | "cleanup" | "album" | "cover";
 
 class PhotoUploadError extends Error {
   constructor(

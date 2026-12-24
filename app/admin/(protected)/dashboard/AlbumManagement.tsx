@@ -1,16 +1,24 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import type {
   AdminAlbumPhoto,
   AdminAlbumView,
 } from "../../../../lib/albums/admin";
 import type { AlbumVisibility } from "../../../../lib/supabase/database.types";
+import type { PhotoContentType } from "../../../../lib/supabase/database.types";
+import { MAX_PHOTO_BYTES } from "../../../../lib/photos/validation";
+import { createSupabaseBrowserClient } from "../../../../lib/supabase/browser";
+import { getPublicSupabaseConfig } from "../../../../lib/supabase/env";
 import {
+  beginAlbumCoverUpload,
+  cancelAlbumCoverUpload,
+  completeAlbumCoverUpload,
   createAlbum,
   deleteAlbum,
+  removeAlbumCover,
   reorderAlbums,
   updateAlbum,
 } from "../../actions";
@@ -38,7 +46,13 @@ export default function AlbumManagement({
     setBusy(true);
     setError("");
     setMessage("");
-    const result = await createAlbum({ name, description, visibility, coverPhotoId: null });
+    const result = await createAlbum({
+      name,
+      description,
+      visibility,
+      coverPhotoId: null,
+      coverUploadId: null,
+    });
     setBusy(false);
     if (!result.ok) {
       setError(isEnglish ? result.error : "មិនអាចបង្កើតអាល់ប៊ុមបានទេ។ សូមពិនិត្យឈ្មោះ និងសាកល្បងម្ដងទៀត។");
@@ -200,6 +214,11 @@ function AlbumEditor({
   const [description, setDescription] = useState(album.description);
   const [visibility, setVisibility] = useState<AlbumVisibility>(album.visibility);
   const [coverPhotoId, setCoverPhotoId] = useState(album.cover_photo_id ?? "");
+  const [coverUploadId, setCoverUploadId] = useState(album.cover_upload_id ?? "");
+  const [coverFile, setCoverFile] = useState<File | null>(null);
+  const [coverPreview, setCoverPreview] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const coverInput = useRef<HTMLInputElement>(null);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -208,6 +227,228 @@ function AlbumEditor({
     visibility === "public"
       ? readyPhotos.filter((photo) => photo.visibility === "public")
       : readyPhotos;
+
+  useEffect(() => {
+    return () => {
+      if (coverPreview?.startsWith("blob:")) URL.revokeObjectURL(coverPreview);
+    };
+  }, [coverPreview]);
+
+  function contentTypeFor(file: File): PhotoContentType | null {
+    const supported: PhotoContentType[] = ["image/jpeg", "image/png", "image/webp"];
+    if (supported.includes(file.type as PhotoContentType)) {
+      return file.type as PhotoContentType;
+    }
+    if (file.type) return null;
+    const extension = file.name.split(".").pop()?.toLowerCase();
+    if (extension === "jpg" || extension === "jpeg") return "image/jpeg";
+    if (extension === "png") return "image/png";
+    if (extension === "webp") return "image/webp";
+    return null;
+  }
+
+  function selectCover(file: File | undefined) {
+    if (!file) return;
+    const contentType = contentTypeFor(file);
+    if (!contentType || file.size < 1 || file.size > MAX_PHOTO_BYTES) {
+      setError(
+        isEnglish
+          ? "Choose a JPG, PNG, or WebP image up to 10 MB."
+          : "សូមជ្រើសរើសរូបភាព JPG, PNG ឬ WebP ដែលមានទំហំមិនលើស ១០ MB។",
+      );
+      if (coverInput.current) coverInput.current.value = "";
+      return;
+    }
+    setError("");
+    setMessage("");
+    setCoverFile(file);
+    setCoverPreview(URL.createObjectURL(file));
+  }
+
+  function localizeCoverError(text: string) {
+    if (isEnglish) return text;
+    if (text.includes("Storage")) {
+      return "Storage បានបដិសេធការផ្ទុក។ សូមពិនិត្យគណនីអ្នកគ្រប់គ្រង និងអនុវត្ត migration សម្រាប់រូបថតគម្រប។";
+    }
+    if (text.includes("session") || text.includes("authorized admin")) {
+      return "វគ្គអ្នកគ្រប់គ្រងមិនត្រឹមត្រូវទេ។ សូមចូលគណនីអ្នកគ្រប់គ្រងម្ដងទៀត។";
+    }
+    if (text.includes("cleanup")) {
+      return "ការផ្ទុករូបថតគម្របបានបរាជ័យ ហើយការសម្អាតឯកសារមិនទាន់បញ្ចប់ទេ។";
+    }
+    if (text.includes("verify") || text.includes("verification")) {
+      return "ការផ្ទៀងផ្ទាត់រូបថតគម្របបានបរាជ័យ។";
+    }
+    return "ការផ្ទុក ឬការរក្សាទុករូបថតគម្របបានបរាជ័យ។ សូមព្យាយាមម្ដងទៀត។";
+  }
+
+  function localizeCleanupWarning(warning: string | undefined, success: string) {
+    if (!warning) return success;
+    return isEnglish
+      ? warning
+      : "បានរក្សាទុករូបថតគម្របថ្មី ប៉ុន្តែមិនអាចសម្អាតឯកសារគម្របចាស់បានទេ។";
+  }
+
+  async function uploadCover() {
+    if (!coverFile) return;
+    const contentType = contentTypeFor(coverFile);
+    if (!contentType) return;
+    setSaving(true);
+    setUploadProgress(0);
+    setError("");
+    setMessage("");
+    let pendingId: string | null = null;
+    try {
+      const prepared = await beginAlbumCoverUpload(album.id, {
+        contentType,
+        fileSize: coverFile.size,
+      });
+      if (!prepared.ok) throw new Error(prepared.error);
+      const uploadData = prepared.data;
+      if (!uploadData) throw new Error("Cover upload preparation returned no upload details.");
+      pendingId = uploadData.id;
+
+      const client = createSupabaseBrowserClient();
+      const { data: sessionData, error: sessionError } = await client.auth.getSession();
+      const session = sessionData.session;
+      if (sessionError || !session) {
+        throw new Error(isEnglish ? "No active admin session was found." : "រកមិនឃើញវគ្គអ្នកគ្រប់គ្រងសកម្មទេ។");
+      }
+      const { data: userData, error: userError } = await client.auth.getUser(
+        session.access_token,
+      );
+      if (userError || userData.user?.id !== uploadData.userId) {
+        throw new Error(isEnglish ? "The browser session does not match the authorized admin." : "វគ្គកម្មវិធីរុករកមិនត្រូវនឹងអ្នកគ្រប់គ្រងដែលបានអនុញ្ញាតទេ។");
+      }
+
+      const { url, publishableKey } = getPublicSupabaseConfig();
+      const encodedPath = uploadData.storagePath
+        .split("/")
+        .map((part) => encodeURIComponent(part))
+        .join("/");
+      await new Promise<void>((resolve, reject) => {
+        const request = new XMLHttpRequest();
+        request.open(
+          "POST",
+          `${url.replace(/\/$/, "")}/storage/v1/object/memories/${encodedPath}`,
+        );
+        request.setRequestHeader("apikey", publishableKey);
+        request.setRequestHeader("Authorization", `Bearer ${session.access_token}`);
+        request.setRequestHeader("Content-Type", contentType);
+        request.setRequestHeader("x-upsert", "false");
+        request.timeout = 120_000;
+        request.upload.onprogress = (event) => {
+          if (event.lengthComputable) {
+            setUploadProgress(Math.round((event.loaded / event.total) * 100));
+          }
+        };
+        request.onload = () => {
+          if (request.status >= 200 && request.status < 300) {
+            resolve();
+          } else {
+            reject(
+              new Error(
+                request.status === 401 || request.status === 403
+                  ? "Storage denied this upload. Verify the admin session and apply the cover upload migration."
+                  : `Storage rejected the cover upload (${request.status || "network error"}).`,
+              ),
+            );
+          }
+        };
+        request.onerror = () => reject(new Error("Network error during the cover upload."));
+        request.ontimeout = () => reject(new Error("The cover upload timed out."));
+        request.send(coverFile);
+      });
+
+      const completed = await completeAlbumCoverUpload(pendingId);
+      if (!completed.ok) throw new Error(completed.error);
+      setCoverUploadId(pendingId);
+      setCoverPhotoId("");
+      setCoverFile(null);
+      setCoverPreview(null);
+      if (coverInput.current) coverInput.current.value = "";
+      setMessage(
+        localizeCleanupWarning(
+          completed.data?.cleanupWarning,
+          isEnglish ? "Cover uploaded and saved." : "បានផ្ទុក និងរក្សាទុករូបថតគម្រប។",
+        ),
+      );
+      onChanged();
+    } catch (uploadError) {
+      const text =
+        uploadError instanceof Error
+          ? uploadError.message
+          : "The cover upload failed.";
+      if (pendingId) {
+        let cleanupFailed = false;
+        try {
+          const cleanup = await cancelAlbumCoverUpload(pendingId);
+          cleanupFailed = !cleanup.ok;
+        } catch {
+          cleanupFailed = true;
+        }
+        if (cleanupFailed) {
+          setError(
+            localizeCoverError(
+              `${text} ${isEnglish ? "Pending upload cleanup also needs attention." : "cleanup"}`,
+            ),
+          );
+        } else {
+          setError(localizeCoverError(text));
+        }
+      } else {
+        setError(localizeCoverError(text));
+      }
+    } finally {
+      setSaving(false);
+      setUploadProgress(null);
+    }
+  }
+
+  async function clearCover() {
+    setSaving(true);
+    setError("");
+    setMessage("");
+    if (coverUploadId) {
+      const result = await removeAlbumCover(album.id);
+      setSaving(false);
+      if (!result.ok) {
+        setError(
+          isEnglish
+            ? result.error
+            : result.stage === "cleanup"
+              ? "ដករូបថតគម្របចេញពីអាល់ប៊ុមបានហើយ ប៉ុន្តែការសម្អាតឯកសារមិនទាន់បញ្ចប់ទេ។"
+              : "មិនអាចដករូបថតគម្របចេញបានទេ។",
+        );
+        return;
+      }
+      setCoverUploadId("");
+      setCoverPhotoId("");
+      setMessage(isEnglish ? "Cover removed." : "បានដករូបថតគម្របចេញ។");
+      onChanged();
+      return;
+    }
+
+    const result = await updateAlbum(album.id, {
+      name,
+      description,
+      visibility,
+      coverPhotoId: null,
+      coverUploadId: null,
+    });
+    setSaving(false);
+    if (!result.ok) {
+      setError(
+        isEnglish
+          ? result.error
+          : "មិនអាចដករូបថតគម្របចេញបានទេ។",
+      );
+      return;
+    }
+    setCoverPhotoId("");
+    setMessage(isEnglish ? "Cover removed." : "បានដករូបថតគម្របចេញ។");
+    onChanged();
+  }
 
   async function saveAlbum() {
     setSaving(true);
@@ -218,13 +459,19 @@ function AlbumEditor({
       description,
       visibility,
       coverPhotoId: coverPhotoId || null,
+      coverUploadId: coverUploadId || null,
     });
     setSaving(false);
     if (!result.ok) {
       setError(isEnglish ? result.error : "មិនអាចរក្សាទុកការផ្លាស់ប្ដូរអាល់ប៊ុមបានទេ។");
       return;
     }
-    setMessage(isEnglish ? "Album saved." : "បានរក្សាទុកអាល់ប៊ុម។");
+    setMessage(
+      localizeCleanupWarning(
+        result.data?.cleanupWarning,
+        isEnglish ? "Album saved." : "បានរក្សាទុកអាល់ប៊ុម។",
+      ),
+    );
     onChanged();
   }
 
@@ -249,10 +496,15 @@ function AlbumEditor({
 
   return (
     <article className="overflow-hidden rounded-2xl border border-white/10 bg-black/15">
-      {album.cover_photo_id ? (
+      {coverPreview || coverUploadId || coverPhotoId ? (
         <div className="relative aspect-[16/7] bg-black/20">
           <Image
-            src={`/api/admin/photos/${album.cover_photo_id}/image`}
+            src={
+              coverPreview ??
+              (coverUploadId
+                ? `/api/admin/albums/${album.id}/cover`
+                : `/api/admin/photos/${coverPhotoId}/image`)
+            }
             alt=""
             fill
             unoptimized
@@ -317,7 +569,10 @@ function AlbumEditor({
             <span>{isEnglish ? "Cover photo" : "រូបថតគម្រប"}</span>
             <select
               value={coverPhotoId}
-              onChange={(event) => setCoverPhotoId(event.target.value)}
+              onChange={(event) => {
+                setCoverPhotoId(event.target.value);
+                setCoverUploadId("");
+              }}
               className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
             >
               <option value="">{isEnglish ? "No cover photo" : "គ្មានរូបថតគម្រប"}</option>
@@ -326,6 +581,69 @@ function AlbumEditor({
               ))}
             </select>
           </label>
+          <div className="flex flex-wrap items-center gap-2 sm:col-span-2">
+            <input
+              ref={coverInput}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              className="sr-only"
+              onChange={(event) => selectCover(event.target.files?.[0])}
+            />
+            <button
+              type="button"
+              onClick={() => coverInput.current?.click()}
+              disabled={saving || busy}
+              className="rounded-full border border-[#d8a7b1]/40 px-4 py-2 text-sm text-[#edc5cb] transition hover:bg-rose-200/10 disabled:opacity-40"
+            >
+              {isEnglish ? "Upload Cover Photo" : "ផ្ទុករូបថតគម្រប"}
+            </button>
+            {coverFile && (
+              <>
+                <span className="max-w-full truncate text-xs text-slate-400">
+                  {coverFile.name} · {(coverFile.size / 1024 / 1024).toFixed(1)} MB
+                </span>
+                <button
+                  type="button"
+                  onClick={() => void uploadCover()}
+                  disabled={saving || busy}
+                  className="rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] px-4 py-2 text-sm font-medium text-[#1b1317] disabled:opacity-50"
+                >
+                  {isEnglish ? "Upload and save cover" : "ផ្ទុក និងរក្សាទុករូបថតគម្រប"}
+                </button>
+              </>
+            )}
+            {(coverUploadId || coverPhotoId) && (
+              <button
+                type="button"
+                onClick={() => void clearCover()}
+                disabled={saving || busy}
+                className="rounded-full border border-rose-300/20 px-4 py-2 text-sm text-rose-200/80 transition hover:bg-rose-200/10 disabled:opacity-40"
+              >
+                {isEnglish ? "Remove cover" : "ដករូបថតគម្រប"}
+              </button>
+            )}
+          </div>
+          {coverPreview && (
+            <p className="text-xs text-slate-400 sm:col-span-2">
+              {isEnglish
+                ? "Preview shown. The current cover remains unchanged until upload completes."
+                : "នេះជាការមើលជាមុន។ រូបថតគម្របបច្ចុប្បន្ននៅដដែលរហូតដល់ការផ្ទុកបញ្ចប់។"}
+            </p>
+          )}
+          {uploadProgress !== null && (
+            <div className="space-y-1 sm:col-span-2">
+              <div className="flex justify-between text-xs text-slate-400">
+                <span>{isEnglish ? "Uploading cover" : "កំពុងផ្ទុករូបថតគម្រប"}</span>
+                <span>{uploadProgress}%</span>
+              </div>
+              <progress
+                value={uploadProgress}
+                max={100}
+                className="h-2 w-full accent-[#c98092]"
+                aria-label={isEnglish ? "Cover upload progress" : "វឌ្ឍនភាពផ្ទុករូបថតគម្រប"}
+              />
+            </div>
+          )}
         </div>
         {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
         {message && <p role="status" className="text-sm text-[#edc5cb]">{message}</p>}
@@ -362,9 +680,13 @@ function AlbumEditor({
             <button
               type="button"
               onClick={() => void removeAlbum()}
-              disabled={saving || busy || album.photoCount > 0}
+              disabled={saving || busy || album.photoCount > 0 || Boolean(coverUploadId)}
               title={
-                album.photoCount > 0
+                coverUploadId
+                  ? isEnglish
+                    ? "Remove the uploaded cover before deleting this album."
+                    : "ដករូបថតគម្របដែលបានផ្ទុកចេញ មុននឹងលុបអាល់ប៊ុមនេះ។"
+                  : album.photoCount > 0
                   ? isEnglish
                     ? "Move or delete photos before deleting this album."
                     : "ផ្លាស់ទី ឬលុបរូបថតមុននឹងលុបអាល់ប៊ុមនេះ។"

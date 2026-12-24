@@ -25,7 +25,13 @@ type ActionResult<T = undefined> =
   | {
       ok: false;
       error: string;
-      stage?: "metadata" | "verification" | "finalize" | "cleanup" | "album";
+      stage?:
+        | "metadata"
+        | "verification"
+        | "finalize"
+        | "cleanup"
+        | "album"
+        | "cover";
     };
 
 export type AlbumInput = {
@@ -33,11 +39,18 @@ export type AlbumInput = {
   description: string;
   visibility: AlbumVisibility;
   coverPhotoId: string | null;
+  coverUploadId: string | null;
 };
 
 function failure<T = undefined>(
   error: string,
-  stage?: "metadata" | "verification" | "finalize" | "cleanup" | "album",
+  stage?:
+    | "metadata"
+    | "verification"
+    | "finalize"
+    | "cleanup"
+    | "album"
+    | "cover",
 ): ActionResult<T> {
   return { ok: false, error, stage };
 }
@@ -58,9 +71,21 @@ function validateAlbumInput(value: AlbumInput) {
   if (value.coverPhotoId !== null && !isPhotoId(value.coverPhotoId)) {
     return { ok: false as const, error: "Choose a valid cover photo." };
   }
+  if (value.coverUploadId !== null && !isPhotoId(value.coverUploadId)) {
+    return { ok: false as const, error: "Choose a valid uploaded cover." };
+  }
+  if (value.coverPhotoId && value.coverUploadId) {
+    return { ok: false as const, error: "Choose one cover source." };
+  }
   return {
     ok: true as const,
-    value: { name, description, visibility: value.visibility, coverPhotoId: value.coverPhotoId },
+    value: {
+      name,
+      description,
+      visibility: value.visibility,
+      coverPhotoId: value.coverPhotoId,
+      coverUploadId: value.coverUploadId,
+    },
   };
 }
 
@@ -92,6 +117,54 @@ async function validateAlbumCover(
     return false;
   }
   return visibility !== "public" || photo.visibility === "public";
+}
+
+async function validateDedicatedAlbumCover(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  albumId: string,
+  coverUploadId: string | null,
+) {
+  if (!coverUploadId) return true;
+  const { data: cover, error } = await supabase
+    .from("memory_album_covers")
+    .select("id, album_id, status")
+    .eq("id", coverUploadId)
+    .maybeSingle();
+  return !error && cover?.album_id === albumId && cover.status === "ready";
+}
+
+async function removeStoredAlbumCover(
+  supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
+  coverId: string,
+) {
+  const { data: cover, error: lookupError } = await supabase
+    .from("memory_album_covers")
+    .select("id, storage_path")
+    .eq("id", coverId)
+    .maybeSingle();
+  if (lookupError || !cover) {
+    if (lookupError) console.error("Could not load stored album cover for cleanup.", lookupError);
+    return false;
+  }
+
+  const { error: storageError } = await supabase.storage
+    .from("memories")
+    .remove([cover.storage_path]);
+  if (storageError) {
+    console.error("Could not remove stored album cover object.", storageError);
+    return false;
+  }
+
+  const { error: rowError } = await supabase
+    .from("memory_album_covers")
+    .delete()
+    .eq("id", cover.id);
+  if (rowError) {
+    console.error("Could not remove album cover metadata.", rowError);
+    return false;
+  }
+
+  return true;
 }
 
 function detectImageType(bytes: Uint8Array): PhotoContentType | null {
@@ -212,6 +285,7 @@ export async function createAlbum(
     description: validated.value.description,
     visibility: validated.value.visibility,
     cover_photo_id: null,
+    cover_upload_id: null,
     sort_order: (lastAlbum?.sort_order ?? -1) + 1,
   });
   if (error) {
@@ -233,7 +307,7 @@ export async function createAlbum(
 export async function updateAlbum(
   albumId: string,
   input: AlbumInput,
-): Promise<ActionResult> {
+): Promise<ActionResult<{ cleanupWarning?: string }>> {
   const { supabase } = await requireAdmin();
   if (!isPhotoId(albumId)) return failure("Invalid album reference.", "album");
   const validated = validateAlbumInput(input);
@@ -251,6 +325,25 @@ export async function updateAlbum(
       "album",
     );
   }
+  if (
+    !(await validateDedicatedAlbumCover(
+      supabase,
+      albumId,
+      validated.value.coverUploadId,
+    ))
+  ) {
+    return failure("The uploaded cover must be verified and belong to this album.", "album");
+  }
+
+  const { data: currentAlbum, error: currentAlbumError } = await supabase
+    .from("memory_albums")
+    .select("cover_upload_id")
+    .eq("id", albumId)
+    .maybeSingle();
+  if (currentAlbumError || !currentAlbum) {
+    if (currentAlbumError) console.error("Could not load album cover assignment.", currentAlbumError);
+    return failure("Unable to load this album.", "album");
+  }
 
   const { error } = await supabase
     .from("memory_albums")
@@ -260,6 +353,7 @@ export async function updateAlbum(
       description: validated.value.description,
       visibility: validated.value.visibility,
       cover_photo_id: validated.value.coverPhotoId,
+      cover_upload_id: validated.value.coverUploadId,
       updated_at: new Date().toISOString(),
     })
     .eq("id", albumId);
@@ -273,10 +367,248 @@ export async function updateAlbum(
     );
   }
 
+  if (
+    currentAlbum.cover_upload_id &&
+    currentAlbum.cover_upload_id !== validated.value.coverUploadId &&
+    !(await removeStoredAlbumCover(supabase, currentAlbum.cover_upload_id))
+  ) {
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/gallery");
+    return {
+      ok: true,
+      data: { cleanupWarning: "Album saved, but the previous cover file could not be removed." },
+    };
+  }
+
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/photos");
   revalidatePath("/gallery");
   revalidatePath(`/gallery/albums/${albumSlug(validated.value.name, albumId)}`);
+  return { ok: true };
+}
+
+export async function beginAlbumCoverUpload(
+  albumId: string,
+  input: { contentType: string; fileSize: number },
+): Promise<ActionResult<{ id: string; storagePath: string; userId: string }>> {
+  const admin = await requireAdmin();
+  if (!isPhotoId(albumId)) return failure("Invalid album reference.", "cover");
+  if (
+    !Object.prototype.hasOwnProperty.call(MIME_EXTENSION, input.contentType) ||
+    !Number.isInteger(input.fileSize) ||
+    input.fileSize < 1 ||
+    input.fileSize > MAX_PHOTO_BYTES
+  ) {
+    return failure("Use a JPG, PNG, or WebP cover up to 10 MB.", "cover");
+  }
+
+  const { data: album, error: albumError } = await admin.supabase
+    .from("memory_albums")
+    .select("id")
+    .eq("id", albumId)
+    .maybeSingle();
+  if (albumError || !album) {
+    if (albumError) console.error("Could not verify album for cover upload.", albumError);
+    return failure("The selected album is unavailable.", "cover");
+  }
+
+  const contentType = input.contentType as PhotoContentType;
+  const id = crypto.randomUUID();
+  const storagePath = `admin/covers/${id}.${MIME_EXTENSION[contentType]}`;
+  const { error } = await admin.supabase.from("memory_album_covers").insert({
+    id,
+    album_id: album.id,
+    storage_path: storagePath,
+    content_type: contentType,
+    file_size: input.fileSize,
+    status: "pending",
+    created_by: admin.user.id,
+  });
+  if (error) {
+    console.error("Could not create pending album cover metadata.", error);
+    return failure("Unable to prepare the cover upload.", "cover");
+  }
+
+  return { ok: true, data: { id, storagePath, userId: admin.user.id } };
+}
+
+export async function cancelAlbumCoverUpload(
+  coverId: string,
+): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!isPhotoId(coverId)) return failure("Invalid cover reference.", "cover");
+
+  const { data: cover, error } = await admin.supabase
+    .from("memory_album_covers")
+    .select("id, album_id, storage_path")
+    .eq("id", coverId)
+    .maybeSingle();
+  if (error) {
+    console.error("Could not find pending cover for cleanup.", error);
+    return failure("The pending cover record could not be loaded.", "cleanup");
+  }
+  if (!cover) return { ok: true };
+
+  const { data: album, error: albumError } = await admin.supabase
+    .from("memory_albums")
+    .select("cover_upload_id")
+    .eq("id", cover.album_id)
+    .maybeSingle();
+  if (albumError) {
+    console.error("Could not verify cover assignment during cleanup.", albumError);
+    return failure("The cover assignment could not be verified for cleanup.", "cleanup");
+  }
+  if (album?.cover_upload_id === cover.id) {
+    return failure("This cover is already assigned and cannot be cancelled.", "cleanup");
+  }
+
+  const { error: storageError } = await admin.supabase.storage
+    .from("memories")
+    .remove([cover.storage_path]);
+  if (storageError) {
+    console.error("Could not remove pending album cover object.", storageError);
+    return failure("The pending cover file could not be removed.", "cleanup");
+  }
+
+  const { error: rowError } = await admin.supabase
+    .from("memory_album_covers")
+    .delete()
+    .eq("id", cover.id);
+  if (rowError) {
+    console.error("Could not remove pending album cover record.", rowError);
+    return failure("The pending cover record could not be removed.", "cleanup");
+  }
+
+  return { ok: true };
+}
+
+export async function completeAlbumCoverUpload(
+  coverId: string,
+): Promise<ActionResult<{ cleanupWarning?: string }>> {
+  const admin = await requireAdmin();
+  if (!isPhotoId(coverId)) return failure("Invalid cover reference.", "cover");
+
+  const { data: cover, error: coverError } = await admin.supabase
+    .from("memory_album_covers")
+    .select("id, album_id, storage_path, content_type, file_size")
+    .eq("id", coverId)
+    .eq("status", "pending")
+    .maybeSingle();
+  if (coverError || !cover) {
+    if (coverError) console.error("Could not load pending album cover.", coverError);
+    return failure("The pending cover record could not be loaded.", "verification");
+  }
+
+  const { data: file, error: downloadError } = await admin.supabase.storage
+    .from("memories")
+    .download(cover.storage_path);
+  if (downloadError || !file) {
+    if (downloadError) console.error("Could not read uploaded album cover.", downloadError);
+    return failure("The uploaded cover could not be read for verification.", "verification");
+  }
+
+  const detectedType = detectImageType(
+    new Uint8Array(await file.slice(0, 12).arrayBuffer()),
+  );
+  if (
+    file.size !== cover.file_size ||
+    file.size > MAX_PHOTO_BYTES ||
+    detectedType !== cover.content_type
+  ) {
+    return failure("The uploaded cover failed its file-size or image-type check.", "verification");
+  }
+
+  const { data: album, error: albumError } = await admin.supabase
+    .from("memory_albums")
+    .select("id, cover_upload_id")
+    .eq("id", cover.album_id)
+    .maybeSingle();
+  if (albumError || !album) {
+    if (albumError) console.error("Could not load album for cover assignment.", albumError);
+    return failure("The target album could not be loaded.", "finalize");
+  }
+
+  const { error: readyError } = await admin.supabase
+    .from("memory_album_covers")
+    .update({ status: "ready", updated_at: new Date().toISOString() })
+    .eq("id", cover.id)
+    .eq("status", "pending");
+  if (readyError) {
+    console.error("Could not mark album cover as verified.", readyError);
+    return failure("The cover passed checks but could not be finalized.", "finalize");
+  }
+
+  const { error: albumUpdateError } = await admin.supabase
+    .from("memory_albums")
+    .update({
+      cover_photo_id: null,
+      cover_upload_id: cover.id,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", album.id);
+  if (albumUpdateError) {
+    console.error("Could not assign uploaded cover to album.", albumUpdateError);
+    const removed = await removeStoredAlbumCover(admin.supabase, cover.id);
+    return failure(
+      removed
+        ? "The verified cover could not be assigned to the album."
+        : "The cover could not be assigned and its file cleanup did not finish.",
+      removed ? "finalize" : "cleanup",
+    );
+  }
+
+  let cleanupWarning: string | undefined;
+  if (
+    album.cover_upload_id &&
+    album.cover_upload_id !== cover.id &&
+    !(await removeStoredAlbumCover(admin.supabase, album.cover_upload_id))
+  ) {
+    cleanupWarning = "New cover saved, but the previous cover file could not be removed.";
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/gallery");
+  return { ok: true, data: { cleanupWarning } };
+}
+
+export async function removeAlbumCover(albumId: string): Promise<ActionResult> {
+  const admin = await requireAdmin();
+  if (!isPhotoId(albumId)) return failure("Invalid album reference.", "cover");
+
+  const { data: album, error } = await admin.supabase
+    .from("memory_albums")
+    .select("id, cover_upload_id")
+    .eq("id", albumId)
+    .maybeSingle();
+  if (error || !album) {
+    if (error) console.error("Could not load album cover assignment.", error);
+    return failure("The album could not be loaded.", "cover");
+  }
+
+  const { error: updateError } = await admin.supabase
+    .from("memory_albums")
+    .update({
+      cover_photo_id: null,
+      cover_upload_id: null,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", album.id);
+  if (updateError) {
+    console.error("Could not detach album cover.", updateError);
+    return failure("Unable to remove the album cover.", "cover");
+  }
+
+  if (
+    album.cover_upload_id &&
+    !(await removeStoredAlbumCover(admin.supabase, album.cover_upload_id))
+  ) {
+    revalidatePath("/admin/dashboard");
+    revalidatePath("/gallery");
+    return failure("Cover removed from the album, but secure file cleanup did not finish.", "cleanup");
+  }
+
+  revalidatePath("/admin/dashboard");
+  revalidatePath("/gallery");
   return { ok: true };
 }
 
@@ -294,6 +626,18 @@ export async function deleteAlbum(albumId: string): Promise<ActionResult> {
   }
   if ((count ?? 0) > 0) {
     return failure("Move or delete this album's photos before deleting the album.", "album");
+  }
+  const { data: album, error: albumLookupError } = await supabase
+    .from("memory_albums")
+    .select("cover_upload_id")
+    .eq("id", albumId)
+    .maybeSingle();
+  if (albumLookupError || !album) {
+    if (albumLookupError) console.error("Could not load album before deletion.", albumLookupError);
+    return failure("The album could not be loaded.", "album");
+  }
+  if (album.cover_upload_id) {
+    return failure("Remove this album's uploaded cover before deleting the album.", "album");
   }
 
   const { error } = await supabase.from("memory_albums").delete().eq("id", albumId);
