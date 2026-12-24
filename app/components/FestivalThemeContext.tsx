@@ -13,8 +13,11 @@ import {
   FESTIVAL_PREFERENCES_EVENT,
   FESTIVAL_PREFERENCES_KEY,
   FESTIVAL_THEMES,
-  resolveFestivalTheme,
-  type FestivalPreferences,
+  getCambodiaDate,
+  getCambodiaYear,
+  resolveFestivalEvent,
+  type FestivalOccurrence,
+  type FestivalScheduleRow,
   type FestivalThemeId,
   type ManualThemeId,
   type VisitorThemeMode,
@@ -22,9 +25,19 @@ import {
 
 type FestivalThemeContextValue = FestivalPreferences & {
   activeTheme: FestivalThemeId | null;
+  activeEvent: FestivalOccurrence | null;
+  currentCambodiaDate: string | null;
+  awaitingConfirmation: string[];
+  calendarLoading: boolean;
+  calendarError: boolean;
   setMode: (mode: VisitorThemeMode) => void;
   setManualTheme: (theme: ManualThemeId) => void;
   backToOriginal: () => void;
+};
+
+type FestivalPreferences = {
+  mode: VisitorThemeMode;
+  manualTheme: ManualThemeId;
 };
 
 const DEFAULT_SNAPSHOT = JSON.stringify(DEFAULT_FESTIVAL_PREFERENCES);
@@ -77,6 +90,28 @@ function parsePreferences(value: string): FestivalPreferences {
   }
 }
 
+function isScheduleRow(value: unknown): value is FestivalScheduleRow {
+  if (typeof value !== "object" || value === null) return false;
+  const record = value as Record<string, unknown>;
+  return (
+    typeof record.id === "string" &&
+    typeof record.festival_id === "string" &&
+    FESTIVAL_THEMES.some((theme) => theme.id === record.festival_id) &&
+    record.theme_id === record.festival_id &&
+    typeof record.name_en === "string" &&
+    typeof record.name_km === "string" &&
+    (record.start_date === null || typeof record.start_date === "string") &&
+    (record.end_date === null || typeof record.end_date === "string") &&
+    typeof record.applicable_year === "number" &&
+    (record.source_url === null || typeof record.source_url === "string") &&
+    record.verification_status === "verified" &&
+    (record.last_verified_at === null ||
+      typeof record.last_verified_at === "string") &&
+    typeof record.priority === "number" &&
+    typeof record.enabled === "boolean"
+  );
+}
+
 function persistPreferences(preferences: FestivalPreferences) {
   window.localStorage.setItem(
     FESTIVAL_PREFERENCES_KEY,
@@ -97,6 +132,21 @@ export function FestivalThemeProvider({
   );
   const preferences = useMemo(() => parsePreferences(snapshot), [snapshot]);
   const [now, setNow] = useState<number | null>(null);
+  const [calendarEvents, setCalendarEvents] = useState<FestivalScheduleRow[]>([]);
+  const [calendarYearLoaded, setCalendarYearLoaded] = useState<number | null>(null);
+  const [calendarErrorYear, setCalendarErrorYear] = useState<number | null>(null);
+  const currentCambodiaDate =
+    now === null ? null : getCambodiaDate(new Date(now));
+  const currentYear = now === null ? null : getCambodiaYear(new Date(now));
+  const calendarLoading =
+    currentYear === null || calendarYearLoaded !== currentYear;
+  const calendarError =
+    currentYear !== null && calendarErrorYear === currentYear;
+
+  const activeEvent =
+    preferences.mode === "auto" && now !== null
+      ? resolveFestivalEvent(new Date(now), calendarEvents)
+      : null;
   const activeTheme =
     preferences.mode === "original"
       ? null
@@ -104,9 +154,7 @@ export function FestivalThemeProvider({
         ? preferences.manualTheme === "original"
           ? null
           : preferences.manualTheme
-        : now === null
-          ? null
-          : resolveFestivalTheme(new Date(now));
+        : activeEvent?.themeId ?? null;
 
   useEffect(() => {
     const updateTime = () => setNow(Date.now());
@@ -116,23 +164,93 @@ export function FestivalThemeProvider({
   }, []);
 
   useEffect(() => {
+    if (currentYear === null) return;
+    let active = true;
+
+    async function loadCalendar() {
+      try {
+        const response = await fetch(
+          `/api/festival-calendar?year=${currentYear}`,
+          { cache: "no-store" },
+        );
+        if (!response.ok) throw new Error("Festival calendar request failed.");
+        const result: unknown = await response.json();
+        if (
+          typeof result !== "object" ||
+          result === null ||
+          !Array.isArray((result as { events?: unknown }).events) ||
+          !(result as { events: unknown[] }).events.every(isScheduleRow)
+        ) {
+          throw new Error("Festival calendar response was invalid.");
+        }
+        if (!active) return;
+        setCalendarEvents((result as { events: FestivalScheduleRow[] }).events);
+        setCalendarErrorYear(null);
+      } catch {
+        if (!active) return;
+        setCalendarEvents([]);
+        setCalendarErrorYear(currentYear);
+      } finally {
+        if (active) setCalendarYearLoaded(currentYear);
+      }
+    }
+
+    void loadCalendar();
+    const refresh = window.setInterval(() => {
+      void loadCalendar();
+    }, 5 * 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(refresh);
+    };
+  }, [currentYear]);
+
+  useEffect(() => {
     const root = document.documentElement;
     root.dataset.festivalMode = preferences.mode;
     if (preferences.mode === "auto" && now === null) return;
     root.dataset.festivalTheme = activeTheme ?? "original";
   }, [activeTheme, now, preferences.mode]);
 
+  const awaitingConfirmation = useMemo(
+    () =>
+      FESTIVAL_THEMES.filter(
+        (festival) =>
+          !festival.annual &&
+          !calendarEvents.some(
+            (event) =>
+              event.applicable_year === currentYear &&
+              event.festival_id === festival.id &&
+              event.verification_status === "verified",
+          ),
+      ).map((festival) => festival.id),
+    [calendarEvents, currentYear],
+  );
+
   const value = useMemo<FestivalThemeContextValue>(
     () => ({
       ...preferences,
       activeTheme,
+      activeEvent,
+      currentCambodiaDate,
+      awaitingConfirmation,
+      calendarLoading,
+      calendarError,
       setMode: (mode) => persistPreferences({ ...preferences, mode }),
       setManualTheme: (manualTheme) =>
         persistPreferences({ mode: "manual", manualTheme }),
       backToOriginal: () =>
         persistPreferences({ mode: "original", manualTheme: "original" }),
     }),
-    [activeTheme, preferences],
+    [
+      activeEvent,
+      activeTheme,
+      awaitingConfirmation,
+      calendarError,
+      calendarLoading,
+      currentCambodiaDate,
+      preferences,
+    ],
   );
 
   return (

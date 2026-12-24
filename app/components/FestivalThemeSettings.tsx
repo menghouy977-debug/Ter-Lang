@@ -2,7 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { FESTIVAL_THEMES, type ManualThemeId, type VisitorThemeMode } from "../../config/festivalThemes";
+import {
+  FESTIVAL_THEMES,
+  formatFestivalEndDate,
+  getRemainingFestivalDays,
+  type ManualThemeId,
+  type VisitorThemeMode,
+} from "../../config/festivalThemes";
 import { useFestivalTheme } from "./FestivalThemeContext";
 import { useLanguage } from "./LanguageContext";
 
@@ -43,6 +49,11 @@ export default function FestivalThemeSettings() {
     mode,
     manualTheme,
     activeTheme,
+    activeEvent,
+    currentCambodiaDate,
+    awaitingConfirmation,
+    calendarLoading,
+    calendarError,
     setMode,
     setManualTheme,
     backToOriginal,
@@ -62,7 +73,24 @@ export default function FestivalThemeSettings() {
   const currentName =
     FESTIVAL_THEMES.find((theme) => theme.id === activeTheme)?.[
       isEnglish ? "en" : "km"
-    ] ?? (isEnglish ? "Original Romantic" : "រចនាបថរ៉ូមែនទិកដើម");
+    ] ?? (isEnglish ? "Original Romantic Design" : "រចនាបថរ៉ូមែនទិកដើម");
+  const activeFestivalName = activeEvent
+    ? isEnglish
+      ? activeEvent.nameEn
+      : activeEvent.nameKm
+    : isEnglish
+      ? "No active festival"
+      : "មិនមានពិធីបុណ្យកំពុងប្រារព្ធ";
+  const formattedEndDate = activeEvent
+    ? formatFestivalEndDate(activeEvent.endDate, isEnglish ? "en" : "km")
+    : "—";
+  const remainingDays =
+    activeEvent && currentCambodiaDate
+      ? getRemainingFestivalDays(currentCambodiaDate, activeEvent.endDate)
+      : null;
+  const awaitingNames = FESTIVAL_THEMES.filter((theme) =>
+    awaitingConfirmation.includes(theme.id),
+  ).map((theme) => (isEnglish ? theme.en : theme.km));
 
   return (
     <>
@@ -185,6 +213,55 @@ export default function FestivalThemeSettings() {
                 </div>
               </div>
             )}
+
+            <section
+              aria-labelledby="festival-status-heading"
+              className="mt-4 rounded-xl border border-white/10 bg-white/[0.035] p-3"
+            >
+              <h3
+                id="festival-status-heading"
+                className="text-xs font-medium uppercase tracking-[0.14em] text-[#d8b576]"
+              >
+                {isEnglish ? "Festival status" : "ស្ថានភាពពិធីបុណ្យ"}
+              </h3>
+              <dl className="mt-3 grid grid-cols-2 gap-x-3 gap-y-2 text-xs">
+                <dt className="text-white/55">{isEnglish ? "Festival" : "ពិធីបុណ្យ"}</dt>
+                <dd className="text-right text-white/90">
+                  {mode === "manual"
+                    ? isEnglish
+                      ? `Preview · ${currentName}`
+                      : `មើលជាមុន · ${currentName}`
+                    : activeFestivalName}
+                </dd>
+                <dt className="text-white/55">{isEnglish ? "Current theme" : "រូបរាងបច្ចុប្បន្ន"}</dt>
+                <dd className="text-right text-white/90">{currentName}</dd>
+                <dt className="text-white/55">{isEnglish ? "Mode" : "របៀប"}</dt>
+                <dd className="text-right text-white/90">
+                  {isEnglish
+                    ? modes.find((option) => option.id === mode)?.en
+                    : modes.find((option) => option.id === mode)?.km}
+                </dd>
+                <dt className="text-white/55">{isEnglish ? "Festival end date" : "ថ្ងៃបញ្ចប់ពិធីបុណ្យ"}</dt>
+                <dd className="text-right text-white/90">{formattedEndDate}</dd>
+                <dt className="text-white/55">{isEnglish ? "Days remaining" : "ថ្ងៃនៅសល់"}</dt>
+                <dd className="text-right text-white/90">
+                  {remainingDays ?? "—"}
+                </dd>
+              </dl>
+              {calendarError && (
+                <p role="status" className="mt-3 text-xs leading-5 text-amber-100">
+                  {isEnglish
+                    ? "Verified Cambodian dates are temporarily unavailable. Recurring fixed-date festivals still work."
+                    : "កាលបរិច្ឆេទពិធីបុណ្យកម្ពុជាដែលបានផ្ទៀងផ្ទាត់ មិនអាចប្រើបានបណ្ដោះអាសន្នទេ។ ពិធីបុណ្យដែលមានកាលបរិច្ឆេទថេរ នៅតែដំណើរការ។"}
+                </p>
+              )}
+              {!calendarError && !calendarLoading && awaitingNames.length > 0 && (
+                <p className="mt-3 text-xs leading-5 text-amber-100/80">
+                  {isEnglish ? "Dates awaiting confirmation:" : "កាលបរិច្ឆេទកំពុងរង់ចាំការបញ្ជាក់៖"}{" "}
+                  {awaitingNames.join(" · ")}
+                </p>
+              )}
+            </section>
 
             <button
               type="button"

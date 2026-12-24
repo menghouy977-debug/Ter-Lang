@@ -1,0 +1,155 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import test from "node:test";
+import ts from "typescript";
+
+const source = await readFile(
+  new URL("../config/festivalThemes.ts", import.meta.url),
+  "utf8",
+);
+const javascript = ts.transpileModule(source, {
+  compilerOptions: {
+    module: ts.ModuleKind.ES2022,
+    target: ts.ScriptTarget.ES2022,
+  },
+}).outputText;
+const calendar = await import(
+  `data:text/javascript;base64,${Buffer.from(javascript).toString("base64")}`
+);
+
+function day(date) {
+  return new Date(`${date}T12:00:00.000Z`);
+}
+
+function managedSchedule(overrides = {}) {
+  return {
+    id: "schedule-1",
+    festival_id: "pchum-ben",
+    name_en: "Pchum Ben",
+    name_km: "បុណ្យភ្ជុំបិណ្ឌ",
+    start_date: "2027-09-29",
+    end_date: "2027-10-01",
+    applicable_year: 2027,
+    source_url: "https://example.gov.kh/calendar/2027",
+    verification_status: "verified",
+    last_verified_at: "2026-12-25T00:00:00.000Z",
+    theme_id: "pchum-ben",
+    priority: 90,
+    enabled: true,
+    ...overrides,
+  };
+}
+
+test("Cambodia date conversion honors the Phnom Penh midnight boundary", () => {
+  assert.equal(
+    calendar.getCambodiaDate(new Date("2026-02-13T16:59:59.000Z")),
+    "2026-02-13",
+  );
+  assert.equal(
+    calendar.getCambodiaDate(new Date("2026-02-13T17:00:00.000Z")),
+    "2026-02-14",
+  );
+  assert.equal(
+    calendar.getCambodiaDate(new Date("2026-12-31T17:00:00.000Z")),
+    "2027-01-01",
+  );
+  assert.equal(
+    calendar.resolveFestivalEvent(new Date("2028-02-13T17:00:00.000Z"))?.id,
+    "valentines-day",
+  );
+  assert.equal(
+    calendar.resolveFestivalEvent(new Date("2028-02-14T17:00:00.000Z")),
+    null,
+  );
+});
+
+test("fixed Gregorian festivals recur across supported and future years", () => {
+  for (const year of [2026, 2027, 2028, 2029, 2030, 2042]) {
+    assert.equal(calendar.resolveFestivalEvent(day(`${year}-02-14`))?.id, "valentines-day");
+    assert.equal(calendar.resolveFestivalEvent(day(`${year}-10-31`))?.id, "halloween");
+    assert.equal(calendar.resolveFestivalEvent(day(`${year}-12-25`))?.id, "christmas");
+    assert.equal(calendar.resolveFestivalEvent(day(`${year}-01-01`))?.id, "international-new-year");
+  }
+});
+
+test("one-day fixed festivals do not remain active before or after their date", () => {
+  for (const date of [
+    "2026-02-13",
+    "2026-02-15",
+    "2026-10-30",
+    "2026-11-01",
+    "2026-12-24",
+    "2026-12-26",
+    "2026-12-31",
+  ]) {
+    assert.equal(calendar.resolveFestivalEvent(day(date)), null, date);
+  }
+});
+
+test("February transitions, leap days, and unknown lunar dates do not guess festivals", () => {
+  for (const date of [
+    "2028-02-28",
+    "2028-02-29",
+    "2028-03-01",
+    "2032-02-28",
+    "2032-02-29",
+    "2032-03-01",
+    "2026-05-04",
+    "2027-09-29",
+    "2030-10-01",
+  ]) {
+    assert.equal(calendar.resolveFestivalEvent(day(date)), null, date);
+  }
+});
+
+test("only verified enabled yearly schedules activate managed festivals", () => {
+  assert.equal(
+    calendar.resolveFestivalEvent(day("2027-09-29"), [managedSchedule()])?.id,
+    "pchum-ben",
+  );
+  assert.equal(
+    calendar.resolveFestivalEvent(day("2027-10-02"), [managedSchedule()]),
+    null,
+  );
+  assert.equal(
+    calendar.resolveFestivalEvent(
+      day("2027-09-29"),
+      [managedSchedule({ enabled: false })],
+    ),
+    null,
+  );
+  assert.equal(
+    calendar.resolveFestivalEvent(
+      day("2027-09-29"),
+      [managedSchedule({ verification_status: "awaiting_confirmation" })],
+    ),
+    null,
+  );
+});
+
+test("overlapping verified schedules use their configured priority", () => {
+  const overlap = managedSchedule({
+    festival_id: "khmer-new-year",
+    name_en: "Khmer New Year",
+    name_km: "បុណ្យចូលឆ្នាំខ្មែរ",
+    start_date: "2026-10-31",
+    end_date: "2026-10-31",
+    applicable_year: 2026,
+    theme_id: "khmer-new-year",
+    priority: 120,
+  });
+  assert.equal(
+    calendar.resolveFestivalEvent(day("2026-10-31"), [overlap])?.id,
+    "khmer-new-year",
+  );
+});
+
+test("remaining days are measured as Cambodian calendar days", () => {
+  assert.equal(calendar.getRemainingFestivalDays("2026-12-24", "2026-12-25"), 1);
+  assert.equal(calendar.getRemainingFestivalDays("2026-12-25", "2026-12-25"), 0);
+});
+
+test("festival end dates use Khmer month names and digits when localized", () => {
+  assert.equal(calendar.formatFestivalEndDate("2026-12-25", "km"), "២៥ ធ្នូ ២០២៦");
+  assert.equal(calendar.formatFestivalEndDate("2026-12-25", "en"), "December 25, 2026");
+});

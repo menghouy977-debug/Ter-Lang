@@ -2,27 +2,55 @@ export const FESTIVAL_TIME_ZONE = "Asia/Phnom_Penh";
 export const FESTIVAL_PREFERENCES_KEY = "our-memories-festival-preferences";
 export const FESTIVAL_PREFERENCES_EVENT = "our-memories-festival-preferences-change";
 
-export type FestivalThemeId =
-  | "khmer-new-year"
-  | "pchum-ben"
-  | "visak-bochea"
-  | "water-festival"
-  | "valentines-day"
-  | "halloween"
-  | "christmas"
-  | "international-new-year";
+const KHMER_MONTHS = [
+  "មករា",
+  "កុម្ភៈ",
+  "មីនា",
+  "មេសា",
+  "ឧសភា",
+  "មិថុនា",
+  "កក្កដា",
+  "សីហា",
+  "កញ្ញា",
+  "តុលា",
+  "វិច្ឆិកា",
+  "ធ្នូ",
+];
+const KHMER_DIGITS = "០១២៣៤៥៦៧៨៩";
 
-type FestivalRange = { start: string; end: string };
+export const FESTIVAL_THEME_IDS = [
+  "khmer-new-year",
+  "pchum-ben",
+  "visak-bochea",
+  "meak-bochea",
+  "water-festival",
+  "royal-ploughing-ceremony",
+  "valentines-day",
+  "halloween",
+  "christmas",
+  "international-new-year",
+] as const;
 
-export type FestivalThemeDefinition = {
+export type FestivalThemeId = (typeof FESTIVAL_THEME_IDS)[number];
+
+type FestivalThemeDefinition = {
   id: FestivalThemeId;
   en: string;
   km: string;
   icon: string;
   priority: number;
-  annual?: FestivalRange;
-  lunarByYear?: Record<number, FestivalRange>;
+  annual?: { start: string; end: string };
 };
+
+type AnnualFestivalTheme = FestivalThemeDefinition & {
+  annual: { start: string; end: string };
+};
+
+function isAnnualFestival(
+  festival: FestivalThemeDefinition,
+): festival is AnnualFestivalTheme {
+  return festival.annual !== undefined;
+}
 
 export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
   {
@@ -31,7 +59,6 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     km: "បុណ្យចូលឆ្នាំខ្មែរ",
     icon: "🎊",
     priority: 100,
-    annual: { start: "04-14", end: "04-16" },
   },
   {
     id: "pchum-ben",
@@ -39,10 +66,6 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     km: "បុណ្យភ្ជុំបិណ្ឌ",
     icon: "🪷",
     priority: 90,
-    lunarByYear: {
-      2026: { start: "2026-10-10", end: "2026-10-12" },
-      2027: { start: "2027-09-29", end: "2027-10-01" },
-    },
   },
   {
     id: "visak-bochea",
@@ -50,10 +73,13 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     km: "បុណ្យវិសាខបូជា",
     icon: "☸",
     priority: 85,
-    lunarByYear: {
-      2026: { start: "2026-05-04", end: "2026-05-04" },
-      2027: { start: "2027-05-20", end: "2027-05-20" },
-    },
+  },
+  {
+    id: "meak-bochea",
+    en: "Meak Bochea",
+    km: "បុណ្យមាឃបូជា",
+    icon: "🪷",
+    priority: 84,
   },
   {
     id: "water-festival",
@@ -61,10 +87,13 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     km: "បុណ្យអុំទូក",
     icon: "🌊",
     priority: 80,
-    lunarByYear: {
-      2026: { start: "2026-11-23", end: "2026-11-25" },
-      2027: { start: "2027-11-12", end: "2027-11-14" },
-    },
+  },
+  {
+    id: "royal-ploughing-ceremony",
+    en: "Royal Ploughing Ceremony",
+    km: "ព្រះរាជពិធីច្រត់ព្រះនង្គ័ល",
+    icon: "🌾",
+    priority: 79,
   },
   {
     id: "valentines-day",
@@ -88,7 +117,7 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     km: "បុណ្យណូអែល",
     icon: "❄",
     priority: 65,
-    annual: { start: "12-24", end: "12-26" },
+    annual: { start: "12-25", end: "12-25" },
   },
   {
     id: "international-new-year",
@@ -96,24 +125,58 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     km: "បុណ្យចូលឆ្នាំសកល",
     icon: "✦",
     priority: 60,
-    annual: { start: "12-31", end: "01-01" },
+    annual: { start: "01-01", end: "01-01" },
   },
 ];
-
-export const LUNAR_DATE_SOURCES = [
-  "https://www.officeholidays.com/countries/cambodia/2026",
-  "https://www.officeholidays.com/countries/cambodia/2027",
-  "https://www.timeanddate.com/holidays/cambodia/2026",
-  "https://www.timeanddate.com/holidays/cambodia/2027",
-] as const;
-
-export type VisitorThemeMode = "auto" | "original" | "manual";
 export type ManualThemeId = FestivalThemeId | "original";
+export type VisitorThemeMode = "auto" | "original" | "manual";
 
 export type FestivalPreferences = {
   mode: VisitorThemeMode;
   manualTheme: ManualThemeId;
 };
+
+export type FestivalScheduleRow = {
+  id: string;
+  festival_id: FestivalThemeId;
+  name_en: string;
+  name_km: string;
+  start_date: string | null;
+  end_date: string | null;
+  applicable_year: number;
+  source_url: string | null;
+  verification_status: "awaiting_confirmation" | "verified";
+  last_verified_at: string | null;
+  theme_id: FestivalThemeId;
+  priority: number;
+  enabled: boolean;
+};
+
+export type FestivalOccurrence = {
+  id: FestivalThemeId;
+  themeId: FestivalThemeId;
+  nameEn: string;
+  nameKm: string;
+  startDate: string;
+  endDate: string;
+  priority: number;
+  sourceUrl: string | null;
+  verified: boolean;
+};
+
+export function formatFestivalEndDate(date: string, language: "en" | "km") {
+  if (language === "km") {
+    const [year, month, day] = date.split("-").map(Number);
+    const formatKhmerNumber = (value: number) =>
+      String(value).replace(/\d/g, (digit) => KHMER_DIGITS[Number(digit)]);
+    return `${formatKhmerNumber(day)} ${KHMER_MONTHS[month - 1]} ${formatKhmerNumber(year)}`;
+  }
+
+  return new Intl.DateTimeFormat("en", {
+    timeZone: FESTIVAL_TIME_ZONE,
+    dateStyle: "long",
+  }).format(new Date(`${date}T12:00:00Z`));
+}
 
 export const DEFAULT_FESTIVAL_PREFERENCES: FestivalPreferences = {
   mode: "auto",
@@ -131,42 +194,105 @@ export function getCambodiaDate(date: Date): string {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
-function isWithinRange(date: string, range: FestivalRange) {
-  if (range.start.includes("-") && range.start.length === 10) {
-    return date >= range.start && date <= range.end;
-  }
-
-  const monthDay = date.slice(5);
-  return range.start <= range.end
-    ? monthDay >= range.start && monthDay <= range.end
-    : monthDay >= range.start || monthDay <= range.end;
+export function getCambodiaYear(date: Date): number {
+  return Number(getCambodiaDate(date).slice(0, 4));
 }
 
-export function resolveFestivalTheme(date: Date): FestivalThemeId | null {
+function isWithinRange(date: string, start: string, end: string): boolean {
+  return date >= start && date <= end;
+}
+
+function fixedOccurrence(
+  festival: AnnualFestivalTheme,
+  year: number,
+): FestivalOccurrence {
+  return {
+    id: festival.id,
+    themeId: festival.id,
+    nameEn: festival.en,
+    nameKm: festival.km,
+    startDate: `${year}-${festival.annual.start}`,
+    endDate: `${year}-${festival.annual.end}`,
+    priority: festival.priority,
+    sourceUrl: null,
+    verified: true,
+  };
+}
+
+export function getFixedFestivalSchedule(year: number): FestivalOccurrence[] {
+  return FESTIVAL_THEMES.filter(isAnnualFestival).map((festival) =>
+    fixedOccurrence(festival, year),
+  );
+}
+
+export function resolveFestivalEvent(
+  date: Date,
+  schedules: readonly FestivalScheduleRow[] = [],
+): FestivalOccurrence | null {
   const cambodiaDate = getCambodiaDate(date);
   const year = Number(cambodiaDate.slice(0, 4));
-  const matching = FESTIVAL_THEMES.filter((festival) => {
-    const lunarRange = festival.lunarByYear?.[year];
-    if (lunarRange && isWithinRange(cambodiaDate, lunarRange)) return true;
-    return festival.annual
-      ? isWithinRange(cambodiaDate, festival.annual)
-      : false;
+  const verifiedSchedules = schedules.filter(
+    (schedule) =>
+      schedule.applicable_year === year &&
+      schedule.verification_status === "verified" &&
+      schedule.start_date !== null &&
+      schedule.end_date !== null,
+  );
+  const byFestival = new Map(
+    verifiedSchedules.map((schedule) => [schedule.festival_id, schedule]),
+  );
+
+  const matches = FESTIVAL_THEMES.flatMap((festival) => {
+    const override = byFestival.get(festival.id);
+    if (override) {
+      if (!override.enabled) return [];
+      return isWithinRange(cambodiaDate, override.start_date!, override.end_date!)
+        ? [{
+            id: festival.id,
+            themeId: override.theme_id,
+            nameEn: override.name_en,
+            nameKm: override.name_km,
+            startDate: override.start_date!,
+            endDate: override.end_date!,
+            priority: override.priority,
+            sourceUrl: override.source_url,
+            verified: true,
+          }]
+        : [];
+    }
+
+    if (!isAnnualFestival(festival)) return [];
+    const fallback = fixedOccurrence(festival, year);
+    return isWithinRange(cambodiaDate, fallback.startDate, fallback.endDate)
+      ? [fallback]
+      : [];
   }).sort((left, right) => right.priority - left.priority);
 
-  return matching[0]?.id ?? null;
+  return matches[0] ?? null;
 }
 
-const BOOTSTRAP_CALENDAR = JSON.stringify(
-  FESTIVAL_THEMES.map(({ id, priority, annual, lunarByYear }) => ({
-    id,
-    priority,
-    annual,
-    lunarByYear,
-  })),
-).replace(/</g, "\\u003c");
+export function getRemainingFestivalDays(
+  currentCambodiaDate: string,
+  endDate: string,
+): number {
+  const current = Date.parse(`${currentCambodiaDate}T00:00:00Z`);
+  const end = Date.parse(`${endDate}T00:00:00Z`);
+  return Math.max(0, Math.floor((end - current) / 86_400_000));
+}
+
+const FIXED_CALENDAR = getFixedFestivalSchedule(2000).map((event) => ({
+  id: event.id,
+  start: event.startDate.slice(5),
+  end: event.endDate.slice(5),
+  priority: event.priority,
+}));
+
+const BOOTSTRAP_CALENDAR = JSON.stringify(FIXED_CALENDAR).replace(/</g, "\\u003c");
 
 export const FESTIVAL_THEME_BOOTSTRAP = `(()=>{try{const key=${JSON.stringify(
   FESTIVAL_PREFERENCES_KEY,
-)};const calendar=${BOOTSTRAP_CALENDAR};const root=document.documentElement;const ids=calendar.map(x=>x.id);let p={mode:"auto",manualTheme:"original"};const raw=localStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(v&&["auto","original","manual"].includes(v.mode)&&((v.manualTheme==="original")||ids.includes(v.manualTheme))){p={mode:v.mode,manualTheme:v.manualTheme}}}const parts=new Intl.DateTimeFormat("en",{timeZone:${JSON.stringify(
+)};const calendar=${BOOTSTRAP_CALENDAR};const root=document.documentElement;const ids=${JSON.stringify(
+  FESTIVAL_THEMES.map((festival) => festival.id),
+)};let p={mode:"auto",manualTheme:"original"};const raw=localStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(v&&["auto","original","manual"].includes(v.mode)&&((v.manualTheme==="original")||ids.includes(v.manualTheme))){p={mode:v.mode,manualTheme:v.manualTheme}}}const parts=new Intl.DateTimeFormat("en",{timeZone:${JSON.stringify(
   FESTIVAL_TIME_ZONE,
-)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const d=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;const y=Number(d.slice(0,4));const matches=(r)=>{if(r.start.length===10)return d>=r.start&&d<=r.end;const md=d.slice(5);return r.start<=r.end?md>=r.start&&md<=r.end:md>=r.start||md<=r.end};const active=p.mode==="original"?null:p.mode==="manual"?(p.manualTheme==="original"?null:p.manualTheme):(calendar.filter(x=>{const lunar=x.lunarByYear&&x.lunarByYear[y];return lunar?matches(lunar):x.annual?matches(x.annual):false}).sort((a,b)=>b.priority-a.priority)[0]?.id||null);root.dataset.festivalMode=p.mode;root.dataset.festivalTheme=active||"original"}catch{document.documentElement.dataset.festivalMode="auto";document.documentElement.dataset.festivalTheme="original"}})();`;
+)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const d=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;const md=d.slice(5);const active=p.mode==="original"?null:p.mode==="manual"?(p.manualTheme==="original"?null:p.manualTheme):(calendar.filter(x=>x.start<=md&&x.end>=md).sort((a,b)=>b.priority-a.priority)[0]?.id||null);root.dataset.festivalMode=p.mode;root.dataset.festivalTheme=active||"original"}catch{document.documentElement.dataset.festivalMode="auto";document.documentElement.dataset.festivalTheme="original"}})();`;

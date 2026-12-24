@@ -51,7 +51,7 @@ export default function Home() {
       >
         <motion.div
           aria-hidden="true"
-          className="absolute inset-x-0 -top-[12%] h-[124%]"
+          className="hero-image-layer absolute inset-x-0 -top-[12%] h-[124%]"
           style={{ y: heroImageOffset }}
         >
           <Image

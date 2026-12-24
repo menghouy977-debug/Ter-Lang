@@ -149,6 +149,15 @@ html[data-theme="light"] main a[class*="group"] :is(h2, h3, p) {
   background-color: #080d16;
 }
 
+.hero-image-layer {
+  transition: top 240ms ease;
+}
+
+html[data-festival-theme]:not([data-festival-theme="original"]) .hero-image-layer {
+  top: 8rem;
+  height: 112%;
+}
+
 .hero-photo {
   object-position: 56% center;
 }
@@ -240,6 +249,10 @@ html[data-theme="light"] .collection-search::placeholder {
     scroll-behavior: auto;
   }
 
+  .hero-image-layer {
+    transition: none;
+  }
+
   *,
   *::before,
   *::after {
@@ -309,11 +322,25 @@ html[data-festival-theme="pchum-ben"] {
   --festival-header: rgba(27, 21, 37, 0.9);
 }
 
+html[data-festival-theme="meak-bochea"] {
+  --festival-accent: #dfc5ea;
+  --festival-glow: rgba(168, 126, 201, 0.17);
+  --festival-border: rgba(223, 197, 234, 0.3);
+  --festival-header: rgba(31, 24, 39, 0.92);
+}
+
 html[data-festival-theme="visak-bochea"] {
   --festival-accent: #f1d99b;
   --festival-glow: rgba(242, 219, 161, 0.2);
   --festival-border: rgba(241, 217, 155, 0.3);
   --festival-header: rgba(32, 29, 21, 0.9);
+}
+
+html[data-festival-theme="royal-ploughing-ceremony"] {
+  --festival-accent: #d7c58d;
+  --festival-glow: rgba(147, 164, 100, 0.18);
+  --festival-border: rgba(215, 197, 141, 0.3);
+  --festival-header: rgba(29, 31, 22, 0.92);
 }
 
 html[data-festival-theme="water-festival"] {
@@ -392,110 +419,318 @@ html[data-festival-theme]:not([data-festival-theme="original"]) main
   border-color: var(--festival-border) !important;
 }
 
-.festival-atmosphere {
+.festival-ribbon {
   position: fixed;
-  z-index: 0;
-  pointer-events: none;
-  inset: 0;
-  overflow: hidden;
-  color: var(--festival-accent);
-}
-
-.festival-symbol {
-  position: absolute;
-  opacity: 0.2;
-  color: var(--festival-accent);
-  font-family: var(--font-cormorant), serif;
-  text-shadow: 0 0 30px var(--festival-glow);
-  animation: festival-drift 14s ease-in-out infinite;
-}
-
-.festival-symbol-1 {
-  top: 17%;
-  left: 3%;
-  font-size: clamp(2.2rem, 5vw, 4.5rem);
-}
-
-.festival-symbol-2 {
-  top: 48%;
-  right: 3%;
-  font-size: clamp(2rem, 4vw, 3.8rem);
-  animation-delay: -5s;
-}
-
-.festival-symbol-3 {
-  bottom: 14%;
-  left: 9%;
-  font-size: clamp(1.7rem, 3vw, 3rem);
-  animation-delay: -9s;
-}
-
-.festival-atmosphere--water-festival::before,
-.festival-atmosphere--international-new-year::before {
-  position: absolute;
-  right: -10%;
-  bottom: -16rem;
-  left: -10%;
-  height: 28rem;
-  border-radius: 50%;
-  background: radial-gradient(ellipse, var(--festival-glow), transparent 70%);
-  content: "";
-  animation: festival-glow 8s ease-in-out infinite alternate;
-}
-
-.festival-atmosphere--christmas::before {
-  position: absolute;
-  top: 0;
+  z-index: 40;
+  top: 5rem;
   right: 0;
   left: 0;
-  height: 2px;
-  background: repeating-linear-gradient(
-    90deg,
-    #c65f5c 0 12px,
-    transparent 12px 25px,
-    #7d9b6b 25px 37px,
-    transparent 37px 50px
-  );
-  opacity: 0.55;
-  content: "";
+  height: 3rem;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(20, 17, 22, 0.72) 18%, rgba(20, 17, 22, 0.72) 82%, transparent);
+  transition: opacity 240ms ease;
 }
 
-.festival-snowflake {
+.festival-ribbon--hidden {
+  opacity: 0;
+}
+
+.festival-ribbon-art {
   position: absolute;
-  top: -5%;
-  color: #fff8e9;
-  font-size: 2rem;
-  opacity: 0.45;
-  animation: festival-snowfall 12s linear infinite;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0.94;
 }
 
-.festival-snowflake-1 { left: 12%; animation-delay: -2s; }
-.festival-snowflake-2 { left: 28%; animation-delay: -8s; }
-.festival-snowflake-3 { left: 46%; animation-delay: -4s; }
-.festival-snowflake-4 { left: 63%; animation-delay: -10s; }
-.festival-snowflake-5 { left: 79%; animation-delay: -6s; }
-.festival-snowflake-6 { left: 92%; animation-delay: -1s; }
-
-@keyframes festival-drift {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-8deg); }
-  50% { transform: translate3d(0, -12px, 0) rotate(8deg); }
+.festival-ribbon-label {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-inline: auto;
+  padding-inline: 0.65rem;
+  width: fit-content;
+  max-width: calc(100vw - 1rem);
+  color: #fff8ed;
+  font-family: var(--font-khmer), var(--font-geist-sans), sans-serif;
+  text-align: center;
+  text-shadow: 0 1px 5px rgba(0, 0, 0, 0.75);
 }
 
-@keyframes festival-glow {
-  from { transform: translateX(-3%) scale(0.96); opacity: 0.35; }
-  to { transform: translateX(3%) scale(1.04); opacity: 0.7; }
+.festival-ribbon-title {
+  overflow: hidden;
+  font-size: clamp(0.72rem, 2.4vw, 0.9rem);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.festival-ribbon-date {
+  flex: 0 0 auto;
+  color: #f1d99b;
+  font-size: 0.68rem;
+  white-space: nowrap;
+}
+
+.festival-web {
+  stroke: #C6B4D8;
+  stroke-width: 1;
+  opacity: 0.55;
+}
+
+.festival-ghost {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-ghost-float 4s ease-in-out infinite;
+}
+
+.festival-fly {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-bat-flight 5s ease-in-out infinite;
+}
+
+.festival-pumpkin {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 0 4px rgba(255, 170, 77, 0.8));
+  animation: festival-lantern-glow 2.8s ease-in-out infinite alternate;
+}
+
+.festival-tree,
+.festival-present,
+.festival-santa,
+.festival-temple,
+.festival-lotus,
+.festival-rose,
+.festival-dharma-wheel,
+.festival-ox {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: festival-gentle-sway 5s ease-in-out infinite;
+}
+
+.festival-light {
+  animation: festival-light-twinkle 2.2s ease-in-out infinite alternate;
+}
+
+.festival-light-1 { animation-delay: -0.5s; }
+.festival-light-2 { animation-delay: -1.2s; }
+.festival-light-3 { animation-delay: -1.8s; }
+
+.festival-twinkle {
+  animation: festival-light-twinkle 2.4s ease-in-out infinite alternate;
+}
+
+.festival-snow-dot {
+  animation: festival-snowfall 3.8s linear infinite;
+}
+
+.festival-snow-dot-0 { animation-delay: -0.4s; }
+.festival-snow-dot-1 { animation-delay: -0.7s; }
+.festival-snow-dot-2 { animation-delay: -1.3s; }
+.festival-snow-dot-3 { animation-delay: -1.9s; }
+.festival-snow-dot-4 { animation-delay: -2.3s; }
+
+.festival-racing-boat {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-boat-row 6s ease-in-out infinite;
+  filter: drop-shadow(0 0 4px rgba(242, 207, 121, 0.5));
+}
+
+.festival-boat-second {
+  animation-delay: -3s;
+}
+
+.festival-rower {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-oar-stroke 1.4s ease-in-out infinite;
+}
+
+.festival-river {
+  stroke-dasharray: 11 8;
+  animation: festival-water-flow 3.6s linear infinite;
+}
+
+.festival-lantern,
+.festival-candle {
+  transform-box: fill-box;
+  transform-origin: top center;
+  animation: festival-gentle-sway 3.8s ease-in-out infinite;
+}
+
+.festival-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: festival-flame-flicker 1.2s ease-in-out infinite alternate;
+}
+
+.festival-petal {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-petal-drift 5.5s ease-in-out infinite;
+}
+
+.festival-flower {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-gentle-sway 4.2s ease-in-out infinite;
+}
+
+.festival-flower-second,
+.festival-firework-second {
+  animation-delay: -1.8s;
+}
+
+.festival-soft-glow {
+  filter: blur(9px);
+  opacity: 0.35;
+  animation: festival-glow-pulse 4s ease-in-out infinite alternate;
+}
+
+.festival-heart-float {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-heart-rise 3.5s ease-in-out infinite;
+}
+
+.festival-firework {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-firework-burst 2.8s ease-out infinite;
+}
+
+.festival-confetti {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: festival-confetti-fall 4.5s ease-in-out infinite;
+}
+
+.festival-confetti-1 { animation-delay: -0.5s; }
+.festival-confetti-2 { animation-delay: -1.4s; }
+.festival-confetti-3 { animation-delay: -2.2s; }
+
+@keyframes festival-ghost-float {
+  0%, 100% { transform: translateY(1px) rotate(-3deg); }
+  50% { transform: translateY(-5px) rotate(3deg); }
+}
+
+@keyframes festival-bat-flight {
+  0%, 100% { transform: translateX(-4px) translateY(0); }
+  50% { transform: translateX(8px) translateY(-4px); }
+}
+
+@keyframes festival-lantern-glow {
+  from { filter: drop-shadow(0 0 2px rgba(255, 170, 77, 0.55)); }
+  to { filter: drop-shadow(0 0 8px rgba(255, 193, 91, 0.95)); }
+}
+
+@keyframes festival-gentle-sway {
+  0%, 100% { transform: rotate(-1.5deg); }
+  50% { transform: rotate(1.5deg); }
+}
+
+@keyframes festival-light-twinkle {
+  from { opacity: 0.52; }
+  to { opacity: 1; }
+}
+
+@keyframes festival-boat-row {
+  0%, 100% { transform: translateX(-3px) translateY(1px); }
+  50% { transform: translateX(5px) translateY(-1px); }
+}
+
+@keyframes festival-oar-stroke {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes festival-water-flow {
+  to { stroke-dashoffset: -38; }
+}
+
+@keyframes festival-flame-flicker {
+  from { transform: scale(0.88) rotate(-3deg); opacity: 0.8; }
+  to { transform: scale(1.12) rotate(3deg); opacity: 1; }
+}
+
+@keyframes festival-petal-drift {
+  0%, 100% { transform: translateY(-2px) rotate(-8deg); }
+  50% { transform: translateY(6px) rotate(12deg); }
+}
+
+@keyframes festival-glow-pulse {
+  from { opacity: 0.2; }
+  to { opacity: 0.48; }
+}
+
+@keyframes festival-heart-rise {
+  0%, 100% { transform: translateY(3px) scale(0.92); }
+  50% { transform: translateY(-5px) scale(1.08); }
+}
+
+@keyframes festival-firework-burst {
+  0%, 25% { opacity: 0.4; transform: scale(0.74); }
+  70% { opacity: 1; transform: scale(1.06); }
+  100% { opacity: 0.6; transform: scale(0.94); }
+}
+
+@keyframes festival-confetti-fall {
+  0%, 100% { transform: translateY(-4px) rotate(-18deg); }
+  50% { transform: translateY(6px) rotate(26deg); }
 }
 
 @keyframes festival-snowfall {
-  from { transform: translate3d(0, -5vh, 0); }
-  to { transform: translate3d(18px, 110vh, 0); }
+  from { transform: translateY(-8px); opacity: 0.3; }
+  to { transform: translateY(44px); opacity: 0.95; }
+}
+
+@media (max-width: 380px) {
+  .festival-ribbon-label {
+    gap: 0.35rem;
+    padding-inline: 0.35rem;
+  }
+
+  .festival-ribbon-date {
+    font-size: 0.6rem;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .festival-symbol,
-  .festival-atmosphere--water-festival::before,
-  .festival-atmosphere--international-new-year::before,
-  .festival-snowflake {
+  .festival-ribbon,
+  .festival-ghost,
+  .festival-fly,
+  .festival-pumpkin,
+  .festival-tree,
+  .festival-present,
+  .festival-santa,
+  .festival-temple,
+  .festival-lotus,
+  .festival-rose,
+  .festival-dharma-wheel,
+  .festival-ox,
+  .festival-light,
+  .festival-twinkle,
+  .festival-snow-dot,
+  .festival-racing-boat,
+  .festival-rower,
+  .festival-river,
+  .festival-lantern,
+  .festival-candle,
+  .festival-flame,
+  .festival-petal,
+  .festival-flower,
+  .festival-soft-glow,
+  .festival-heart-float,
+  .festival-firework,
+  .festival-confetti {
     animation: none;
   }
 }

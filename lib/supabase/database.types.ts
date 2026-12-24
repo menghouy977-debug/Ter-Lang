@@ -4,6 +4,7 @@ export type PhotoStatus = "pending" | "ready";
 export type PhotoContentType = "image/jpeg" | "image/png" | "image/webp";
 export type AlbumVisibility = "public" | "private";
 export type AlbumCoverStatus = "pending" | "ready";
+export type FestivalVerificationStatus = "awaiting_confirmation" | "verified";
 
 export type MemoryPhoto = {
   id: string;
@@ -47,9 +48,35 @@ export type MemoryAlbumCover = {
   updated_at: string;
 };
 
+export type FestivalCalendarEvent = {
+  id: string;
+  festival_id: string;
+  name_en: string;
+  name_km: string;
+  start_date: string | null;
+  end_date: string | null;
+  applicable_year: number;
+  source_url: string | null;
+  verification_status: FestivalVerificationStatus;
+  last_verified_at: string | null;
+  theme_id: string;
+  priority: number;
+  enabled: boolean;
+  created_by: string;
+  created_at: string;
+  updated_at: string;
+};
+
 export type Database = {
   public: {
     Tables: {
+      festival_calendar_events: {
+        Row: FestivalCalendarEvent;
+        Insert: Omit<FestivalCalendarEvent, "id" | "created_at" | "updated_at"> &
+          Partial<Pick<FestivalCalendarEvent, "id" | "created_at" | "updated_at">>;
+        Update: Partial<FestivalCalendarEvent>;
+        Relationships: [];
+      };
       memory_album_covers: {
         Row: MemoryAlbumCover;
         Insert: Omit<MemoryAlbumCover, "created_at" | "updated_at"> &

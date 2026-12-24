@@ -1,41 +1,74 @@
 "use client";
 
+import { useState } from "react";
+import { useMotionValueEvent, useScroll } from "framer-motion";
+import { usePathname } from "next/navigation";
+import {
+  FESTIVAL_THEMES,
+  formatFestivalEndDate,
+} from "../../config/festivalThemes";
 import { useFestivalTheme } from "./FestivalThemeContext";
-
-const decorations = {
-  "khmer-new-year": ["✿", "❀", "✿"],
-  "pchum-ben": ["🪷", "✿", "🪷"],
-  "visak-bochea": ["☸", "🪷", "✧"],
-  "water-festival": ["〰", "✦", "〰"],
-  "valentines-day": ["♡", "♥", "♡"],
-  halloween: ["🦇", "🎃", "🦇"],
-  christmas: ["✧", "❄", "✦"],
-  "international-new-year": ["✦", "✧", "✴"],
-} as const;
+import FestivalArtwork from "./FestivalArtwork";
+import { useLanguage } from "./LanguageContext";
 
 export default function FestivalDecorations() {
-  const { activeTheme } = useFestivalTheme();
-  if (!activeTheme) return null;
+  const { language } = useLanguage();
+  const pathname = usePathname();
+  const {
+    mode,
+    activeTheme,
+    activeEvent,
+    currentCambodiaDate,
+    calendarError,
+  } = useFestivalTheme();
+  const { scrollY } = useScroll();
+  const [atPageTop, setAtPageTop] = useState(true);
+
+  useMotionValueEvent(scrollY, "change", (value) => {
+    setAtPageTop(value < 72);
+  });
+
+  if (!activeTheme || pathname.startsWith("/admin")) return null;
+
+  const definition = FESTIVAL_THEMES.find(
+    (festival) => festival.id === activeTheme,
+  );
+  const title =
+    activeEvent?.[language === "km" ? "nameKm" : "nameEn"] ??
+    definition?.[language === "km" ? "km" : "en"] ??
+    "";
+  const preview = mode === "manual";
+  const endDate = activeEvent?.endDate
+    ? formatFestivalEndDate(activeEvent.endDate, language)
+    : null;
+  const dateStatus = activeEvent
+    ? language === "km"
+      ? `បញ្ចប់ ${endDate}`
+      : `Until ${endDate}`
+    : preview
+      ? language === "km"
+        ? "មើលជាមុន"
+        : "Theme preview"
+      : null;
 
   return (
     <div
-      aria-hidden="true"
-      className={`festival-atmosphere festival-atmosphere--${activeTheme}`}
+      className={`festival-ribbon ${atPageTop ? "" : "festival-ribbon--hidden"}`}
+      aria-hidden={!atPageTop}
+      data-calendar-unavailable={calendarError}
+      data-current-date={currentCambodiaDate ?? undefined}
     >
-      {decorations[activeTheme].map((symbol, index) => (
-        <span className={`festival-symbol festival-symbol-${index + 1}`} key={`${symbol}-${index}`}>
-          {symbol}
+      <FestivalArtwork theme={activeTheme} />
+      <div className="festival-ribbon-label" role="status" aria-live="polite">
+        <span className="festival-ribbon-title">
+          {preview
+            ? language === "km"
+              ? `មើលជាមុន៖ ${title}`
+              : `Preview · ${title}`
+            : title}
         </span>
-      ))}
-      {activeTheme === "christmas" &&
-        Array.from({ length: 6 }, (_, index) => (
-          <span
-            className={`festival-snowflake festival-snowflake-${index + 1}`}
-            key={`snow-${index}`}
-          >
-            ·
-          </span>
-        ))}
+        {dateStatus && <span className="festival-ribbon-date">{dateStatus}</span>}
+      </div>
     </div>
   );
 }

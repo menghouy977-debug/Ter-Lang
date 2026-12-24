@@ -2,17 +2,25 @@
 
 import Link from "next/link";
 import type { AdminAlbumPhoto, AdminAlbumView } from "../../../../lib/albums/admin";
+import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
 import AlbumManagement from "./AlbumManagement";
+import FestivalCalendarManagement from "./FestivalCalendarManagement";
 import { useLanguage } from "../../../components/LanguageContext";
 
 export default function AdminDashboardContent({
   counts,
   albums,
   photos,
+  calendarYear,
+  festivalSchedules,
+  festivalCalendarError,
 }: {
   counts: { total: number; public: number; private: number };
   albums: AdminAlbumView[];
   photos: AdminAlbumPhoto[];
+  calendarYear: number;
+  festivalSchedules: FestivalCalendarEvent[];
+  festivalCalendarError: string | null;
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
@@ -80,6 +88,11 @@ export default function AdminDashboardContent({
           </Link>
         </div>
         <AlbumManagement albums={albums} photos={photos} />
+        <FestivalCalendarManagement
+          initialYear={calendarYear}
+          initialSchedules={festivalSchedules}
+          loadError={festivalCalendarError}
+        />
       </div>
     </main>
   );
