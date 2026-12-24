@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useLanguage } from "../components/LanguageContext";
+import { aboutUsConfig } from "../../config/aboutUs";
 
 export default function AboutPage() {
   const { language } = useLanguage();
@@ -62,27 +63,17 @@ export default function AboutPage() {
 
           <div className="space-y-8 text-base leading-9 text-gray-300 sm:text-lg sm:leading-10">
 
+            {aboutUsConfig.relationshipStory.map((paragraph, index) => (
             <motion.p
+              key={paragraph.en}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.45 }}
+              transition={{ duration: 0.45, delay: index * 0.08 }}
             >
-              {isEnglish
-                ? "Every photograph holds a story and a memory that cannot be forgotten. Every smile, every moment beside one another, and every day we shared is part of a beautiful story I will keep in my heart forever."
-                : "រូបថតនីមួយៗ មានរឿងរ៉ាវ និងអនុស្សាវរីយ៍ ដែលមិនអាចបំភ្លេចបាន។ រាល់ស្នាមញញឹម រាល់ពេលវេលាដែលយើងបាននៅក្បែរគ្នា និងរាល់ថ្ងៃដែលយើងធ្លាប់មានគ្នា សុទ្ធតែជាផ្នែកមួយនៃរឿងរ៉ាវដ៏ស្រស់ស្អាត ដែលខ្ញុំនឹងរក្សាទុកក្នុងបេះដូងជានិច្ច។"}
+              {paragraph[language]}
             </motion.p>
-
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: 0.08 }}
-            >
-              {isEnglish
-                ? "Even as time passes, those memories remain meaningful. Sometimes a single photograph brings back the person I love, the smile that lights up my day, and moments I wish could happen again."
-                : "ទោះបីពេលវេលាបានកន្លងផុតទៅក៏ដោយ អនុស្សាវរីយ៍ទាំងនោះនៅតែមានន័យសម្រាប់ខ្ញុំ។ ពេលខ្លះ រូបថតមួយសន្លឹកអាចនាំឱ្យខ្ញុំ នឹកឃើញដល់មនុស្សដែលខ្ញុំស្រឡាញ់ ស្នាមញញឹមរបស់អូន និងពេលវេលា ដែលខ្ញុំប្រាថ្នាថាអាចត្រឡប់ទៅវិញបាន។"}
-            </motion.p>
+            ))}
 
             <motion.p
               initial={{ opacity: 0, y: 12 }}
@@ -90,9 +81,7 @@ export default function AboutPage() {
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: 0.16 }}
             >
-              {isEnglish
-                ? "This website is more than a collection of photographs. It is a little home for our memories, the feelings tied to them, and the person who holds a special place in my heart."
-                : "គេហទំព័រនេះមិនមែនគ្រាន់តែជាបណ្ដុំរូបថតនោះទេ។ វាជាកន្លែងតូចមួយសម្រាប់អនុស្សាវរីយ៍ អារម្មណ៍ដែលភ្ជាប់ជាមួយពួកវា និងមនុស្សដែលមានកន្លែងពិសេសក្នុងបេះដូងរបស់ខ្ញុំ។"}
+              {aboutUsConfig.purpose[language]}
             </motion.p>
 
           </div>

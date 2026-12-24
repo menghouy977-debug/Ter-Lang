@@ -12,7 +12,7 @@ const links = [
   { href: "/gallery", km: "អនុស្សាវរីយ៍", en: "Memories" },
   { href: "/events", km: "ពេលវេលាស្នេហា", en: "Love Timeline" },
   { href: "/about", km: "រឿងរ៉ាវរបស់យើង", en: "Our Story" },
-  { href: "/contact", km: "ទាក់ទងមកយើង", en: "Say Hello" },
+  { href: "/about-us", km: "អំពីពួកយើង", en: "About Us" },
 ];
 
 export default function SiteHeader() {

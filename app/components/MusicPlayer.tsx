@@ -188,42 +188,168 @@ export default function MusicPlayer() {
       y: Math.min(maxY, Math.max(minY, point.y)),
     });
 
-    let result = clamp(requested);
-    const languageSwitcher = document.querySelector<HTMLElement>(".language-switcher");
-    if (!languageSwitcher) return result;
+    const result = clamp(requested);
+    const fixedObstacles = Array.from(
+      document.querySelectorAll<HTMLElement>(".language-switcher, .site-header"),
+    ).map((element) => element.getBoundingClientRect());
+    const overlapsObstacle = (point: Point, obstacle: DOMRect) =>
+      point.x < obstacle.right &&
+      point.x + rect.width > obstacle.left &&
+      point.y < obstacle.bottom &&
+      point.y + rect.height > obstacle.top;
+    const overlapsFixedObstacle = (point: Point) =>
+      fixedObstacles.some((obstacle) => overlapsObstacle(point, obstacle));
 
-    const switcher = languageSwitcher.getBoundingClientRect();
-    const overlapsSwitcher = (point: Point) =>
-      point.x < switcher.right &&
-      point.x + rect.width > switcher.left &&
-      point.y < switcher.bottom &&
-      point.y + rect.height > switcher.top;
-
-    if (!overlapsSwitcher(result)) return result;
+    if (!overlapsFixedObstacle(result)) return result;
 
     const gap = 12;
-    const alternatives = [
-      { x: switcher.left - rect.width - gap, y: result.y },
-      { x: result.x, y: switcher.top - rect.height - gap },
-      { x: switcher.right + gap, y: result.y },
-      { x: result.x, y: switcher.bottom + gap },
-    ]
+    const alternatives = fixedObstacles
+      .flatMap((obstacle) => [
+        { x: obstacle.left - rect.width - gap, y: result.y },
+        { x: result.x, y: obstacle.top - rect.height - gap },
+        { x: obstacle.right + gap, y: result.y },
+        { x: result.x, y: obstacle.bottom + gap },
+      ])
       .map(clamp)
-      .filter((point) => !overlapsSwitcher(point));
+      .filter((point) => !overlapsFixedObstacle(point));
 
-    if (alternatives.length > 0) {
-      result = alternatives.reduce((best, point) => {
-        const distance = Math.hypot(point.x - requested.x, point.y - requested.y);
-        const bestDistance = Math.hypot(best.x - requested.x, best.y - requested.y);
-        return distance < bestDistance ? point : best;
-      });
-    }
+    if (alternatives.length === 0) return result;
 
-    return result;
+    return alternatives.reduce((best, point) => {
+      const distance = Math.hypot(point.x - requested.x, point.y - requested.y);
+      const bestDistance = Math.hypot(best.x - requested.x, best.y - requested.y);
+      return distance < bestDistance ? point : best;
+    });
   }, [miniPromptVisible]);
 
-  const applyPosition = useCallback((requested: Point, updateState: boolean) => {
-    const next = clampPosition(requested);
+  const findSafePosition = useCallback((requested: Point): Point => {
+    const panel = playerRef.current;
+    if (!panel) return clampPosition(requested);
+
+    const panelRect = panel.getBoundingClientRect();
+    const contentRects = Array.from(
+      document.querySelectorAll<HTMLElement>("main h1, main h2, main h3, main p, main a, main button"),
+    )
+      .filter((element) => element.textContent?.trim())
+      .map((element) => {
+        const rect = element.getBoundingClientRect();
+        const style = window.getComputedStyle(element);
+        return {
+          rect: {
+            left: rect.left - 8,
+            top: rect.top - 8,
+            right: rect.right + 8,
+            bottom: rect.bottom + 8,
+          },
+          visible:
+            element.getClientRects().length > 0 &&
+            style.display !== "none" &&
+            style.visibility !== "hidden" &&
+            Number(style.opacity) > 0.05 &&
+            rect.width > 0 &&
+            rect.height > 0 &&
+            rect.bottom > 0 &&
+            rect.top < window.innerHeight,
+          weight: ["H1", "H2", "H3", "A", "BUTTON"].includes(element.tagName) ? 2 : 1,
+        };
+      })
+      .filter((item) => item.visible);
+
+    if (contentRects.length === 0) return clampPosition(requested);
+
+    const scorePosition = (point: Point) =>
+      contentRects.reduce((total, item) => {
+        const width = Math.max(
+          0,
+          Math.min(point.x + panelRect.width, item.rect.right) -
+            Math.max(point.x, item.rect.left),
+        );
+        const height = Math.max(
+          0,
+          Math.min(point.y + panelRect.height, item.rect.bottom) -
+            Math.max(point.y, item.rect.top),
+        );
+        return total + (width * height > 0 ? width * height * item.weight + 100 : 0);
+      }, 0);
+
+    const current = clampPosition(requested);
+    if (scorePosition(current) === 0) return current;
+
+    const safeLeft = safeInset(panel, "--player-safe-left");
+    const safeRight = safeInset(panel, "--player-safe-right");
+    const safeTop = safeInset(panel, "--player-safe-top");
+    const safeBottom = safeInset(panel, "--player-safe-bottom");
+    const minX = safeLeft + 8;
+    const maxX = Math.max(minX, window.innerWidth - safeRight - panelRect.width - 8);
+    const minY = safeTop + (miniPromptVisible ? 48 : 8);
+    const maxY = Math.max(minY, window.innerHeight - safeBottom - panelRect.height - 8);
+    const clampX = (value: number) => Math.min(maxX, Math.max(minX, value));
+    const clampY = (value: number) => Math.min(maxY, Math.max(minY, value));
+    const xAnchors = [minX, maxX, clampX(current.x)];
+    const yAnchors = [minY, maxY, clampY(current.y), clampY((minY + maxY) / 2)];
+    const gap = 12;
+    const candidates: Point[] = [
+      current,
+      ...xAnchors.flatMap((x) => yAnchors.map((y) => ({ x, y }))),
+    ];
+
+    for (const item of contentRects) {
+      for (const x of xAnchors) {
+        candidates.push(
+          { x, y: item.rect.top - panelRect.height - gap },
+          { x, y: item.rect.bottom + gap },
+        );
+      }
+      for (const y of yAnchors) {
+        candidates.push(
+          { x: item.rect.left - panelRect.width - gap, y },
+          { x: item.rect.right + gap, y },
+        );
+      }
+    }
+
+    const fixedObstacles = Array.from(
+      document.querySelectorAll<HTMLElement>(".language-switcher, .site-header"),
+    ).map((element) => element.getBoundingClientRect());
+    const overlapsFixedObstacle = (point: Point) =>
+      fixedObstacles.some(
+        (obstacle) =>
+          point.x < obstacle.right &&
+          point.x + panelRect.width > obstacle.left &&
+          point.y < obstacle.bottom &&
+          point.y + panelRect.height > obstacle.top,
+      );
+    const distinctCandidates = new Map<string, Point>();
+    for (const candidate of candidates) {
+      const point = clampPosition(candidate);
+      distinctCandidates.set(`${Math.round(point.x)}:${Math.round(point.y)}`, point);
+    }
+
+    const ranked = Array.from(distinctCandidates.values())
+      .filter((point) => !overlapsFixedObstacle(point))
+      .map((point) => ({
+        point,
+        score: scorePosition(point),
+        distance: Math.hypot(point.x - current.x, point.y - current.y),
+      }));
+    const clear = ranked.filter((candidate) => candidate.score === 0);
+    const choices = clear.length > 0 ? clear : ranked;
+
+    if (choices.length === 0) return current;
+
+    return choices.reduce((best, candidate) => {
+      if (candidate.score < best.score) return candidate;
+      if (candidate.score > best.score) return best;
+      return candidate.distance < best.distance ? candidate : best;
+    }).point;
+  }, [clampPosition, miniPromptVisible]);
+
+  const applyPosition = useCallback((
+    requested: Point,
+    updateState: boolean,
+    avoidContent = false,
+  ) => {
+    const next = avoidContent ? findSafePosition(requested) : clampPosition(requested);
     positionRef.current = next;
     const panel = playerRef.current;
     if (panel) {
@@ -233,7 +359,7 @@ export default function MusicPlayer() {
       panel.style.bottom = "auto";
     }
     if (updateState) setPosition(next);
-  }, [clampPosition]);
+  }, [clampPosition, findSafePosition]);
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
@@ -331,7 +457,7 @@ export default function MusicPlayer() {
       applyPosition({
         x: safeLeft + 16,
         y: window.innerHeight - safeBottom - rect.height - 84,
-      }, true);
+      }, true, true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [applyPosition, mode, preferencesLoaded]);
@@ -348,7 +474,7 @@ export default function MusicPlayer() {
       applyPosition({
         x: current.x,
         y: bottom === null ? current.y : bottom - rect.height,
-      }, true);
+      }, true, true);
     });
     return () => window.cancelAnimationFrame(frame);
   }, [applyPosition, audioError, autoplayBlocked, mode, preferencesLoaded]);
@@ -356,7 +482,7 @@ export default function MusicPlayer() {
   useEffect(() => {
     function keepInsideViewport() {
       const current = positionRef.current;
-      if (current) applyPosition(current, true);
+      if (current) applyPosition(current, false, true);
     }
 
     window.addEventListener("resize", keepInsideViewport);
@@ -366,6 +492,27 @@ export default function MusicPlayer() {
       window.visualViewport?.removeEventListener("resize", keepInsideViewport);
     };
   }, [applyPosition]);
+
+  useEffect(() => {
+    if (!preferencesLoaded) return;
+    let frame = 0;
+
+    function avoidPageContent() {
+      if (frame || dragRef.current) return;
+      frame = window.requestAnimationFrame(() => {
+        frame = 0;
+        const current = positionRef.current;
+        if (current && !dragRef.current) applyPosition(current, false, true);
+      });
+    }
+
+    avoidPageContent();
+    window.addEventListener("scroll", avoidPageContent, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", avoidPageContent);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [applyPosition, preferencesLoaded]);
 
   function changeMode(nextMode: PlayerMode) {
     const panel = playerRef.current;
@@ -470,7 +617,7 @@ export default function MusicPlayer() {
     if (!drag || drag.pointerId !== event.pointerId) return;
     dragRef.current = null;
     if (drag.moved) {
-      if (positionRef.current) setPosition(positionRef.current);
+      if (positionRef.current) applyPosition(positionRef.current, true, true);
       suppressClick.current = true;
       window.setTimeout(() => {
         suppressClick.current = false;
@@ -499,7 +646,7 @@ export default function MusicPlayer() {
     applyPosition({
       x: origin.x + direction.x * step,
       y: origin.y + direction.y * step,
-    }, true);
+    }, true, true);
   }
 
   function dragHandle(label: string) {

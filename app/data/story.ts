@@ -1,5 +1,7 @@
-export const RELATIONSHIP_START_DATE = "2025-07-14";
-export const FEATURED_COUPLE_PHOTO = "/future/future3.jpg";
+import { aboutUsConfig } from "../../config/aboutUs";
+
+export const RELATIONSHIP_START_DATE = aboutUsConfig.relationshipStartDate;
+export const FEATURED_COUPLE_PHOTO = aboutUsConfig.featuredPhoto;
 
 const monthNames = {
   en: [
@@ -17,21 +19,10 @@ export function formatStoryDate(date: string, language: "en" | "km") {
   return `${day} ${monthNames[language][month - 1]} ${year}`;
 }
 
-export const timelineMilestones = [
-  {
-    id: "our-beginning",
-    date: RELATIONSHIP_START_DATE,
-    image: FEATURED_COUPLE_PHOTO,
-    title: {
-      en: "The beginning of us",
-      km: "ការចាប់ផ្តើមរឿងរ៉ាវរបស់យើង",
-    },
-    description: {
-      en: "The day our shared story began.",
-      km: "ថ្ងៃដែលរឿងរ៉ាវរបស់យើងបានចាប់ផ្តើម។",
-    },
-  },
-];
+export const timelineMilestones = aboutUsConfig.importantDates.map((milestone) => ({
+  ...milestone,
+  image: milestone.image ?? FEATURED_COUPLE_PHOTO,
+}));
 
 export const loveLetter = {
   image: FEATURED_COUPLE_PHOTO,

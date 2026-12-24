@@ -4,6 +4,7 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useLanguage } from "./LanguageContext";
+import { aboutUsConfig } from "../../config/aboutUs";
 import { FEATURED_COUPLE_PHOTO } from "../data/story";
 
 const WELCOME_KEY = "our-memories-welcome-seen";
@@ -127,7 +128,9 @@ export default function WelcomeExperience() {
               </span>
             </button>
             <p className="mt-8 text-[10px] uppercase tracking-[0.28em] text-white/45">
-              Ty Ratter <span className="mx-2 text-[#d8b576]">♡</span> Chem Soklang
+              {aboutUsConfig.displayNames[language].first}
+              <span className="mx-2 text-[#d8b576]">♡</span>
+              {aboutUsConfig.displayNames[language].second}
             </p>
           </motion.div>
         </motion.div>

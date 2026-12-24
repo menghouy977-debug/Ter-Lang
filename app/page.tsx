@@ -7,41 +7,12 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
 import RomanticSections from "./components/RomanticSections";
 import WelcomeExperience from "./components/WelcomeExperience";
+import { aboutUsConfig } from "../config/aboutUs";
 import {
   FEATURED_COUPLE_PHOTO,
   formatStoryDate,
   RELATIONSHIP_START_DATE,
 } from "./data/story";
-
-const featured = [
-  {
-    href: "/gallery/trip",
-    image: "/images/trip.jpg",
-    index: "01",
-    kmTitle: "ដំណើរកម្សាន្ត",
-    enTitle: "Together Abroad",
-    kmMeta: "រឿងរ៉ាវ និងវេលាពិសេស",
-    enMeta: "Stories & shared moments",
-  },
-  {
-    href: "/gallery/graduation",
-    image: "/images1/graduation.jpg",
-    index: "02",
-    kmTitle: "បញ្ចប់ការសិក្សា",
-    enTitle: "Graduation",
-    kmMeta: "ភាពជោគជ័យ និងការចងចាំ",
-    enMeta: "Achievement & remembrance",
-  },
-  {
-    href: "/gallery/future",
-    image: "/images2/future.jpg",
-    index: "03",
-    kmTitle: "អនាគតរួមគ្នា",
-    enTitle: "Our Future",
-    kmMeta: "ក្តីសុបិន និងគោលដៅ",
-    enMeta: "Dreams & aspirations",
-  },
-];
 
 export default function Home() {
   const { language } = useLanguage();
@@ -109,23 +80,14 @@ export default function Home() {
             </p>
 
             <h1 className="max-w-5xl font-serif text-5xl font-medium leading-[0.92] tracking-[-0.045em] text-[#fffaf4] sm:text-7xl lg:text-[6.8rem]">
-              {isEnglish ? (
-                <>
-                  Ty Ratter
-                  <span className="block pl-1 italic text-[#f0d7bc]">&amp; Chem Soklang</span>
-                </>
-              ) : (
-                <>
-                  ទី រ៉ាត់ទ័រ
-                  <span className="mt-3 block text-[#f0d7bc]">&amp; ជីម សុខឡាង</span>
-                </>
-              )}
+              {aboutUsConfig.displayNames[language].first}
+              <span className={`block text-[#f0d7bc] ${isEnglish ? "pl-1 italic" : "mt-3"}`}>
+                &amp; {aboutUsConfig.displayNames[language].second}
+              </span>
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-8 text-white/80 sm:text-lg">
-              {isEnglish
-                ? "A little world for the photographs, milestones, and moments we keep."
-                : "ពិភពតូចមួយសម្រាប់រូបថត ព្រឹត្តិការណ៍ និងពេលវេលាដែលយើងរក្សាទុក។"}
+              {aboutUsConfig.websiteDescription[language]}
             </p>
 
             <div className="mt-9 flex flex-wrap items-center gap-3">
@@ -211,13 +173,13 @@ export default function Home() {
           </div>
 
           <div className="grid gap-5 md:grid-cols-3">
-            {featured.map((item) => (
+            {aboutUsConfig.favoriteMemories.map((item, index) => (
               <motion.div
                 key={item.href}
                 initial={{ opacity: 0, y: 22 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, delay: Number(item.index) * 0.08 }}
+                transition={{ duration: 0.55, delay: (index + 1) * 0.08 }}
               >
                 <Link
                   href={item.href}
@@ -226,21 +188,21 @@ export default function Home() {
                   <div className="relative aspect-[4/5] overflow-hidden">
                     <Image
                       src={item.image}
-                      alt={isEnglish ? item.enTitle : item.kmTitle}
+                      alt={item.title[language]}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/90 via-transparent to-transparent" />
                     <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-white/70">
-                      {item.index}
+                    {String(index + 1).padStart(2, "0")}
                     </span>
                     <div className="absolute bottom-5 left-5 right-5">
                       <p className="mb-2 text-xs uppercase tracking-[0.18em] text-[#d8a7b1]">
-                        {isEnglish ? item.enMeta : item.kmMeta}
+                      {item.description[language]}
                       </p>
                       <h3 className="text-2xl font-semibold">
-                        {isEnglish ? item.enTitle : item.kmTitle}
+                      {item.title[language]}
                       </h3>
                     </div>
                   </div>

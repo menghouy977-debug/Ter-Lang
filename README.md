@@ -22,7 +22,9 @@ This project uses [`next/font`](https://nextjs.org/docs/app/building-your-applic
 
 ## Customizing your story
 
-Update `app/data/story.ts` to edit the relationship start date, add dated timeline milestones, or personalize the bilingual love letter. Timeline entries should use dates and photos from your own collection; use `public/` image paths for milestone and letter photos.
+Update `config/aboutUs.ts` to edit display names, the website description, relationship story, verified dates, favorite memories, and their photo paths. The homepage, About Us page, relationship counter, and timeline use this shared configuration. Add only dates and memories from your own collection.
+
+The bilingual love letter remains editable in `app/data/story.ts`. The canonical About Us page is `/about-us`; the previous `/contact` route redirects there.
 
 The cinematic welcome is shown once per browser tab session. The header appearance switch saves the chosen theme, and the gallery search filters the existing memory collections.
 
