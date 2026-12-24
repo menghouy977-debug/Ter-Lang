@@ -22,7 +22,9 @@ export default function SiteHeader() {
           </span>
           <span>
             <span className="block text-sm font-semibold tracking-[0.18em] text-white">
-              TI & JIM
+              {language === "km"
+                ? "ទី រ៉ាត់ទ័រ & ជីម សុខឡាង"
+                : "Ty Ratter & Chem Soklang"}
             </span>
             <span className="block text-[10px] uppercase tracking-[0.28em] text-slate-400">
               Personal Archive

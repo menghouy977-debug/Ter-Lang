@@ -76,13 +76,13 @@ export default function Home() {
             <h1 className="max-w-3xl text-5xl font-semibold leading-[0.95] tracking-[-0.055em] sm:text-7xl lg:text-[6.5rem]">
               {isEnglish ? (
                 <>
-                  Ti Ratter
-                  <span className="block font-serif italic text-amber-200">& Jim</span>
+                  Ty Ratter
+                  <span className="block font-serif italic text-amber-200">& Chem Soklang</span>
                 </>
               ) : (
                 <>
                   ទី រ៉ាត់ទ័រ
-                  <span className="block font-serif italic text-amber-200">& ជីម</span>
+                  <span className="block font-serif italic text-amber-200">& ជីម សុខឡាង</span>
                 </>
               )}
             </h1>
@@ -134,7 +134,9 @@ export default function Home() {
             <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] bg-slate-900">
               <img
                 src="/hero/hero.jpg"
-                alt="Ti Ratter and Jim"
+                alt={isEnglish
+                  ? "Ty Ratter and Chem Soklang"
+                  : "ទី រ៉ាត់ទ័រ និង ជីម សុខឡាង"}
                 className="h-full w-full object-cover"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/70 via-transparent to-transparent" />
@@ -202,7 +204,11 @@ export default function Home() {
 
       <footer className="px-5 py-10 sm:px-8 lg:px-10">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 border-t border-white/10 pt-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>TI & JIM · {isEnglish ? "Personal Archive" : "អង្គារផ្ទាល់ខ្លួន"}</p>
+          <p>
+            {isEnglish
+              ? "Ty Ratter & Chem Soklang"
+              : "ទី រ៉ាត់ទ័រ & ជីម សុខឡាង"} · {isEnglish ? "Personal Archive" : "អង្គារផ្ទាល់ខ្លួន"}
+          </p>
           <p>© 2026 · {isEnglish ? "Made with care" : "បង្កើតដោយសេចក្តីស្រឡាញ់"}</p>
         </div>
       </footer>
