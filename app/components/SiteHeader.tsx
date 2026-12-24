@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
 
 const links = [
@@ -12,6 +14,7 @@ const links = [
 
 export default function SiteHeader() {
   const { language } = useLanguage();
+  const [menuOpen, setMenuOpen] = useState(false);
 
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d12]/85 backdrop-blur-xl">
@@ -43,7 +46,53 @@ export default function SiteHeader() {
             </Link>
           ))}
         </nav>
+
+        <button
+          type="button"
+          onClick={() => setMenuOpen((open) => !open)}
+          className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 md:hidden"
+          aria-label={menuOpen ? "Close navigation" : "Open navigation"}
+          aria-expanded={menuOpen}
+        >
+          <motion.span
+            animate={menuOpen ? { rotate: 45, y: 5 } : { rotate: 0, y: 0 }}
+            className="h-px w-5 bg-white"
+          />
+          <motion.span
+            animate={menuOpen ? { opacity: 0 } : { opacity: 1 }}
+            className="h-px w-5 bg-white"
+          />
+          <motion.span
+            animate={menuOpen ? { rotate: -45, y: -5 } : { rotate: 0, y: 0 }}
+            className="h-px w-5 bg-white"
+          />
+        </button>
       </div>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <motion.nav
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            className="overflow-hidden border-t border-white/10 bg-[#0b0d12] md:hidden"
+            aria-label="Mobile navigation"
+          >
+            <div className="flex flex-col px-5 py-5">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setMenuOpen(false)}
+                  className="border-b border-white/8 py-4 text-base text-slate-200"
+                >
+                  {language === "km" ? link.km : link.en}
+                </Link>
+              ))}
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

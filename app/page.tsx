@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
+import RomanticSections from "./components/RomanticSections";
 
 const featured = [
   {
@@ -202,14 +203,23 @@ export default function Home() {
         </div>
       </section>
 
+      <RomanticSections />
+
       <footer className="px-5 py-10 sm:px-8 lg:px-10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-4 border-t border-white/10 pt-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 border-t border-white/10 pt-8 text-sm text-slate-500">
+          <p className="max-w-[70%]">
             {isEnglish
               ? "Ty Ratter & Chem Soklang"
               : "ទី រ៉ាត់ទ័រ & ជីម សុខឡាង"} · {isEnglish ? "Personal Archive" : "អង្គារផ្ទាល់ខ្លួន"}
           </p>
-          <p>© 2026 · {isEnglish ? "Made with care" : "បង្កើតដោយសេចក្តីស្រឡាញ់"}</p>
+          <button
+            type="button"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+            className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d4af37]/30 text-[#f5d77a]"
+            aria-label={isEnglish ? "Back to top" : "ត្រឡប់ទៅខាងលើ"}
+          >
+            ↑
+          </button>
         </div>
       </footer>
     </main>

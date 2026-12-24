@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
+import PhotoLightbox from "../components/PhotoLightbox";
 import { useLanguage } from "../components/LanguageContext";
 
 export default function GalleryPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxIndex, setLightboxIndex] = useState(0);
 
   const galleries = [
     {
@@ -28,32 +32,64 @@ export default function GalleryPage() {
     },
   ];
 
+  const photos = galleries.map((gallery, index) => ({
+    src: gallery.image,
+    alt: gallery.title,
+    caption: `${index + 1} · ${gallery.title}`,
+  }));
+
   return (
-    <main className="min-h-screen bg-gradient-to-br from-black via-gray-900 to-blue-950 px-6 py-16 text-white md:px-10">
+    <main className="min-h-screen bg-[#0b0b0f] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
       <div className="mx-auto max-w-6xl">
         <h1 className="mb-10 text-center text-4xl font-bold md:text-6xl">
           {isEnglish ? "Our Gallery" : "វិចិត្រសាលរបស់យើង"}
         </h1>
 
         <div className="grid gap-6 md:grid-cols-3">
-          {galleries.map((gallery) => (
-            <Link
+          {galleries.map((gallery, index) => (
+            <article
               key={gallery.href}
-              href={gallery.href}
-              className="overflow-hidden rounded-2xl border border-white/10 bg-white/10 shadow-2xl transition hover:-translate-y-2 hover:bg-white/15"
+              className="group overflow-hidden rounded-[1.75rem] border border-white/10 bg-[#15151b]"
             >
-              <img
-                src={gallery.image}
-                alt={gallery.title}
-                className="h-72 w-full object-cover md:h-96"
-              />
-              <h2 className="p-5 text-center text-2xl font-bold">
-                {gallery.emoji} {gallery.title}
-              </h2>
-            </Link>
+              <button
+                type="button"
+                onClick={() => {
+                  setLightboxIndex(index);
+                  setLightboxOpen(true);
+                }}
+                className="block w-full text-left"
+              >
+                <div className="relative h-72 overflow-hidden md:h-[430px]">
+                  <img
+                    src={gallery.image}
+                    alt={gallery.title}
+                    className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#0b0b0f]/85 via-transparent to-transparent" />
+                </div>
+              </button>
+              <div className="flex items-center justify-between p-5">
+                <h2 className="font-serif text-2xl">
+                  {gallery.emoji} {gallery.title}
+                </h2>
+                <Link
+                  href={gallery.href}
+                  className="rounded-full border border-[#d4af37]/30 px-4 py-2 text-sm text-[#f5d77a]"
+                >
+                  {isEnglish ? "View" : "មើល"}
+                </Link>
+              </div>
+            </article>
           ))}
         </div>
       </div>
+
+      <PhotoLightbox
+        photos={photos}
+        initialIndex={lightboxIndex}
+        open={lightboxOpen}
+        onClose={() => setLightboxOpen(false)}
+      />
     </main>
   );
 }
