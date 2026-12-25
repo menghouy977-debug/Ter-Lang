@@ -45,7 +45,7 @@ export default function OurDates() {
   }, [today]);
   const dates = [RELATIONSHIP_START_DATE.slice(5), ...birthdays];
   return (
-    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
+    <section id="our-dates" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
       <div className="date-ribbon">
         {today &&
           dates.map((md, i) => {

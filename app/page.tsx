@@ -3,14 +3,12 @@ import {useStory} from "./components/StoryProvider";
 
 import Link from "next/link";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { useEffect, useState } from "react";
 import { useLanguage } from "./components/LanguageContext";
 import OurDates from "./components/OurDates";
 import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
 import WelcomeExperience from "./components/WelcomeExperience";
-import { aboutUsConfig } from "../config/aboutUs";
 import {
   formatStoryDate,
   RELATIONSHIP_START_DATE,
@@ -19,8 +17,6 @@ import {
 export default function Home() {
   const { language } = useLanguage();
   const story = useStory();
-  const collectionGrid = useRef<HTMLDivElement>(null);
-  const nearCollections = useInView(collectionGrid, { once: true, margin: "160px" });
   const [daysTogether, setDaysTogether] = useState(0);
   const isEnglish = language === "en";
   useEffect(() => {
@@ -80,69 +76,9 @@ export default function Home() {
             </figcaption>
           </figure>
         </div>
-        <a className="discover-link" href="#featured-collections">
+        <a className="discover-link" href="#our-dates">
           {isEnglish ? "Discover" : "ស្វែងយល់"} <span aria-hidden="true">↓</span>
         </a>
-      </section>
-
-      <section id="featured-collections" className="border-y border-white/10 px-5 py-16 sm:px-8 lg:px-10">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-9 flex items-end justify-between">
-            <div>
-              <p className="mb-3 text-xs uppercase tracking-[0.28em] text-[#d8a7b1]">
-                {isEnglish ? "Featured collections" : "បណ្ដុំពិសេស"}
-              </p>
-              <h2 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-                {isEnglish ? "Our memories" : "អនុស្សាវរីយ៍របស់យើង"}
-              </h2>
-            </div>
-            <Link
-              href="/gallery"
-              className="hidden text-sm text-slate-400 transition-colors hover:text-[#e7b5bd] sm:block"
-            >
-              {isEnglish ? "View all →" : "មើលទាំងអស់ →"}
-            </Link>
-          </div>
-
-          <div ref={collectionGrid} className="grid gap-5 md:grid-cols-3">
-            {aboutUsConfig.favoriteMemories.map((item, index) => (
-              <motion.div
-                key={item.href}
-                initial={{ opacity: 0, y: 22 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.55, delay: (index + 1) * 0.08 }}
-              >
-                <Link
-                  href={item.href}
-                  className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#11141b] transition-colors hover:border-[#d8a7b1]/40"
-                >
-                  <div className="memory-preview relative aspect-[4/5] overflow-hidden">
-                    {nearCollections && <Image
-                      src={item.image}
-                      alt={item.title[language]}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                    />}
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/90 via-transparent to-transparent" />
-                    <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-white/70">
-                    {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <div className="absolute bottom-5 left-5 right-5">
-                      <p className="mb-2 text-xs uppercase tracking-[0.18em] text-[#d8a7b1]">
-                      {item.description[language]}
-                      </p>
-                      <h3 className="text-2xl font-semibold">
-                      {item.title[language]}
-                      </h3>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </div>
       </section>
 
       <OurDates />
