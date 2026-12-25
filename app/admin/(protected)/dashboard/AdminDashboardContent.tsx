@@ -87,6 +87,10 @@ export default function AdminDashboardContent({
             </p>
           </Link>
         </div>
+        <Link href="/admin/events" className="mt-8 flex flex-wrap justify-between gap-3 rounded-2xl border border-rose-200/30 bg-rose-200/5 p-6 text-rose-100">
+          <span>🎉 {isEnglish ? "Organize gallery events" : "រៀបចំព្រឹត្តិការណ៍វិចិត្រសាល"}</span>
+          <span>{isEnglish ? "Assign albums & change order" : "ជ្រើសអាល់ប៊ុម និងប្ដូរលំដាប់"} →</span>
+        </Link>
         <AlbumManagement albums={albums} photos={photos} />
         <FestivalCalendarManagement
           initialYear={calendarYear}

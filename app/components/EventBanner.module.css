@@ -1,0 +1,82 @@
+.banner {
+  display: flex;
+  align-items: center;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: clamp(0.7rem, 2vw, 1.5rem);
+  border: 1px solid #ffe5b438;
+  border-radius: 22px;
+  min-height: 7rem;
+  padding: 1.25rem clamp(1rem, 3vw, 2.25rem);
+  color: #fff5e4;
+  container-type: inline-size;
+}
+.banner h3 {
+  font-family: var(--font-cormorant), var(--font-khmer), serif;
+  font-size: clamp(1.45rem, 4cqw, 2.7rem);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  max-width: 65%;
+  text-shadow: 0 2px 10px #140e18;
+}
+.emblem {
+  display: grid;
+  place-items: center;
+  flex: none;
+  font-size: clamp(1.7rem, 5cqw, 3rem);
+  width: 1.85em;
+  aspect-ratio: 1;
+  border: 1px solid #ffebc54d;
+  border-radius: 50%;
+  background: #fff1;
+  box-shadow: inset 0 0 24px #ffcf8820;
+}
+.art {
+  position: absolute;
+  right: 1%;
+  width: 25%;
+  inset-block: 0;
+  z-index: -1;
+  pointer-events: none;
+  color: #ffdc96;
+}
+.art span {
+  position: absolute;
+  font-size: clamp(0.8rem, 2.6cqw, 1.75rem);
+}
+.art span:nth-child(3n + 2) {
+  font-size: 1rem;
+}
+@container (max-width:500px) {
+  .art {
+    width: 15%;
+  }
+  .art span:nth-child(even) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .banner[data-visible="true"] .emblem {
+    animation: sway 2.3s ease-in-out 2;
+  }
+  .banner[data-visible="true"] .art span {
+    animation: drift 2.4s ease-in-out 2 both;
+  }
+}
+@keyframes sway {
+  50% {
+    transform: translateY(-4px) rotate(8deg) scale(1.06);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translateY(4px) rotate(-6deg);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translateY(-7px) rotate(8deg);
+    opacity: 1;
+  }
+}

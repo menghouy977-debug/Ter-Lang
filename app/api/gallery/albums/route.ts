@@ -1,3 +1,5 @@
+import {readEvents} from "../../../../lib/albums/eventStore";
+import {restrictEvents} from "../../../../lib/albums/events";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/service";
 
@@ -30,6 +32,7 @@ export async function GET() {
       return NextResponse.json({ albums: [] }, { headers: { "Cache-Control": "no-store" } });
     }
 
+    const layout = readEvents().catch(() => []);
     const { data: photos, error: photoError } = await supabase
       .from("memory_photos")
       .select("id, album_id, title")
@@ -70,6 +73,7 @@ export async function GET() {
 
     return NextResponse.json(
       {
+        events: restrictEvents(await layout, albums).filter(e => e.albums.length > 0),
         albums: albums.map((album) => {
           const coverCandidate = album.cover_photo_id
             ? photoById.get(album.cover_photo_id)

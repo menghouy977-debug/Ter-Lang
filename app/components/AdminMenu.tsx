@@ -107,6 +107,7 @@ export default function AdminMenu({ closeNav }: { closeNav: () => void }) {
           ["/admin/editor#profile", "My profile", "ប្រវត្តិរូប"],
           ["/admin/dashboard", "Dashboard", "ផ្ទាំងគ្រប់គ្រង"],
           ["/admin/photos", "Photos", "រូបថត"],
+          ["/admin/events", "Gallery events", "ព្រឹត្តិការណ៍វិចិត្រសាល"],
           ["/admin/dashboard#admin-albums-heading", "Albums", "អាល់ប៊ុម"],
           [
             "/admin/dashboard#admin-festival-calendar-heading",

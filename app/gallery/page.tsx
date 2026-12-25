@@ -44,7 +44,7 @@ export default function GalleryPage() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             aria-label={isEnglish ? "Search memory collections" : "ស្វែងរកបណ្ដុំអនុស្សាវរីយ៍"}
-            placeholder={isEnglish ? "Find a collection…" : "ស្វែងរកបណ្ដុំ..."}
+            placeholder={isEnglish ? "Find an event, album or photo…" : "ស្វែងរកព្រឹត្តិការណ៍ អាល់ប៊ុម ឬរូបថត..."}
             className="collection-search w-full rounded-full border border-white/15 bg-[#151218]/80 py-3.5 pl-12 pr-5 text-sm text-[#f8f5f0] outline-none transition placeholder:text-slate-500 focus:border-[#d8b576]/70 focus:ring-2 focus:ring-[#d8b576]/15"
           />
         </div>

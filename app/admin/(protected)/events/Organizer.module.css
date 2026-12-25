@@ -1,0 +1,90 @@
+.organizer {
+  max-width: 960px;
+  margin: auto;
+  padding: 2rem 1rem 7rem;
+  color: #fff2ef;
+  overflow-wrap: anywhere;
+}
+.organizer p,
+.organizer summary {
+  color: #d9c8d1;
+  line-height: 1.75;
+}
+.organizer a {
+  color: #ffc8cf;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.panel,
+.save {
+  margin: 1.4rem 0;
+  padding: clamp(0.85rem, 3vw, 1.6rem);
+  background: #1d171e;
+  border: 1px solid #f2d2c727;
+  border-radius: 22px;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.organizer :is(input, select, button) {
+  background: #120f16;
+  color: #fff;
+  border: 1px solid #e3a9af47;
+  border-radius: 12px;
+  padding: 0.7rem;
+  min-width: 0;
+  max-width: 100%;
+  scroll-margin-top: 12rem;
+}
+.organizer button {
+  border-radius: 24px;
+  color: #ffd4d9;
+  cursor: pointer;
+}
+.organizer button:hover {
+  border-color: #edb6bc;
+}
+.organizer button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.row,
+.save {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: space-between;
+}
+.row {
+  padding-top: 0.75rem;
+  border-top: 1px solid #ffffff14;
+}
+.row input,
+.row strong,
+.row > label {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.save {
+  position: sticky;
+  top: 9rem;
+  z-index: 4;
+  background: #291e29;
+  box-shadow: 0 8px 25px #0004;
+  padding: 0.8rem;
+  font-size: 0.88rem;
+}
+.save button {
+  background: #edbdc5;
+  color: #251920;
+  font-weight: 600;
+}
+.save span {
+  flex: 1 1 8rem;
+}
+@media (max-height: 600px) {
+  .save {
+    position: static;
+  }
+}
