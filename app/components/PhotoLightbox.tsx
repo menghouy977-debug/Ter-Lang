@@ -26,12 +26,25 @@ export default function PhotoLightbox({
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const [index, setIndex] = useState(initialIndex);
+  const dialog = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     if (!open || photos.length === 0) return;
 
+    const trigger = document.activeElement;
+    const controls = dialog.current?.querySelectorAll("button");
+    controls?.[0]?.focus({ preventScroll: true });
+    const previousOverflow = document.body.style.overflow;
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Tab" && controls?.length) {
+        const first = controls[0];
+        const last = controls[controls.length - 1];
+        if (document.activeElement === (event.shiftKey ? first : last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
       if (event.key === "Escape") onClose();
       if (event.key === "ArrowRight") {
         setIndex((current) => (current + 1) % photos.length);
@@ -45,7 +58,8 @@ export default function PhotoLightbox({
     document.body.style.overflow = "hidden";
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      document.body.style.overflow = "";
+      document.body.style.overflow = previousOverflow;
+      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
     };
   }, [open, onClose, photos.length]);
 
@@ -61,6 +75,7 @@ export default function PhotoLightbox({
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
+        ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={isEnglish ? "Photo viewer" : "កម្មវិធីមើលរូបថត"}
@@ -100,7 +115,7 @@ export default function PhotoLightbox({
           }}
         >
           <Image
-            src={photo.src}
+            loading="eager" src={photo.src}
             alt={photo.alt}
             width={1600}
             height={1200}

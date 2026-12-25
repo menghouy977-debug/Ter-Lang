@@ -8,7 +8,8 @@ import {
   formatFestivalEndDate,
 } from "../../config/festivalThemes";
 import { useFestivalTheme } from "./FestivalThemeContext";
-import FestivalArtwork from "./FestivalArtwork";
+import dynamic from "next/dynamic";
+const FestivalArtwork = dynamic(() => import("./FestivalArtwork"));
 import { useLanguage } from "./LanguageContext";
 
 export default function FestivalDecorations() {
@@ -25,10 +26,10 @@ export default function FestivalDecorations() {
   const [atPageTop, setAtPageTop] = useState(true);
 
   useMotionValueEvent(scrollY, "change", (value) => {
-    setAtPageTop(value < 72);
+    if ((value < 72) !== atPageTop) setAtPageTop(value < 72);
   });
 
-  if (!activeTheme || pathname.startsWith("/admin")) return null;
+  if (!activeTheme || pathname.startsWith("/admin") || pathname === "/preview-admin") return null;
 
   const definition = FESTIVAL_THEMES.find(
     (festival) => festival.id === activeTheme,

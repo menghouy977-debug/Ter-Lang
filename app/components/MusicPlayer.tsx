@@ -42,7 +42,7 @@ type DragState = {
 
 const PREFERENCES_KEY = "our-memories-music-player-preferences";
 const defaultPreferences: Preferences = {
-  mode: "compact",
+  mode: "mini",
   position: null,
   currentIndex: 0,
   volume: 0.45,
@@ -147,7 +147,6 @@ export default function MusicPlayer() {
 
   const currentSong = playlist[currentIndex];
   const isEnglish = language === "en";
-  const miniPromptVisible = mode === "mini" && autoplayBlocked && !isPlaying;
 
   const playAudio = useCallback(async () => {
     const audio = audioRef.current;
@@ -182,7 +181,7 @@ export default function MusicPlayer() {
     const safeBottom = safeInset(panel, "--player-safe-bottom");
     const safeLeft = safeInset(panel, "--player-safe-left");
     const minX = safeLeft + 8;
-    const minY = safeTop + (miniPromptVisible ? 48 : 8);
+    const minY = safeTop + 8;
     const maxX = Math.max(minX, window.innerWidth - safeRight - rect.width - 8);
     const maxY = Math.max(minY, window.innerHeight - safeBottom - rect.height - 8);
     const clamp = (point: Point): Point => ({
@@ -222,11 +221,11 @@ export default function MusicPlayer() {
       const bestDistance = Math.hypot(best.x - requested.x, best.y - requested.y);
       return distance < bestDistance ? point : best;
     });
-  }, [miniPromptVisible]);
+  }, []);
 
   const findSafePosition = useCallback((requested: Point): Point => {
     const panel = playerRef.current;
-    if (!panel) return clampPosition(requested);
+    if (!panel || mode === "mini") return clampPosition(requested);
 
     const panelRect = panel.getBoundingClientRect();
     const contentRects = Array.from(
@@ -283,7 +282,7 @@ export default function MusicPlayer() {
     const safeBottom = safeInset(panel, "--player-safe-bottom");
     const minX = safeLeft + 8;
     const maxX = Math.max(minX, window.innerWidth - safeRight - panelRect.width - 8);
-    const minY = safeTop + (miniPromptVisible ? 48 : 8);
+    const minY = safeTop + 8;
     const maxY = Math.max(minY, window.innerHeight - safeBottom - panelRect.height - 8);
     const clampX = (value: number) => Math.min(maxX, Math.max(minX, value));
     const clampY = (value: number) => Math.min(maxY, Math.max(minY, value));
@@ -344,7 +343,7 @@ export default function MusicPlayer() {
       if (candidate.score > best.score) return best;
       return candidate.distance < best.distance ? candidate : best;
     }).point;
-  }, [clampPosition, miniPromptVisible]);
+  }, [clampPosition, mode]);
 
   const applyPosition = useCallback((
     requested: Point,
@@ -458,7 +457,7 @@ export default function MusicPlayer() {
       const rect = panel.getBoundingClientRect();
       applyPosition({
         x: safeLeft + 16,
-        y: window.innerHeight - safeBottom - rect.height - 84,
+        y: window.innerHeight - safeBottom - rect.height - (mode === "mini" ? 16 : 84),
       }, true, true);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -496,7 +495,7 @@ export default function MusicPlayer() {
   }, [applyPosition]);
 
   useEffect(() => {
-    if (!preferencesLoaded) return;
+    if (!preferencesLoaded || mode === "mini") return;
     let frame = 0;
 
     function avoidPageContent() {
@@ -516,11 +515,12 @@ export default function MusicPlayer() {
       window.removeEventListener("scroll", avoidPageContent);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [applyPosition, pathname, preferencesLoaded]);
+  }, [applyPosition, mode, pathname, preferencesLoaded]);
 
   function changeMode(nextMode: PlayerMode) {
     const panel = playerRef.current;
     if (panel) pendingBottom.current = panel.getBoundingClientRect().bottom;
+    if (nextMode === "full") setCurrentTime(audioRef.current?.currentTime ?? 0);
     setMode(nextMode);
   }
 
@@ -709,7 +709,7 @@ export default function MusicPlayer() {
           setAutoplayBlocked(false);
         }}
         onPause={() => setIsPlaying(false)}
-        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onTimeUpdate={mode === "full" ? (event) => setCurrentTime(event.currentTarget.currentTime) : undefined}
         onLoadedMetadata={(event) => {
           const nextDuration = event.currentTarget.duration;
           setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
@@ -736,15 +736,6 @@ export default function MusicPlayer() {
           className="music-player-panel relative rounded-full border border-[#d8a7b1]/35 bg-[#11141b]/95 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl"
           aria-label={isEnglish ? "Romantic music player" : "កម្មវិធីចាក់តន្ត្រីស្នេហា"}
         >
-          {autoplayBlocked && !isPlaying && (
-            <button
-              type="button"
-              onClick={() => void playAudio()}
-              className="absolute bottom-[calc(100%+0.5rem)] left-1/2 z-10 -translate-x-1/2 whitespace-nowrap rounded-xl border border-[#d8a7b1]/30 bg-[#11141b]/95 px-3 py-2 text-xs font-medium text-[#f3cbd1] shadow-xl backdrop-blur-xl"
-            >
-              {isEnglish ? "Tap to Start Music" : "ចុចដើម្បីចាប់ផ្តើមតន្ត្រី"}
-            </button>
-          )}
           <button
             type="button"
             className="music-mini-button relative grid h-10 w-10 touch-none place-items-center rounded-full bg-gradient-to-br from-[#e7b5bd] to-[#d8b576] text-xl text-[#21191d] shadow-lg"

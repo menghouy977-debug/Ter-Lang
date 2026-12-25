@@ -4,7 +4,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import PhotoLightbox from "../components/PhotoLightbox";
+import dynamic from "next/dynamic";
+const PhotoLightbox = dynamic(() => import("../components/PhotoLightbox"));
 import { useLanguage } from "../components/LanguageContext";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
@@ -153,13 +154,13 @@ export default function GalleryPage() {
         <UploadedMemoryGallery query={query} />
       </div>
 
-      <PhotoLightbox
+      {lightboxOpen && <PhotoLightbox
         key={`${lightboxOpen}-${lightboxIndex}`}
         photos={photos}
         initialIndex={lightboxIndex}
         open={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-      />
+      />}
     </main>
   );
 }

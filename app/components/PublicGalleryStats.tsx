@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
 
 type GalleryCounts = {
@@ -10,6 +10,7 @@ type GalleryCounts = {
 };
 
 function AnimatedCount({ value }: { value: number }) {
+  const reduced = useReducedMotion();
   const count = useMotionValue(0);
   const spring = useSpring(count, { damping: 26, stiffness: 90 });
   const display = useTransform(spring, (latest) =>
@@ -20,7 +21,7 @@ function AnimatedCount({ value }: { value: number }) {
     count.set(value);
   }, [count, value]);
 
-  return <motion.span>{display}</motion.span>;
+  return reduced ? <span>{value}</span> : <motion.span>{display}</motion.span>;
 }
 
 export default function PublicGalleryStats() {
@@ -78,7 +79,7 @@ export default function PublicGalleryStats() {
 
   return (
     <div
-      className="grid w-full grid-cols-2 gap-2 sm:gap-3"
+      className="story-counts"
       aria-live="polite"
       aria-busy={!counts && !unavailable}
     >
@@ -90,12 +91,12 @@ export default function PublicGalleryStats() {
             initial={{ opacity: 0, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: index * 0.08 }}
-            className="min-w-0 rounded-2xl border border-white/15 bg-[#10141b]/65 px-3 py-3 shadow-[0_10px_35px_rgba(0,0,0,.18)] backdrop-blur-md sm:px-4 sm:py-3.5"
+            className="story-stat"
           >
             <p className="text-xs font-medium tracking-wide text-[#f0d7bc]">
               {label}
             </p>
-            <p className="mt-1 font-serif text-2xl leading-none text-[#fffaf4] sm:text-3xl">
+            <p className="font-serif">
               {value === undefined ? (
                 <span aria-label={unavailable ? label : isEnglish ? "Loading" : "កំពុងផ្ទុក"}>
                   {unavailable ? "—" : "…"}

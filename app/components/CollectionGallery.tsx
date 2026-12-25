@@ -4,7 +4,9 @@ import Link from "next/link";
 import Image from "next/image";
 import { useState, useSyncExternalStore } from "react";
 import { useLanguage } from "./LanguageContext";
-import PhotoLightbox, { LightboxPhoto } from "./PhotoLightbox";
+import dynamic from "next/dynamic";
+import type { LightboxPhoto } from "./PhotoLightbox";
+const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
 import type { PhotoCategory } from "../../lib/supabase/database.types";
 
@@ -152,14 +154,14 @@ export default function CollectionGallery({
                 className="block w-full text-left"
                 aria-label={`${isEnglish ? "Open photo" : "បើករូបថត"}: ${photo.alt}`}
               >
-                <div className="relative h-72 overflow-hidden bg-[#171319] sm:h-80 lg:h-[520px]">
+                <div className="memory-preview relative h-72 overflow-hidden bg-[#171319] sm:h-80 lg:h-[520px]">
                   <Image
                     src={photo.src}
                     alt={photo.alt}
                     fill
                     unoptimized={photo.unoptimized}
                     loading={visibleIndex === 0 ? "eager" : "lazy"}
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 58vw"
+                    sizes={photoIndex === 0 ? "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1360px) 58vw, 750px" : "(max-width: 639px) 100vw, (max-width: 1023px) 50vw, (max-width: 1360px) 42vw, 530px"}
                     onLoad={() =>
                       setLoadedPhotos((current) => new Set(current).add(photo.src))
                     }
@@ -203,13 +205,13 @@ export default function CollectionGallery({
         </div>
       </div>
 
-      <PhotoLightbox
+      {open && <PhotoLightbox
         key={`${open}-${index}`}
         photos={allPhotos}
         initialIndex={index}
         open={open}
         onClose={() => setOpen(false)}
-      />
+      />}
     </main>
   );
 }

@@ -99,7 +99,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
         </p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visibleAlbums.map((album) => (
+          {visibleAlbums.map((album, index) => (
             <Link
               key={album.id}
               href={`/gallery/albums?slug=${encodeURIComponent(album.slug)}`}
@@ -108,7 +108,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
               <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#d8a7b1]/20 via-[#211a22] to-[#d8b576]/10">
                 {album.cover && (
                   <Image
-                    src={album.cover.src}
+                    loading={index === 0 ? "eager" : "lazy"} src={album.cover.src}
                     alt={album.cover.alt}
                     fill
                     unoptimized

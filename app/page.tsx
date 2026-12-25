@@ -3,7 +3,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion, useInView } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
 import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
@@ -17,15 +17,10 @@ import {
 
 export default function Home() {
   const { language } = useLanguage();
+  const collectionGrid = useRef<HTMLDivElement>(null);
+  const nearCollections = useInView(collectionGrid, { once: true, margin: "160px" });
   const [daysTogether, setDaysTogether] = useState(0);
   const isEnglish = language === "en";
-  const heroRef = useRef<HTMLElement | null>(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-  const heroImageOffset = useTransform(scrollYProgress, [0, 1], ["0%", "14%"]);
-
   useEffect(() => {
     const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
 
@@ -45,115 +40,46 @@ export default function Home() {
   return (
     <main className="min-h-screen bg-[#0b0d12] text-[#f4f1ea]">
       <WelcomeExperience />
-      <section
-        ref={heroRef}
-        className="cinematic-hero relative isolate flex min-h-[min(900px,100svh)] overflow-hidden bg-[#080d16] px-5 pb-24 pt-32 sm:px-8 lg:px-10 lg:pb-28 lg:pt-36"
-      >
-        <motion.div
-          aria-hidden="true"
-          className="hero-image-layer absolute inset-x-0 -top-[12%] h-[124%]"
-          style={{ y: heroImageOffset }}
-        >
-          <Image
-            src={FEATURED_COUPLE_PHOTO}
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="hero-photo object-cover"
-          />
-        </motion.div>
-        <div aria-hidden="true" className="hero-image-shade absolute inset-0" />
-        <div aria-hidden="true" className="hero-spotlight absolute inset-0" />
-
-        <div className="relative z-10 mx-auto grid w-full max-w-7xl items-end gap-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
-          <motion.div
-            initial={{ opacity: 0, y: 26 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, ease: "easeOut" }}
-            className="max-w-4xl"
-          >
-            <p className="mb-7 flex items-center gap-4 text-[10px] font-medium uppercase tracking-[0.34em] text-[#f0d7bc] sm:text-xs">
-              <span className="h-px w-10 bg-[#d8b576]" />
-              {isEnglish
-                ? `A story held close · ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
-                : `រឿងរ៉ាវក្នុងបេះដូង · ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
+      <section className="story-hero" aria-labelledby="couple">
+        <div className="story-spread">
+          <div className="story-intro">
+            <p className="story-date">
+              {isEnglish ? "Our story" : "រឿងរ៉ាវរបស់យើង"}
+              <span aria-hidden="true" />
+              {formatStoryDate(RELATIONSHIP_START_DATE, language)}
             </p>
-
-            <h1 className="max-w-5xl font-serif text-5xl font-medium leading-[0.92] tracking-[-0.045em] text-[#fffaf4] sm:text-7xl lg:text-[6.8rem]">
+            <h1 id="couple" className="font-serif">
               {aboutUsConfig.displayNames[language].first}
-              <span className={`block text-[#f0d7bc] ${isEnglish ? "pl-1 italic" : "mt-3"}`}>
-                &amp; {aboutUsConfig.displayNames[language].second}
-              </span>
+              <span><i>&amp;</i> {aboutUsConfig.displayNames[language].second}</span>
             </h1>
-
-            <p className="mt-7 max-w-xl text-base leading-8 text-white/80 sm:text-lg">
-              {aboutUsConfig.websiteDescription[language]}
-            </p>
-
-            <div className="mt-9 flex flex-wrap items-start gap-3">
-              <div className="flex w-full max-w-[26rem] flex-col items-start gap-3">
-                <Link
-                  href="/gallery"
-                  className="hero-cta-primary group inline-flex items-center gap-3 rounded-full bg-[#f0d7bc] px-6 py-3.5 text-sm font-semibold text-[#17151a] shadow-[0_12px_42px_rgba(216,181,118,.2)] transition duration-300 hover:-translate-y-0.5 hover:bg-[#fae9d1] hover:shadow-[0_18px_50px_rgba(216,181,118,.32)]"
-                >
-                  {isEnglish ? "A Lot of Photos" : "រូបថតជាច្រើន"}
-                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">→</span>
-                </Link>
-                <PublicGalleryStats />
-              </div>
-              <Link
-                href="/events"
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 bg-white/[0.07] px-6 py-3.5 text-sm font-medium text-white backdrop-blur-md transition hover:border-[#f0d7bc]/70 hover:bg-white/[0.12]"
-              >
-                {isEnglish ? "Our timeline" : "ពេលវេលារបស់យើង"}
+            <p className="story-description">{aboutUsConfig.websiteDescription[language]}</p>
+            <div className="story-actions">
+              <Link href="/gallery" className="story-button">
+                {isEnglish ? "View gallery" : "មើលរូបថត"} <span aria-hidden="true">↗</span>
+              </Link>
+              <Link href="/events" className="story-link">
+                {isEnglish ? "Our timeline" : "ពេលវេលារបស់យើង"} <span aria-hidden="true">→</span>
               </Link>
             </div>
-          </motion.div>
+            <PublicGalleryStats />
+          </div>
 
-          <motion.aside
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.25 }}
-            className="hero-glass-panel hidden rounded-3xl border border-white/20 bg-[#0b1220]/45 p-6 shadow-[0_24px_70px_rgba(0,0,0,.24)] backdrop-blur-xl lg:block"
-          >
-            <p className="text-[10px] uppercase tracking-[0.3em] text-[#f0d7bc]">
-              {isEnglish ? "Every moment, our story" : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
-            </p>
-            <div className="mt-5 flex items-end gap-3">
-              <span className="font-serif text-6xl leading-none text-[#fffaf4]">{daysTogether}</span>
-              <span className="pb-1 text-xs uppercase tracking-[0.2em] text-white/65">
-                {isEnglish ? "days together" : "ថ្ងៃរួមគ្នា"}
-              </span>
-            </div>
-            <div className="my-5 h-px bg-gradient-to-r from-[#d8b576]/70 to-transparent" />
-            <p className="text-sm leading-6 text-white/70">
-              {isEnglish
-                ? `Since ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`
-                : `ចាប់ពី ${formatStoryDate(RELATIONSHIP_START_DATE, language)}`}
-            </p>
-            <Link
-              href="/about"
-              className="mt-5 inline-flex items-center gap-2 text-xs font-medium uppercase tracking-[0.16em] text-[#f0d7bc] transition hover:text-white"
-            >
-              {isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"} <span aria-hidden="true">↗</span>
-            </Link>
-          </motion.aside>
+          <figure className="story-frame">
+            <Image src={FEATURED_COUPLE_PHOTO} fill preload
+              alt={isEnglish ? "A portrait of us together" : "រូបថតយើងទាំងពីរ"}
+              sizes="(max-width: 759px) 92vw, (max-width: 1400px) 48vw, 648px"
+              className="object-cover" />
+            <figcaption>
+              <div>
+                <strong className="font-serif">{daysTogether || "…"}</strong>
+                <span>{isEnglish ? "days together" : "ថ្ងៃរួមគ្នា"}</span>
+              </div>
+              <Link href="/about">{isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"} <span aria-hidden="true">↗</span></Link>
+            </figcaption>
+          </figure>
         </div>
-
-        <a
-          href="#featured-collections"
-          className="absolute bottom-6 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2 text-[9px] uppercase tracking-[0.3em] text-white/60 transition hover:text-white"
-        >
-          {isEnglish ? "Discover" : "ស្វែងយល់"}
-          <motion.span
-            aria-hidden="true"
-            animate={{ y: [0, 5, 0] }}
-            transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-            className="text-lg text-[#f0d7bc]"
-          >
-            ↓
-          </motion.span>
+        <a className="discover-link" href="#featured-collections">
+          {isEnglish ? "Discover" : "ស្វែងយល់"} <span aria-hidden="true">↓</span>
         </a>
       </section>
 
@@ -176,7 +102,7 @@ export default function Home() {
             </Link>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
+          <div ref={collectionGrid} className="grid gap-5 md:grid-cols-3">
             {aboutUsConfig.favoriteMemories.map((item, index) => (
               <motion.div
                 key={item.href}
@@ -189,14 +115,14 @@ export default function Home() {
                   href={item.href}
                   className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#11141b] transition-colors hover:border-[#d8a7b1]/40"
                 >
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <Image
+                  <div className="memory-preview relative aspect-[4/5] overflow-hidden">
+                    {nearCollections && <Image
                       src={item.image}
                       alt={item.title[language]}
                       fill
                       sizes="(max-width: 768px) 100vw, 33vw"
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-[1.04]"
-                    />
+                    />}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#0b0d12]/90 via-transparent to-transparent" />
                     <span className="absolute right-5 top-5 text-xs tracking-[0.2em] text-white/70">
                     {String(index + 1).padStart(2, "0")}
@@ -245,7 +171,7 @@ export default function Home() {
             </Link>
             <button
               type="button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              onClick={() => window.scrollTo({ top: 0, behavior: "auto" })}
               className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-[#d8a7b1]/35 text-[#e7b5bd] transition-colors hover:bg-rose-200/10"
               aria-label={isEnglish ? "Back to top" : "ត្រឡប់ទៅខាងលើ"}
             >

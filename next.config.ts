@@ -20,7 +20,7 @@ const contentSecurityPolicy = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  devIndicators: false,
   experimental: {
     agentFeedback: true,
   },

@@ -4,7 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
-import PhotoLightbox, { type LightboxPhoto } from "../../components/PhotoLightbox";
+import dynamic from "next/dynamic";
+import type { LightboxPhoto } from "../../components/PhotoLightbox";
+const PhotoLightbox = dynamic(() => import("../../components/PhotoLightbox"));
 import { useLanguage } from "../../components/LanguageContext";
 
 type AlbumDetail = {
@@ -146,7 +148,7 @@ export default function AlbumViewer() {
                           alt={photo.title}
                           fill
                           unoptimized
-                          loading={index < 3 ? "eager" : "lazy"}
+                          loading={index === 0 ? "eager" : "lazy"}
                           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                           className="object-cover transition duration-700 group-hover:scale-[1.04]"
                         />
@@ -171,13 +173,13 @@ export default function AlbumViewer() {
         ) : null}
       </div>
 
-      <PhotoLightbox
+      {lightboxOpen && <PhotoLightbox
         key={`${lightboxOpen}-${lightboxIndex}-${album?.id ?? ""}`}
         photos={lightboxPhotos}
         initialIndex={lightboxIndex}
         open={lightboxOpen}
         onClose={() => setLightboxOpen(false)}
-      />
+      />}
     </main>
   );
 }

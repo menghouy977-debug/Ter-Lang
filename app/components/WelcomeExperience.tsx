@@ -75,7 +75,7 @@ export default function WelcomeExperience() {
           className="welcome-overlay fixed inset-0 z-[300] grid place-items-center overflow-hidden bg-[#080d16]"
         >
           <Image
-            src={FEATURED_COUPLE_PHOTO}
+            loading="eager" src={FEATURED_COUPLE_PHOTO}
             alt=""
             fill
             sizes="100vw"

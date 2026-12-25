@@ -2,7 +2,9 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import PhotoLightbox, { type LightboxPhoto } from "./PhotoLightbox";
+import dynamic from "next/dynamic";
+import type { LightboxPhoto } from "./PhotoLightbox";
+const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { useLanguage } from "./LanguageContext";
 import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
 
@@ -87,7 +89,7 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
                     alt={photo.title}
                     fill
                     unoptimized
-                    loading={photoIndex < 3 ? "eager" : "lazy"}
+                    loading={photoIndex === 0 ? "eager" : "lazy"}
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
                     className="object-cover transition duration-700 group-hover:scale-[1.04]"
                   />
@@ -111,13 +113,13 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
         </div>
       )}
 
-      <PhotoLightbox
+      {open && <PhotoLightbox
         key={`${open}-${index}-${lightboxPhotos.length}`}
         photos={lightboxPhotos}
         initialIndex={index}
         open={open}
         onClose={() => setOpen(false)}
-      />
+      />}
     </section>
   );
 }
