@@ -29,12 +29,12 @@ export type Content = typeof original;
 export function parseContent(input: unknown): Content {
   if (!input || typeof input !== "object") throw Error();
   const data = input as Content;
-  // Older publications may still reference the retired instrumentals.
-  const legacy = data.musicCatalogSize === 20;
-  const selected = legacy && Array.isArray(data.music)
-    ? data.music.filter((i) => original.music.includes(i))
-    : data.music;
-  const music = legacy && !selected?.length ? original.music : selected;
+  // Only the first five indices were shared with the retired 20-track catalog.
+  let music = data.music;
+  if (Array.isArray(music) && [5, 20].includes(data.musicCatalogSize ?? 5)) {
+    const kept = music.filter((i) => i < 5);
+    music = kept.length ? [...kept, ...original.music.slice(5)] : original.music;
+  }
   const result = structuredClone(original);
   for (const lang of ["en", "km"] as const) {
     for (const key of Object.keys(original.en) as (keyof Content["en"])[]) {
