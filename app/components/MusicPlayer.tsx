@@ -11,14 +11,8 @@ import {
 import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
-const playlist = [
-  { title: "បំណងស្នេហ៍", artist: "Kimly & Socheata", src: "/music/bomnang-sne.mp3" },
-  { title: "ស្នេហ៍បរិសុទ្ធ", artist: "CHIWAWA (Seng & Cho)", src: "/music/sne-borisot.mp3" },
-  { title: "ភ្ជាប់និស្ស័យ (NISAI)", artist: "OLICA ft. KZ", src: "/music/nisai.mp3" },
-  { title: "Stay with Me V2", artist: "Phiti x All3gy", src: "/music/stay-with-me.mp3" },
-  { title: "ផ្កាស្នេហ៍និរន្តរ៍", artist: "ផន សុផារី", src: "/music/pka-sne-nirun.mp3" },
-];
-
+import {tracks} from "../data/tracks";
+import {useStory} from "./StoryProvider";
 type PlayerMode = "mini" | "compact" | "full";
 type RepeatMode = "off" | "all" | "one";
 type Point = { x: number; y: number };
@@ -55,7 +49,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function readPreferences(): Preferences {
+function readPreferences(count:number): Preferences {
   const saved = window.localStorage.getItem(PREFERENCES_KEY);
   if (!saved) return defaultPreferences;
 
@@ -86,7 +80,7 @@ function readPreferences(): Preferences {
       typeof value.currentIndex === "number" &&
       Number.isInteger(value.currentIndex) &&
       value.currentIndex >= 0 &&
-      value.currentIndex < playlist.length
+      value.currentIndex < count
         ? value.currentIndex
         : defaultPreferences.currentIndex,
     volume:
@@ -114,12 +108,16 @@ function safeInset(element: HTMLElement, name: string) {
   return Number.isFinite(inset) ? inset : 0;
 }
 
-function shuffledTrackIndex(currentIndex: number) {
-  const randomOffset = Math.floor(Math.random() * (playlist.length - 1)) + 1;
-  return (currentIndex + randomOffset) % playlist.length;
+function shuffledTrackIndex(currentIndex: number,count:number) {
+  const randomOffset = Math.floor(Math.random() * (count - 1)) + 1;
+  return (currentIndex + randomOffset) % count;
 }
 
 export default function MusicPlayer() {
+ const {music}=useStory();
+ return <Player key={music.join("-")} playlist={music.map(i=>tracks[i])}/>;
+}
+function Player({playlist}:{playlist:typeof tracks}) {
   const { language } = useLanguage();
   const pathname = usePathname();
   const playerRef = useRef<HTMLDivElement>(null);
@@ -364,7 +362,7 @@ export default function MusicPlayer() {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const saved = readPreferences();
+      const saved = readPreferences(playlist.length);
       positionRef.current = saved.position;
       setMode(saved.mode);
       setPosition(saved.position);
@@ -376,7 +374,7 @@ export default function MusicPlayer() {
       setPreferencesLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, []);
+  }, [playlist.length]);
 
   useEffect(() => {
     if (!preferencesLoaded) return;
@@ -536,7 +534,7 @@ export default function MusicPlayer() {
 
   function chooseNextIndex(direction: -1 | 1) {
     if (shuffle && playlist.length > 1) {
-      return shuffledTrackIndex(currentIndex);
+      return shuffledTrackIndex(currentIndex,playlist.length);
     }
     return (currentIndex + direction + playlist.length) % playlist.length;
   }

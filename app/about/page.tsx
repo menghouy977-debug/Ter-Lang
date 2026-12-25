@@ -1,4 +1,5 @@
 "use client";
+import {useStory} from "../components/StoryProvider";
 
 import { motion } from "framer-motion";
 import { useLanguage } from "../components/LanguageContext";
@@ -6,6 +7,7 @@ import { aboutUsConfig } from "../../config/aboutUs";
 
 export default function AboutPage() {
   const { language } = useLanguage();
+  const story = useStory();
   const isEnglish = language === "en";
 
   return (
@@ -63,15 +65,15 @@ export default function AboutPage() {
 
           <div className="space-y-8 text-base leading-9 text-gray-300 sm:text-lg sm:leading-10">
 
-            {aboutUsConfig.relationshipStory.map((paragraph, index) => (
+            {story.story.split(/\n{2,}/).map((paragraph, index) => (
             <motion.p
-              key={paragraph.en}
+              key={paragraph}
               initial={{ opacity: 0, y: 12 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.45, delay: index * 0.08 }}
             >
-              {paragraph[language]}
+              {paragraph}
             </motion.p>
             ))}
 

@@ -30,6 +30,7 @@ export default function AdminNavigation({ email }: { email: string }) {
           >
             {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
           </Link>
+          <Link className="rounded-full px-4 py-2" href="/admin/editor">{isEnglish ? "Website editor" : "កែសម្រួលគេហទំព័រ"}</Link>
           <form action={signOutAdmin}>
             <button
               type="submit"

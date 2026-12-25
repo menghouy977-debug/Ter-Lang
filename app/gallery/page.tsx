@@ -7,6 +7,7 @@ import { motion } from "framer-motion";
 import dynamic from "next/dynamic";
 const PhotoLightbox = dynamic(() => import("../components/PhotoLightbox"));
 import { useLanguage } from "../components/LanguageContext";
+import MemoryBook from "../components/MemoryBook";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
 
@@ -150,6 +151,7 @@ export default function GalleryPage() {
             </div>
           )}
         </div>
+        {!query && <MemoryBook />}
         <DynamicAlbumsGallery query={query} />
         <UploadedMemoryGallery query={query} />
       </div>

@@ -9,6 +9,7 @@ import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import MusicPlayer from "./components/MusicPlayer";
 import PageTransition from "./components/PageTransition";
+import StoryProvider from "./components/StoryProvider";
 import SiteHeader from "./components/SiteHeader";
 import { ThemeProvider } from "./components/ThemeContext";
 
@@ -34,6 +35,7 @@ export const metadata: Metadata = {
   title: "Our Memories | Every Moment, Our Story",
   description:
     "A personal home for the moments, laughter, and memories we cherish together.",
+  icons:{apple:"/heart-192.png", icon:"/heart-192.png"},
   openGraph: {
     title: "Our Memories",
     description: "Every Moment, Our Story.",
@@ -55,7 +57,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body className="min-h-full flex flex-col">
         <MotionConfig reducedMotion="user">
           <LanguageProvider>
-            <ThemeProvider>
+            <StoryProvider><ThemeProvider>
               <FestivalThemeProvider>
                 <div className="relative isolate z-0 flex min-h-full flex-1 flex-col">
                   <FestivalDecorations />
@@ -67,7 +69,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   </div>
                 </div>
               </FestivalThemeProvider>
-            </ThemeProvider>
+            </ThemeProvider></StoryProvider>
           </LanguageProvider>
         </MotionConfig>
       </body>

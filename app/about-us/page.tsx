@@ -1,4 +1,5 @@
 "use client";
+import {useStory} from "../components/StoryProvider";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -40,8 +41,9 @@ function ContactIcon({ name }: { name: ContactIconName }) {
 
 export default function AboutUsPage() {
   const { language } = useLanguage();
+  const story = useStory();
   const isEnglish = language === "en";
-  const names = aboutUsConfig.displayNames[language];
+  const names = story;
   const { contact } = aboutUsConfig;
   const localizedMapUrl = new URL(contact.googleMapsEmbedUrl);
   localizedMapUrl.searchParams.set("hl", language);
@@ -105,7 +107,7 @@ export default function AboutUsPage() {
               )}
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-              {aboutUsConfig.websiteDescription[language]}
+              {story.description}
             </p>
             <p className="mt-8 font-serif text-2xl text-[#f0d7bc] sm:text-3xl">
               {names.first} <span className="text-[#d8a7b1]">♡</span> {names.second}
@@ -128,7 +130,7 @@ export default function AboutUsPage() {
 
           <div className="relative min-h-[22rem] overflow-hidden rounded-[2rem] border border-white/10 bg-white/[0.03] shadow-2xl shadow-black/30 sm:min-h-[30rem]">
             <Image
-              src={aboutUsConfig.featuredPhoto}
+              src={story.portrait}
               alt={`${names.first} and ${names.second}`}
               fill
               priority
@@ -251,8 +253,8 @@ export default function AboutUsPage() {
               {isEnglish ? "Our relationship story" : "រឿងរ៉ាវស្នេហារបស់យើង"}
             </h2>
             <div className="mt-7 space-y-5 text-sm leading-8 text-slate-300 sm:text-base sm:leading-9">
-              {aboutUsConfig.relationshipStory.map((paragraph) => (
-                <p key={paragraph.en}>{paragraph[language]}</p>
+              {story.story.split(/\n{2,}/).map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
               ))}
             </div>
           </motion.div>

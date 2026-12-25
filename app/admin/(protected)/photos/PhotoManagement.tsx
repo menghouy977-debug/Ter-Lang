@@ -229,6 +229,9 @@ export default function PhotoManagement({
   const [selectionError, setSelectionError] = useState("");
   const [uploading, setUploading] = useState(false);
   const [filterAlbumId, setFilterAlbumId] = useState("");
+  const [term,setTerm]=useState("");
+  const [scope,setScope]=useState("");
+  const filtered=photos.filter(p=>(!filterAlbumId||p.album_id===filterAlbumId)&&(!scope||(scope==="pending"?p.status==="pending":p.status==="ready"&&p.visibility===scope))&&[p.title,p.description,p.memory_date].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   const draftsRef = useRef(drafts);
 
   useEffect(() => {
@@ -611,7 +614,9 @@ export default function PhotoManagement({
               </select>
             </label>
           </div>
-          {photos.filter((photo) => !filterAlbumId || photo.album_id === filterAlbumId).length === 0 ? (
+          <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
+ <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
+ {filtered.length === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
               {photos.length === 0
                 ? isEnglish
@@ -623,8 +628,7 @@ export default function PhotoManagement({
             </p>
           ) : (
             <div className="grid gap-5 md:grid-cols-2">
-              {photos
-                .filter((photo) => !filterAlbumId || photo.album_id === filterAlbumId)
+              {filtered
                 .map((photo) => (
                 <PhotoRecord key={photo.id} photo={photo} albums={albums} />
               ))}

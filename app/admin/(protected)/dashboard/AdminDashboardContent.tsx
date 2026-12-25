@@ -26,7 +26,7 @@ export default function AdminDashboardContent({
   const isEnglish = language === "en";
   const stats = [
     [isEnglish ? "Ready photos" : "រូបថតរួចរាល់", counts.total],
-    [isEnglish ? "Public" : "សាធារណៈ", counts.public],
+    [isEnglish ? "Marked public" : "សម្គាល់ជាសាធារណៈ", counts.public],
     [isEnglish ? "Private" : "ឯកជន", counts.private],
   ];
 

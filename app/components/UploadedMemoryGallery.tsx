@@ -15,10 +15,24 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const normalizedQuery = query.trim().toLocaleLowerCase();
-  const visiblePhotos = photos.filter((photo) =>
-    `${photo.title} ${photo.description} ${photo.category}`
-      .toLocaleLowerCase()
-      .includes(normalizedQuery),
+  const [year, setYear] = useState("");
+  const [album, setAlbum] = useState("");
+  const [date, setDate] = useState("");
+  const [limit, setLimit] = useState(12);
+  const years = Array.from(
+    new Set(photos.map((p) => p.memoryDate?.slice(0, 4)).filter(Boolean)),
+  )
+    .sort()
+    .reverse();
+  const albums = new Map(photos.map((p) => [p.albumSlug, p.albumName]));
+  const visiblePhotos = photos.filter(
+    (photo) =>
+      (!year || photo.memoryDate?.startsWith(year)) &&
+      (!date || photo.memoryDate === date) &&
+      (!album || album === photo.albumSlug) &&
+      `${photo.title} ${photo.description} ${photo.category} ${photo.albumName} ${photo.memoryDate ?? ""}`
+        .toLocaleLowerCase()
+        .includes(normalizedQuery),
   );
   const lightboxPhotos: LightboxPhoto[] = visiblePhotos.map((photo) => ({
     src: photo.src,
@@ -28,7 +42,10 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
   }));
 
   return (
-    <section className="mt-16 border-t border-white/10 pt-12" aria-labelledby="uploaded-memories">
+    <section
+      className="mt-16 border-t border-white/10 pt-12"
+      aria-labelledby="uploaded-memories"
+    >
       <header className="mb-7">
         <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
           {isEnglish ? "Newly shared" : "អនុស្សាវរីយ៍ដែលបានចែករំលែក"}
@@ -43,13 +60,75 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
         </p>
       </header>
 
+      {photos.length > 0 && (
+        <div className="memory-filters mb-6 flex flex-wrap gap-3">
+          <select
+            aria-label={isEnglish ? "Year" : "ឆ្នាំ"}
+            value={year}
+            onChange={(e) => {
+              setYear(e.target.value);
+              setDate("");
+              setLimit(12);
+            }}
+          >
+            <option value="">{isEnglish ? "All years" : "គ្រប់ឆ្នាំ"}</option>
+            {years.map((y) => (
+              <option key={y}>{y}</option>
+            ))}
+          </select>
+          <select
+            aria-label={isEnglish ? "Album" : "អាល់ប៊ុម"}
+            value={album}
+            onChange={(e) => {
+              setAlbum(e.target.value);
+              setLimit(12);
+            }}
+          >
+            <option value="">
+              {isEnglish ? "All albums" : "គ្រប់អាល់ប៊ុម"}
+            </option>
+            {Array.from(albums).map(([slug, name]) => (
+              <option key={slug} value={slug}>
+                {name}
+              </option>
+            ))}
+          </select>
+          <input
+            aria-label={isEnglish ? "Date" : "កាលបរិច្ឆេទ"}
+            type="date"
+            value={date}
+            onChange={(e) => {
+              setDate(e.target.value);
+              setYear("");
+              setLimit(12);
+            }}
+          />
+          {(date || year || album) && (
+            <button
+              onClick={() => {
+                setDate("");
+                setYear("");
+                setAlbum("");
+              }}
+            >
+              {isEnglish ? "Clear filters" : "សម្អាត"}
+            </button>
+          )}
+        </div>
+      )}
       {loading && (
-        <p role="status" className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-sm text-slate-300">
+        <p
+          role="status"
+          className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-sm text-slate-300"
+        >
           {isEnglish ? "Loading shared photos…" : "កំពុងផ្ទុករូបថត..."}
         </p>
       )}
       {error && (
-        <p role="status" className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-6 text-sm text-rose-100/80">
+        <p
+          role="status"
+          className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-6 text-sm text-rose-100/80"
+        >
           {isEnglish
             ? "Uploaded photos are temporarily unavailable."
             : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
@@ -69,7 +148,7 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
 
       {visiblePhotos.length > 0 && (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {visiblePhotos.map((photo, photoIndex) => (
+          {visiblePhotos.slice(0, limit).map((photo, photoIndex) => (
             <article
               key={photo.id}
               className="group overflow-hidden rounded-2xl border border-white/10 bg-[#151218]"
@@ -96,7 +175,9 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
                 </div>
               </button>
               <div className="p-5">
-                <h3 className="font-serif text-xl text-[#f8f5f0]">{photo.title}</h3>
+                <h3 className="font-serif text-xl text-[#f8f5f0]">
+                  {photo.title}
+                </h3>
                 {photo.description && (
                   <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-400">
                     {photo.description}
@@ -113,13 +194,23 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
         </div>
       )}
 
-      {open && <PhotoLightbox
-        key={`${open}-${index}-${lightboxPhotos.length}`}
-        photos={lightboxPhotos}
-        initialIndex={index}
-        open={open}
-        onClose={() => setOpen(false)}
-      />}
+      {visiblePhotos.length > limit && (
+        <button
+          className="account-pill mx-auto mt-6"
+          onClick={() => setLimit(limit + 12)}
+        >
+          {isEnglish ? "Load more" : "មើលបន្ថែម"}
+        </button>
+      )}
+      {open && (
+        <PhotoLightbox
+          key={`${open}-${index}-${lightboxPhotos.length}`}
+          photos={lightboxPhotos}
+          initialIndex={index}
+          open={open}
+          onClose={() => setOpen(false)}
+        />
+      )}
     </section>
   );
 }

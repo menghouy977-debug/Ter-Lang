@@ -1,0 +1,140 @@
+"use client";
+import { useEffect, useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { useLanguage } from "./LanguageContext";
+import { useStory } from "./StoryProvider";
+import { RELATIONSHIP_START_DATE, formatStoryDate } from "../data/story";
+import { getCambodiaDate } from "../../config/festivalThemes";
+import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
+
+type InstallEvent = Event & { prompt: () => Promise<void> };
+function nextDate(today: string, monthDay: string) {
+  for (
+    let y = Number(today.slice(0, 4));
+    y <= Number(today.slice(0, 4)) + 8;
+    y++
+  ) {
+    const d = y + "-" + monthDay;
+    if (d >= today && new Date(d).toISOString().slice(0, 10) === d) return d;
+  }
+  return "";
+}
+export default function OurDates() {
+  const { language } = useLanguage();
+  const en = language === "en";
+  const { first, second, birthdays } = useStory();
+  const [today, setToday] = useState("");
+  const [install, setInstall] = useState<InstallEvent | null>(null);
+  const [memory, setMemory] = useState<PublicMemoryPhoto | null>(null);
+  useEffect(() => {
+    const update = () => setToday(getCambodiaDate(new Date()));
+    update();
+    const timer = setInterval(update, 60000);
+    const ready = (e: Event) => {
+      e.preventDefault();
+      setInstall(e as InstallEvent);
+    };
+    window.addEventListener("beforeinstallprompt", ready);
+    if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
+      navigator.serviceWorker.register("/sw.js").catch(() => {});
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("beforeinstallprompt", ready);
+    };
+  }, []);
+  useEffect(() => {
+    if (!today) return;
+    const controller = new AbortController();
+    fetch("/api/gallery/photos?day=" + today, { signal: controller.signal })
+      .then((r) => r.json())
+      .then((data) => setMemory(data.photos?.[0] ?? null))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [today]);
+  const dates = [RELATIONSHIP_START_DATE.slice(5), ...birthdays];
+  return (
+    <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
+      <div className="date-ribbon">
+        {today &&
+          dates.map((md, i) => {
+            if (!md) return null;
+            const date = nextDate(today, md);
+            if (!date) return null;
+            const days = (Date.parse(date) - Date.parse(today)) / 86400000;
+            const title =
+              i === 0
+                ? en
+                  ? "Our anniversary"
+                  : "ខួបស្នេហារបស់យើង"
+                : en
+                  ? (i === 1 ? first : second) + "’s birthday"
+                  : "ថ្ងៃកំណើត " + (i === 1 ? first : second);
+            return (
+              <div key={i}>
+                <p className="text-sm">
+                  {title} · {formatStoryDate(date, language)}
+                </p>
+                <h2 className="mt-2 font-serif text-3xl">
+                  {days === 0
+                    ? en
+                      ? "Celebrate today ♡"
+                      : "អបអរថ្ងៃនេះ ♡"
+                    : en
+                      ? days + (days === 1 ? " day to go" : " days to go")
+                      : "នៅសល់ " +
+                        days.toLocaleString("km-KH-u-nu-khmr") +
+                        " ថ្ងៃ"}
+                </h2>
+              </div>
+            );
+          })}
+        {memory && (
+          <Link
+            className="flex items-center gap-4"
+            href={
+              "/gallery/albums?slug=" + encodeURIComponent(memory.albumSlug)
+            }
+          >
+            <Image
+              src={memory.src}
+              alt={memory.title}
+              unoptimized
+              width={80}
+              height={80}
+              className="size-20 rounded-xl object-cover"
+            />
+            <span>
+              {en ? "On this day" : "កាលពីថ្ងៃនេះ"} ·{" "}
+              {memory.memoryDate?.slice(0, 4)}
+              <br />
+              {memory.title}
+            </span>
+          </Link>
+        )}
+        <details className="max-w-sm text-sm">
+          <summary className="cursor-pointer py-2">
+            {en ? "Add to home screen" : "បន្ថែមទៅអេក្រង់ដើម"} ↗
+          </summary>
+          {install ? (
+            <button
+              className="account-pill"
+              onClick={() => {
+                void install.prompt();
+                setInstall(null);
+              }}
+            >
+              {en ? "Install" : "ដំឡើង"}
+            </button>
+          ) : (
+            <p>
+              {en
+                ? "In Safari, choose Share → Add to Home Screen. In Chrome, open the menu and choose Install app or Add to Home screen."
+                : "ក្នុង Safari ចុច Share → Add to Home Screen។ ក្នុង Chrome ចុចម៉ឺនុយ → Install app ឬ Add to Home screen។"}
+            </p>
+          )}
+        </details>
+      </div>
+    </section>
+  );
+}

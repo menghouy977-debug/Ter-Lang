@@ -5,6 +5,7 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
+import AdminMenu from "./AdminMenu";
 import ThemeToggle from "./ThemeToggle";
 import FestivalThemeSettings from "./FestivalThemeSettings";
 
@@ -20,7 +21,6 @@ export default function SiteHeader() {
   const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = usePathname();
-  const adminLabel = language === "km" ? "ចូលជាអ្នកគ្រប់គ្រង" : "Admin sign in";
   const { scrollYProgress } = useScroll();
 
   return (
@@ -97,22 +97,7 @@ export default function SiteHeader() {
               className="h-px w-5 bg-white"
             />
           </button>
-          {pathname !== "/admin" && !pathname.startsWith("/admin/") && (
-            <Link
-              href="/admin/login"
-              prefetch={false}
-              onClick={() => setMenuOpen(false)}
-              aria-label={adminLabel}
-              title={adminLabel}
-              className="inline-flex h-10 min-w-10 items-center justify-center gap-2 rounded-full border border-[var(--rule)] text-sm font-medium text-[var(--rose)] transition-colors hover:border-current focus-visible:outline-2 focus-visible:outline-offset-2 sm:max-lg:px-4 xl:px-4"
-            >
-              <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round">
-                <circle cx="12" cy="8" r="4" />
-                <path d="M4 21a8 8 0 0 1 16 0" />
-              </svg>
-              <span className="hidden whitespace-nowrap sm:max-lg:inline xl:inline">{adminLabel}</span>
-            </Link>
-          )}
+          <AdminMenu closeNav={() => setMenuOpen(false)} />
         </div>
       </div>
 

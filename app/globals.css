@@ -858,3 +858,22 @@ html[data-theme="light"] .story-hero .story-stat span {color:var(--ink)!importan
   .language-switcher button {min-height:36px}
   .story-hero .discover-link {bottom:1.5rem}
 }
+
+.account-pill,.account-list,.date-ribbon,.memory-filters>* {border:1px solid var(--rule);color:var(--ink);background:var(--paper)}
+.account-pill {display:flex;align-items:center;justify-content:center;gap:.5rem;min-width:40px;min-height:40px;border-radius:99px;font-size:.875rem;color:var(--rose)}
+.account-pill:hover,.memory-filters>*:hover {border-color:var(--rose)}
+.account-pill::-webkit-details-marker {display:none}
+@media(min-width:640px) and (max-width:1023px),(min-width:1280px){.account-pill{padding-inline: .85rem}}
+.account-list {position:absolute;top:calc(100% + 12px);right:0;width:min(16rem,85vw);padding:.6rem;border-radius:18px;box-shadow:0 18px 48px #0004;max-height:72dvh;overflow:auto}
+.account-list a,.account-list button {display:block;border-radius:10px;padding:.75rem;width:100%;text-align:left}
+.account-list a:hover,.account-list button:hover {background:var(--aura)}
+.date-ribbon {border-radius:26px;display:flex;gap:2rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:clamp(1.25rem,4vw,3rem);background:linear-gradient(120deg,var(--aura),transparent)}
+.date-ribbon h2,.date-ribbon summary {color:var(--rose)}
+.memory-filters>* {padding:.7rem 1rem;max-width:100%;border-radius:22px}
+.editor form {display:grid;gap:1.1rem;padding:clamp(1rem,4vw,2.5rem);background:#1b151c;border:1px solid #edc5cb30;border-radius:24px;color:#fff7f4}
+.editor form h1,.editor form h2 {font-family:var(--font-cormorant),var(--font-khmer),serif;font-size:2rem}
+.editor form h3 {margin-top:1rem;color:#edc5cb}
+.editor form :is(input:not([type=checkbox]),textarea){display:block;width:100%;margin-top:.5rem;background:#100d12;color:#fff7f4;border:1px solid #edc5cb50;border-radius:12px;padding:.85rem}
+.editor form button[type=submit]{background:#edc5cb;color:#321c25;border-radius:24px;padding:.85rem 1.25rem;font-weight:600;justify-self:start}
+.editor button:disabled{opacity:.55}
+.editor input{accent-color:#edc5cb}

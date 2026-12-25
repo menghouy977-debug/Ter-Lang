@@ -1,4 +1,5 @@
 "use client";
+import {useStory} from "./StoryProvider";
 
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -12,6 +13,7 @@ import {
 
 export default function RomanticSections() {
   const { language } = useLanguage();
+  const story = useStory();
   const isEnglish = language === "en";
   const [letterOpen, setLetterOpen] = useState(false);
   const [time, setTime] = useState({
@@ -173,7 +175,7 @@ export default function RomanticSections() {
                   />
                 </div>
               )}
-              <p className="mt-6 text-base leading-8">{loveLetter.body[language]}</p>
+              <p className="mt-6 text-base leading-8">{story.letter}</p>
               <p className="mt-8 font-serif text-2xl italic text-[#a96f7b]">
                 {loveLetter.signoff[language]}
               </p>

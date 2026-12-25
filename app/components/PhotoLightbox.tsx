@@ -26,6 +26,15 @@ export default function PhotoLightbox({
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const [index, setIndex] = useState(initialIndex);
+  const [playing, setPlaying] = useState(false);
+  const [zoom, setZoom] = useState(false);
+  useEffect(() => {
+    if (!open || !playing || photos.length < 2) return;
+    const timer = setInterval(() => {
+      if (!document.hidden) setIndex((i) => (i + 1) % photos.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [open, playing, photos.length]);
   const dialog = useRef<HTMLDivElement>(null);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
@@ -59,14 +68,16 @@ export default function PhotoLightbox({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      if (trigger instanceof HTMLElement) trigger.focus({ preventScroll: true });
+      if (trigger instanceof HTMLElement)
+        trigger.focus({ preventScroll: true });
     };
   }, [open, onClose, photos.length]);
 
   if (!open || photos.length === 0) return null;
 
-  const photo = photos[index];
-  const showPrevious = () => setIndex((current) => (current - 1 + photos.length) % photos.length);
+  const photo = photos[index % photos.length];
+  const showPrevious = () =>
+    setIndex((current) => (current - 1 + photos.length) % photos.length);
   const showNext = () => setIndex((current) => (current + 1) % photos.length);
 
   return (
@@ -91,11 +102,43 @@ export default function PhotoLightbox({
           ×
         </button>
 
+        <div
+          className="absolute left-4 top-5 flex gap-2 text-sm text-white"
+          onClick={(e) => e.stopPropagation()}
+        >
+          {photos.length > 1 && (
+            <button
+              className="rounded-full border border-white/30 px-4 py-2"
+              onClick={() => {
+                setPlaying(!playing);
+                setZoom(false);
+              }}
+            >
+              {playing
+                ? isEnglish
+                  ? "Pause"
+                  : "ផ្អាក"
+                : isEnglish
+                  ? "Slideshow"
+                  : "បញ្ចាំងរូបភាព"}
+            </button>
+          )}
+          <button
+            className="rounded-full border border-white/30 px-4 py-2"
+            aria-pressed={zoom}
+            onClick={() => {
+              setZoom(!zoom);
+              setPlaying(false);
+            }}
+          >
+            {zoom ? "1×" : "2×"}
+          </button>
+        </div>
         <motion.div
           initial={{ scale: 0.94, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.94, opacity: 0 }}
-          className="relative max-h-[78vh] max-w-5xl"
+          className="relative max-h-[72dvh] max-w-[92vw] overflow-auto"
           onClick={(event) => event.stopPropagation()}
           onTouchStart={(event) => {
             const touch = event.touches[0];
@@ -105,7 +148,7 @@ export default function PhotoLightbox({
             const start = touchStart.current;
             const touch = event.changedTouches[0];
             touchStart.current = null;
-            if (!start || !touch) return;
+            if (zoom || !start || !touch) return;
             const deltaX = touch.clientX - start.x;
             const deltaY = touch.clientY - start.y;
             if (Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY)) {
@@ -115,7 +158,18 @@ export default function PhotoLightbox({
           }}
         >
           <Image
-            loading="eager" src={photo.src}
+            style={
+              zoom
+                ? {
+                    width: "180vw",
+                    maxWidth: "none",
+                    maxHeight: "none",
+                    height: "auto",
+                  }
+                : undefined
+            }
+            loading="eager"
+            src={photo.src}
             alt={photo.alt}
             width={1600}
             height={1200}
@@ -124,7 +178,9 @@ export default function PhotoLightbox({
             className="max-h-[78vh] max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl"
           />
           {photo.caption && (
-            <p className="mt-4 text-center text-sm text-slate-300">{photo.caption}</p>
+            <p className="mt-4 text-center text-sm text-slate-300">
+              {photo.caption}
+            </p>
           )}
         </motion.div>
 

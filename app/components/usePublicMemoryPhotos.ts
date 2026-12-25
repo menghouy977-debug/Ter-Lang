@@ -8,6 +8,8 @@ export type PublicMemoryPhoto = {
   title: string;
   description: string;
   memoryDate: string | null;
+  albumName: string;
+  albumSlug: string;
   category: PhotoCategory;
   src: string;
 };
@@ -30,22 +32,37 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
 
     async function loadPhotos() {
       try {
-        const response = await fetch("/api/gallery/photos", {
-          cache: "no-store",
-        });
-        if (!response.ok) {
-          throw new Error("Unable to load published photos.");
-        }
+        const photos = new Map<string, PublicMemoryPhoto>();
+        for (let offset = 0; active; offset += 100) {
+          const response = await fetch(
+            "/api/gallery/photos?offset=" +
+              offset +
+              (category ? "&category=" + category : ""),
+            {
+              cache: "no-store",
+            },
+          );
+          if (!response.ok) {
+            throw new Error("Unable to load published photos.");
+          }
 
-        const payload = (await response.json()) as {
-          photos?: PublicMemoryPhoto[];
-        };
-        if (!Array.isArray(payload.photos)) {
-          throw new Error("The published photo response was invalid.");
-        }
+          const payload = (await response.json()) as {
+            photos?: PublicMemoryPhoto[];
+            more?: boolean;
+          };
+          if (!Array.isArray(payload.photos)) {
+            throw new Error("The published photo response was invalid.");
+          }
 
+          for (const p of payload.photos) photos.set(p.id, p);
+          if (!payload.more) break;
+        }
         if (active) {
-          setState({ photos: payload.photos, loading: false, error: false });
+          setState({
+            photos: Array.from(photos.values()),
+            loading: false,
+            error: false,
+          });
         }
       } catch {
         if (active) {
@@ -58,7 +75,7 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
     return () => {
       active = false;
     };
-  }, []);
+  }, [category]);
 
   return {
     ...state,

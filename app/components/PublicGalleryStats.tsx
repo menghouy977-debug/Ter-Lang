@@ -65,7 +65,7 @@ export default function PublicGalleryStats() {
     }
 
     void loadCounts();
-    const timer = window.setInterval(() => void loadCounts(), 30_000);
+    const timer = window.setInterval(() => {if(!document.hidden)void loadCounts()}, 300_000);
     return () => {
       active = false;
       window.clearInterval(timer);

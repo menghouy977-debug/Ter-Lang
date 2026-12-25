@@ -1,22 +1,24 @@
 "use client";
+import {useStory} from "./components/StoryProvider";
 
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { motion, useInView } from "framer-motion";
 import { useLanguage } from "./components/LanguageContext";
+import OurDates from "./components/OurDates";
 import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
 import WelcomeExperience from "./components/WelcomeExperience";
 import { aboutUsConfig } from "../config/aboutUs";
 import {
-  FEATURED_COUPLE_PHOTO,
   formatStoryDate,
   RELATIONSHIP_START_DATE,
 } from "./data/story";
 
 export default function Home() {
   const { language } = useLanguage();
+  const story = useStory();
   const collectionGrid = useRef<HTMLDivElement>(null);
   const nearCollections = useInView(collectionGrid, { once: true, margin: "160px" });
   const [daysTogether, setDaysTogether] = useState(0);
@@ -49,10 +51,10 @@ export default function Home() {
               {formatStoryDate(RELATIONSHIP_START_DATE, language)}
             </p>
             <h1 id="couple" className="font-serif">
-              {aboutUsConfig.displayNames[language].first}
-              <span><i>&amp;</i> {aboutUsConfig.displayNames[language].second}</span>
+              {story.first}
+              <span><i>&amp;</i> {story.second}</span>
             </h1>
-            <p className="story-description">{aboutUsConfig.websiteDescription[language]}</p>
+            <p className="story-description">{story.description}</p>
             <div className="story-actions">
               <Link href="/gallery" className="story-button">
                 {isEnglish ? "View gallery" : "មើលរូបថត"} <span aria-hidden="true">↗</span>
@@ -65,7 +67,7 @@ export default function Home() {
           </div>
 
           <figure className="story-frame">
-            <Image src={FEATURED_COUPLE_PHOTO} fill preload
+            <Image src={story.portrait} fill preload
               alt={isEnglish ? "A portrait of us together" : "រូបថតយើងទាំងពីរ"}
               sizes="(max-width: 759px) 92vw, (max-width: 1400px) 48vw, 648px"
               className="object-cover" />
@@ -143,6 +145,7 @@ export default function Home() {
         </div>
       </section>
 
+      <OurDates />
       <RomanticSections />
 
       <footer className="relative overflow-hidden border-t border-white/10 px-5 py-14 sm:px-8 lg:px-10">
