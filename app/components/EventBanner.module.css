@@ -1,82 +1,286 @@
 .banner {
-  display: flex;
-  align-items: center;
   position: relative;
   isolation: isolate;
-  overflow: hidden;
-  gap: clamp(0.7rem, 2vw, 1.5rem);
-  border: 1px solid #ffe5b438;
-  border-radius: 22px;
-  min-height: 7rem;
-  padding: 1.25rem clamp(1rem, 3vw, 2.25rem);
-  color: #fff5e4;
   container-type: inline-size;
+  overflow: hidden;
+  border-radius: 24px;
+  border: 1px solid #edc58e6b;
+  color: #fff7ec;
+  background:
+    radial-gradient(ellipse at 83% 95%, var(--tint), transparent 65%),
+    linear-gradient(115deg, #130f20 3%, #231622bb 55%, #181422 100%),
+    var(--tint);
+  box-shadow: inset 0 0 44px #190c232b;
 }
-.banner h3 {
-  font-family: var(--font-cormorant), var(--font-khmer), serif;
-  font-size: clamp(1.45rem, 4cqw, 2.7rem);
-  line-height: 1.5;
+.banner:before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at 0 0, var(--tint), transparent 62%);
+  opacity: 0.65;
+}
+.caption {
+  display: flex;
+  align-items: center;
+  gap: clamp(16px, 2.6cqw, 34px);
+  min-height: clamp(160px, 21cqw, 220px);
+  padding: 26px 47% 26px 4%;
+}
+.caption h3 {
+  font-family: var(--font-cormorant, Georgia), var(--font-khmer, serif), serif;
+  font-weight: 500;
+  font-size: clamp(1.65rem, 4.4cqw, 3.55rem);
+  line-height: 1.4;
+  color: #fff5dc;
   overflow-wrap: anywhere;
-  max-width: 65%;
-  text-shadow: 0 2px 10px #140e18;
+  text-shadow: 0 3px 14px #150d23;
+  min-width: 0;
+}
+.caption h3:after {
+  content: "";
+  display: block;
+  width: clamp(65px, 12cqw, 150px);
+  height: 2px;
+  margin-top: 10px;
+  background: linear-gradient(90deg, #ffda91, transparent);
 }
 .emblem {
+  flex: none;
   display: grid;
   place-items: center;
-  flex: none;
-  font-size: clamp(1.7rem, 5cqw, 3rem);
-  width: 1.85em;
+  width: 1.8em;
   aspect-ratio: 1;
-  border: 1px solid #ffebc54d;
+  border: 1px solid #ffdfa786;
   border-radius: 50%;
-  background: #fff1;
-  box-shadow: inset 0 0 24px #ffcf8820;
+  box-shadow:
+    0 0 0 5px #ffd39912,
+    0 0 36px #ffd28c33,
+    inset 0 0 18px #ffcf8a26;
+  font-size: clamp(1.9rem, 4.7cqw, 3.2rem);
+  animation: bob 4s ease-in-out infinite;
 }
-.art {
+.scene {
   position: absolute;
-  right: 1%;
-  width: 25%;
-  inset-block: 0;
+  right: 0;
+  bottom: 0;
+  width: 48%;
+  height: 100%;
   z-index: -1;
+  overflow: visible;
   pointer-events: none;
-  color: #ffdc96;
 }
-.art span {
+.banner .toggle {
   position: absolute;
-  font-size: clamp(0.8rem, 2.6cqw, 1.75rem);
+  bottom: 10px;
+  right: 10px;
+  border: 1px solid #ffedc454;
+  border-radius: 50%;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  color: #fff7e8;
+  background: #170f23b8;
+  cursor: pointer;
 }
-.art span:nth-child(3n + 2) {
-  font-size: 1rem;
+.banner .toggle:hover {
+  background: #180f24;
 }
-@container (max-width:500px) {
-  .art {
-    width: 15%;
+@container (max-width:680px) {
+  .caption {
+    min-height: 0;
+    justify-content: center;
+    padding: 24px 16px 0;
+    gap: 14px;
   }
-  .art span:nth-child(even) {
+  .caption h3 {
+    font-size: clamp(1.35rem, 6.4cqw, 2.05rem);
+  }
+  .caption h3:after {
     display: none;
   }
-}
-@media (prefers-reduced-motion: no-preference) {
-  .banner[data-visible="true"] .emblem {
-    animation: sway 2.3s ease-in-out 2;
+  .emblem {
+    font-size: clamp(1.35rem, 6cqw, 1.8rem);
   }
-  .banner[data-visible="true"] .art span {
-    animation: drift 2.4s ease-in-out 2 both;
+  .scene {
+    position: relative;
+    height: auto;
+    width: min(100%, 380px);
+    margin: 0 auto;
+    display: block;
   }
 }
-@keyframes sway {
+.float,
+.row,
+.flash,
+.flame,
+.drop,
+.paddle,
+.fly,
+.burst,
+.glint,
+.swing,
+.fall {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.float {
+  animation: bob 3s ease-in-out infinite;
+}
+.flash {
+  animation: shine 2.5s ease-in-out infinite;
+}
+.flame {
+  transform-origin: center bottom;
+  animation: flicker 0.64s ease-in-out alternate infinite;
+}
+.drop {
+  animation: splash 1.9s ease-out infinite;
+}
+.paddle {
+  transform-origin: right top;
+  animation: stroke 1.15s ease-in-out infinite;
+}
+.row {
+  animation: race 5s ease-in-out infinite alternate;
+}
+.fly {
+  animation: flight 5s ease-in-out infinite;
+}
+.burst {
+  animation: pop 3.3s ease-out infinite;
+}
+.glint {
+  animation: glitter 2s ease-in-out infinite;
+}
+.swing {
+  transform-origin: top center;
+  animation: lantern 4.3s ease-in-out infinite;
+}
+.fall {
+  animation: snow 6.5s linear infinite;
+}
+.trail {
+  animation: dash 1s linear infinite;
+}
+.banner[data-moving="false"] * {
+  animation-play-state: paused;
+}
+@keyframes bob {
   50% {
-    transform: translateY(-4px) rotate(8deg) scale(1.06);
+    transform: translateY(-6px) rotate(3deg);
   }
 }
-@keyframes drift {
+@keyframes shine {
+  50% {
+    opacity: 0.35;
+    transform: scale(0.52) rotate(32deg);
+  }
+}
+@keyframes flicker {
+  from {
+    transform: rotate(-7deg) scaleY(0.86);
+  }
+  to {
+    transform: rotate(9deg) scaleY(1.07);
+  }
+}
+@keyframes splash {
   0%,
   100% {
-    transform: translateY(4px) rotate(-6deg);
-    opacity: 0.75;
+    opacity: 0;
+  }
+  15%,
+  65% {
+    opacity: 0.96;
+  }
+  45% {
+    transform: translateY(-58px) scale(0.77);
+  }
+  100% {
+    transform: translateY(14px) scale(0.3);
+  }
+}
+@keyframes stroke {
+  0%,
+  100% {
+    transform: rotate(-26deg);
   }
   50% {
-    transform: translateY(-7px) rotate(8deg);
+    transform: rotate(20deg);
+  }
+}
+@keyframes race {
+  from {
+    transform: translate(-28px, 2px);
+  }
+  to {
+    transform: translate(29px, -3px);
+  }
+}
+@keyframes flight {
+  0%,
+  100% {
+    transform: translate(-10px, 6px) rotate(-3deg);
+  }
+  50% {
+    transform: translate(12px, -3px) rotate(4deg);
+  }
+}
+@keyframes pop {
+  0%,
+  100% {
+    opacity: 0;
+    transform: scale(0.08);
+  }
+  8% {
     opacity: 1;
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(0.86);
+  }
+  88% {
+    opacity: 0;
+    transform: translateY(12px) scale(1.08);
+  }
+}
+@keyframes glitter {
+  50% {
+    transform: scaleX(0.45);
+    opacity: 0.25;
+  }
+}
+@keyframes lantern {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(7deg);
+  }
+}
+@keyframes snow {
+  from {
+    transform: translate(0, -12px);
+  }
+  to {
+    transform: translate(18px, 196px) rotate(320deg);
+  }
+}
+@keyframes dash {
+  to {
+    stroke-dashoffset: -24;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .banner * {
+    animation: none !important;
+  }
+  .fall,
+  .drop,
+  .toggle {
+    display: none !important;
   }
 }
