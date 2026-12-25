@@ -62,7 +62,7 @@ export default function FestivalDecorations() {
         data-calendar-unavailable={calendarError}
         data-current-date={currentCambodiaDate ?? undefined}
       >
-        {activeTheme !== "wedding" && activeTheme !== "engagement" && (
+        {activeTheme !== "wedding" && activeTheme !== "engagement" && activeTheme !== "chinese-new-year" && (
           <FestivalArtwork theme={activeTheme} />
         )}
         <div className="festival-ribbon-label" role="status" aria-live="polite">

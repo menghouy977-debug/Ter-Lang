@@ -3,6 +3,7 @@ import type { DisplayThemeId } from "../../config/festivalThemes";
 import styles from "./FestivalStage.module.css";
 
 const palettes: Record<DisplayThemeId, [string, string, string]> = {
+  "chinese-new-year": ["#ffb542", "#b50921", "✿"],
   "khmer-new-year": ["#ffae33", "#008585", "✿"],
   "pchum-ben": ["#ffa76e", "#ab305f", "✧"],
   "visak-bochea": ["#f6bf69", "#bd5e27", "✦"],
@@ -36,6 +37,22 @@ function Bloom({ count = 8 }) {
 }
 function Pendant({ theme }: { theme: DisplayThemeId }) {
   switch (theme) {
+    case "chinese-new-year":
+      return (
+        <g>
+          <path d="M0 30V44M-5 60L0 44 5 60" stroke={gold} strokeWidth="4" />
+          <ellipse rx="37" ry="32" fill="#b30922" />
+          <g className={styles.pulse}>
+            <ellipse rx="30" ry="30" fill={enamel} />
+            <ellipse rx="17" ry="30" fill="#df1728" />
+            <path d="M0 -15 14 0 0 15 -14 0Z" fill={gold} />
+            <path d="M0 -7 6 0 0 7 -6 0Z" fill="#a5091b" />
+          </g>
+          {[-34, 27].map((y) => (
+            <rect key={y} x="-16" y={y} width="32" height="7" rx="2" fill={gold} />
+          ))}
+        </g>
+      );
     case "engagement":
       return (
         <>

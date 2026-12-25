@@ -133,7 +133,19 @@ const milestones = [
   { id: "wedding", en: "Wedding", km: "អាពាហ៍ពិពាហ៍", icon: "💒" },
   { id: "engagement", en: "Engagement", km: "ពិធីភ្ជាប់ពាក្យ", icon: "💍" },
 ] as const;
-export const DISPLAY_THEMES = [...FESTIVAL_THEMES, ...milestones];
+const chineseNewYear = {
+  id: "chinese-new-year",
+  en: "Chinese New Year",
+  km: "បុណ្យចូលឆ្នាំចិន",
+  icon: "🏮",
+} as const;
+// ICU versions disagree on some lunar dates, including 2027 and 2030.
+const lunarDates = [
+  "2025-01-29", "2026-02-17", "2027-02-06", "2028-01-26",
+  "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11",
+  "2033-01-31", "2034-02-19", "2035-02-08",
+];
+export const DISPLAY_THEMES = [...FESTIVAL_THEMES, chineseNewYear, ...milestones];
 export type DisplayThemeId = (typeof DISPLAY_THEMES)[number]["id"];
 export function resolveHomeEvent(
   date: Date,
@@ -156,6 +168,19 @@ export function resolveHomeEvent(
         sourceUrl: null,
       };
     }
+  }
+  if (lunarDates.includes(today)) {
+    return {
+      id: chineseNewYear.id,
+      themeId: chineseNewYear.id,
+      nameEn: chineseNewYear.en,
+      nameKm: chineseNewYear.km,
+      startDate: today,
+      endDate: today,
+      priority: 90,
+      verified: true,
+      sourceUrl: "https://www.chinesealmanac.com/chinese-new-year/",
+    };
   }
   return resolveFestivalEvent(date, schedules);
 }
@@ -337,4 +362,4 @@ export const FESTIVAL_THEME_BOOTSTRAP = `(()=>{try{const key=${JSON.stringify(
   DISPLAY_THEMES.map((festival) => festival.id),
 )};let p={mode:"auto",manualTheme:"original"};const raw=localStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(v&&["auto","original","manual"].includes(v.mode)&&((v.manualTheme==="original")||ids.includes(v.manualTheme))){p={mode:v.mode,manualTheme:v.manualTheme}}}const parts=new Intl.DateTimeFormat("en",{timeZone:${JSON.stringify(
   FESTIVAL_TIME_ZONE,
-)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const d=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;const md=d.slice(5);const active=p.mode==="original"?null:p.mode==="manual"?(p.manualTheme==="original"?null:p.manualTheme):(calendar.filter(x=>x.start<=md&&x.end>=md).sort((a,b)=>b.priority-a.priority)[0]?.id||null);root.dataset.festivalMode=p.mode;root.dataset.festivalTheme=active||"original"}catch{document.documentElement.dataset.festivalMode="auto";document.documentElement.dataset.festivalTheme="original"}})();`;
+)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const d=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;const md=d.slice(5);const active=p.mode==="original"?null:p.mode==="manual"?(p.manualTheme==="original"?null:p.manualTheme):(${JSON.stringify(lunarDates)}.includes(d)?"chinese-new-year":calendar.filter(x=>x.start<=md&&x.end>=md).sort((a,b)=>b.priority-a.priority)[0]?.id||null);root.dataset.festivalMode=p.mode;root.dataset.festivalTheme=active||"original"}catch{document.documentElement.dataset.festivalMode="auto";document.documentElement.dataset.festivalTheme="original"}})();`;

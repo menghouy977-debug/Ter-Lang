@@ -884,6 +884,12 @@ body:has([data-stage-art]) .story-frame::before {
  box-shadow:0 0 32px color-mix(in srgb,#dba654 30%,transparent);
 }
 
+html[data-festival-theme="chinese-new-year"] {
+  --festival-accent: #ffce73;
+  --festival-glow: #ef302d38;
+  --festival-border: #ffbf5366;
+  --festival-header: #490812f0;
+}
 html[data-festival-theme="engagement"] {
   --festival-accent: #a3eaff;
   --festival-glow: #4ca9dc38;
