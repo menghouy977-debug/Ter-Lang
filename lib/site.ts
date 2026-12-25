@@ -29,6 +29,12 @@ export type Content = typeof original;
 export function parseContent(input: unknown): Content {
   if (!input || typeof input !== "object") throw Error();
   const data = input as Content;
+  // Older publications may still reference the retired instrumentals.
+  const legacy = data.musicCatalogSize === 20;
+  const selected = legacy && Array.isArray(data.music)
+    ? data.music.filter((i) => original.music.includes(i))
+    : data.music;
+  const music = legacy && !selected?.length ? original.music : selected;
   const result = structuredClone(original);
   for (const lang of ["en", "km"] as const) {
     for (const key of Object.keys(original.en) as (keyof Content["en"])[]) {
@@ -50,10 +56,10 @@ export function parseContent(input: unknown): Content {
   }
   if (
     !portraits.includes(data.portrait) ||
-    !Array.isArray(data.music) ||
-    !data.music.length ||
-    data.music.some((i) => !original.music.includes(i)) ||
-    new Set(data.music).size !== data.music.length
+    !Array.isArray(music) ||
+    !music.length ||
+    music.some((i) => !original.music.includes(i)) ||
+    new Set(music).size !== music.length
   )
     throw Error();
   if (
@@ -72,13 +78,7 @@ export function parseContent(input: unknown): Content {
   return {
     ...result,
     portrait: data.portrait,
-    // Keep curated order and add only songs released since the last publication.
-    music: [
-      ...data.music,
-      ...original.music.filter(
-        (i) => i >= (data.musicCatalogSize ?? 5) && !data.music.includes(i),
-      ),
-    ],
+    music,
     birthdays: data.birthdays,
   };
 }

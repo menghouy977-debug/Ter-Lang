@@ -290,53 +290,6 @@ export default function AboutUsPage() {
           </motion.aside>
         </section>
 
-        <section className="mt-24 lg:mt-32">
-          <div className="mb-9 max-w-2xl">
-            <p className="mb-3 text-xs uppercase tracking-[0.28em] text-[#d8a7b1]">
-              {isEnglish ? "Moments we keep close" : "ពេលវេលាដែលយើងរក្សាទុក"}
-            </p>
-            <h2 className="font-serif text-3xl text-[#fff7f4] sm:text-4xl">
-              {isEnglish ? "Our favorite memories" : "អនុស្សាវរីយ៍ដែលយើងស្រឡាញ់"}
-            </h2>
-          </div>
-
-          <div className="grid gap-5 md:grid-cols-3">
-            {aboutUsConfig.favoriteMemories.map((memory, index) => (
-              <motion.div
-                key={memory.href}
-                initial={{ opacity: 0, y: 18 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, delay: index * 0.08 }}
-              >
-                <Link
-                  href={memory.href}
-                  className="group block overflow-hidden rounded-2xl border border-white/10 bg-[#11141b] transition hover:-translate-y-1 hover:border-[#d8a7b1]/40"
-                >
-                  <div className="relative aspect-[4/5] overflow-hidden">
-                    <Image
-                      src={memory.image}
-                      alt={memory.title[language]}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition duration-700 group-hover:scale-[1.04]"
-                    />
-                    <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#090b10]/90 via-transparent to-transparent" />
-                    <div className="absolute bottom-0 left-0 right-0 p-6">
-                      <p className="text-xs uppercase tracking-[0.16em] text-[#edc5cb]">
-                        {memory.description[language]}
-                      </p>
-                      <h3 className="mt-2 text-2xl font-semibold text-white">
-                        {memory.title[language]}
-                      </h3>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
         <motion.section
           initial={{ opacity: 0, y: 18 }}
           whileInView={{ opacity: 1, y: 0 }}

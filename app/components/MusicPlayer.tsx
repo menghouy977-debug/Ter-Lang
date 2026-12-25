@@ -11,7 +11,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
-import {tracks} from "../data/tracks";
+import { tracks, youtubeSongs } from "../data/tracks";
 import {useStory} from "./StoryProvider";
 type PlayerMode = "mini" | "compact" | "full";
 type RepeatMode = "off" | "all" | "one";
@@ -134,6 +134,7 @@ function Player({playlist}:{playlist:typeof tracks}) {
   const [position, setPosition] = useState<Point | null>(null);
   const [currentIndex, setCurrentIndex] = useState(defaultPreferences.currentIndex);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [showYouTube, setShowYouTube] = useState(false);
   const [autoplayBlocked, setAutoplayBlocked] = useState(false);
   const [audioError, setAudioError] = useState(false);
   const [volume, setVolume] = useState(defaultPreferences.volume);
@@ -983,11 +984,44 @@ function Player({playlist}:{playlist:typeof tracks}) {
                 </div>
               </div>
 
-              <ol
+              <div className="flex shrink-0 gap-1 px-2 pb-2 text-xs">
+                {[false, true].map((external) => (
+                  <button
+                    key={String(external)}
+                    type="button"
+                    aria-pressed={showYouTube === external}
+                    onClick={() => setShowYouTube(external)}
+                    className="flex-1 rounded-full py-2 text-slate-300 aria-pressed:bg-[#edc5cb] aria-pressed:text-[#21151b]"
+                  >
+                    {external ? "YouTube ↗" : isEnglish ? "On site" : "លើគេហទំព័រ"} · {external ? youtubeSongs.length : playlist.length}
+                  </button>
+                ))}
+              </div>
+              <ol key={String(showYouTube)}
                 className="min-h-0 flex-1 space-y-1 overflow-y-auto border-t border-white/10 p-2"
                 aria-label={isEnglish ? "Playlist" : "បញ្ជីចម្រៀង"}
               >
-                {playlist.map((song, index) => {
+                {showYouTube ? youtubeSongs.map((song, index) => (
+                  <li key={song.id}>
+                    <a
+                      href={`https://www.youtube.com/watch?v=${song.id}&list=RD${song.id}&start_radio=1`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={() => {
+                        requestedPlayback.current = false;
+                        audioRef.current?.pause();
+                      }}
+                      className="flex items-center gap-3 rounded-xl px-2.5 py-2.5 text-slate-200 hover:bg-white/10"
+                    >
+                      <span className="text-xs text-[#d8a7b1]">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-sm leading-6">{song.title}</span>
+                        <span className="block truncate text-xs text-slate-400">{song.channel}</span>
+                      </span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  </li>
+                )) : playlist.map((song, index) => {
                   const isCurrent = currentIndex === index;
                   return (
                     <li key={song.src}>
