@@ -55,9 +55,7 @@ export default function FestivalDecorations() {
 
   return (
     <>
-      {pathname === "/" && (
-        <FestivalStage key={activeTheme} theme={activeTheme} />
-      )}
+      <FestivalStage key={activeTheme} theme={activeTheme} />
       <div
         className={`festival-ribbon ${atPageTop ? "" : "festival-ribbon--hidden"}`}
         aria-hidden={!atPageTop}
