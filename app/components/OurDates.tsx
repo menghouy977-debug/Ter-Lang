@@ -4,23 +4,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "./LanguageContext";
 import { useStory } from "./StoryProvider";
+import { nextDate, celebrationDate } from "../../lib/celebrationDates";
 import Celebration from "./Celebration";
 import { RELATIONSHIP_START_DATE, formatStoryDate } from "../data/story";
 import { getCambodiaDate } from "../../config/festivalThemes";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
-function nextDate(today: string, monthDay: string) {
-  for (
-    let y = Number(today.slice(0, 4));
-    y <= Number(today.slice(0, 4)) + 8;
-    y++
-  ) {
-    const d = y + "-" + monthDay;
-    if (d >= today && new Date(d).toISOString().slice(0, 10) === d) return d;
-  }
-  return "";
-}
 export default function OurDates() {
   const { language } = useLanguage();
   const en = language === "en";
@@ -67,6 +57,7 @@ export default function OurDates() {
               return (
                 <Celebration
                   key={today + "-" + i}
+                  date={date}
                   anniversary={i === 0}
                   name={i === 0 ? first + " & " + second : i === 1 ? first : second}
                 />
@@ -83,7 +74,7 @@ export default function OurDates() {
             return (
               <div key={i}>
                 <p className="text-sm">
-                  {title} · {formatStoryDate(date, language)}
+                  {title} · {i === 0 ? celebrationDate(date) : formatStoryDate(date, language)}
                 </p>
                 <h2 className="mt-2 font-serif text-3xl">
                   {en

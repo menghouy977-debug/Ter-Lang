@@ -3,6 +3,7 @@
 import { useInView, useReducedMotion } from "framer-motion";
 import { useRef, useState, type CSSProperties } from "react";
 import { useLanguage } from "./LanguageContext";
+import { celebrationDate } from "../../lib/celebrationDates";
 import styles from "./Celebration.module.css";
 
 function Emblem({ anniversary }: { anniversary: boolean }) {
@@ -34,7 +35,8 @@ function Emblem({ anniversary }: { anniversary: boolean }) {
   );
 }
 
-export default function Celebration({ name, anniversary }: {
+export default function Celebration({ name, anniversary, date }: {
+  date?: string;
   name: string;
   anniversary: boolean;
 }) {
@@ -83,6 +85,7 @@ export default function Celebration({ name, anniversary }: {
         <Emblem anniversary={anniversary}/>
         <p className={styles.greeting}>{greeting}</p>
         <p className={styles.names}>{name}</p>
+        {date && <time dateTime={date} className="mt-3 inline-block rounded-full border border-amber-100/40 bg-black/20 px-6 py-2 text-lg font-medium tracking-[0.16em] text-amber-100 tabular-nums">{celebrationDate(date)}</time>}
       </div>
       {!reduced && <button type="button" className={styles.control} onClick={()=>setPaused(!paused)}>
         {paused ? (en ? "▶ Resume" : "▶ បន្ត") : (en ? "Ⅱ Pause" : "Ⅱ ផ្អាក")}

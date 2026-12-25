@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { nextDate, celebrationDate } from "../../../../lib/celebrationDates";
+import { getCambodiaDate } from "../../../../config/festivalThemes";
+import { useEffect, useState } from "react";
 import Celebration from "../../../components/Celebration";
 import { useLanguage } from "../../../components/LanguageContext";
 import { RELATIONSHIP_START_DATE } from "../../../data/story";
@@ -16,6 +18,17 @@ export default function Dates({ names, birthdays, update }: {
   const [preview, setPreview] = useState<{index: number; key: number} | null>(null);
   const months = Array.from({length:12}, (_, i) =>
     new Date(2000, i, 1).toLocaleString(language, {month:"long"}));
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const refresh = () => setToday(getCambodiaDate(new Date()));
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    return () => clearInterval(timer);
+  }, []);
+  const anniversary = today ? nextDate(today, RELATIONSHIP_START_DATE.slice(5)) : "";
+  const birthday = preview ? birthdays[preview.index] : "";
+  const previewDate = preview?.index === -1 ? anniversary
+    : today && birthday?.length === 5 ? nextDate(today, birthday) : "";
   const previewButton = (index: number) => (
     <button type="button" className="rounded-full border border-rose-200/40 px-3 py-2 text-sm text-rose-100"
       onClick={() => setPreview(prev => ({index, key: (prev?.key ?? 0) + 1}))}>
@@ -30,7 +43,7 @@ export default function Dates({ names, birthdays, update }: {
           : "ថ្ងៃកំណើតដែលបានផ្សាយនឹងបង្ហាញជាសាធារណៈ។ ទុកទទេដើម្បីលាក់។"}
       </p>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <span>{en ? "Our anniversary" : "ខួបស្នេហារបស់យើង"} · {new Date(RELATIONSHIP_START_DATE).toLocaleDateString(language, {month:"long",day:"numeric",timeZone:"UTC"})}</span>
+        <span>{en ? "Our anniversary" : "ខួបស្នេហារបស់យើង"} · {celebrationDate(anniversary)}</span>
         {previewButton(-1)}
       </div>
       <div className="grid gap-4 md:grid-cols-2">
@@ -66,7 +79,7 @@ export default function Dates({ names, birthdays, update }: {
         })}
       </div>
       {preview && <div>
-        <Celebration key={preview.key} anniversary={preview.index === -1}
+        <Celebration date={previewDate} key={preview.key} anniversary={preview.index === -1}
           name={preview.index === -1 ? names.join(" & ") : names[preview.index]} />
         <button type="button" className="mt-2 text-sm" onClick={() => setPreview(null)}>{en ? "Close preview" : "បិទការមើលជាមុន"}</button>
       </div>}
