@@ -1,4 +1,5 @@
 import { aboutUsConfig } from "../config/aboutUs";
+import { tracks } from "../app/data/tracks";
 import { loveLetter } from "../app/data/story";
 
 export const portraits = [
@@ -20,7 +21,8 @@ export const original = {
   en: defaults("en"),
   km: defaults("km"),
   portrait: aboutUsConfig.featuredPhoto,
-  music: [0, 1, 2, 3, 4],
+  music: tracks.map((_, index) => index),
+  musicCatalogSize: tracks.length,
   birthdays: ["", ""],
 };
 export type Content = typeof original;
@@ -70,7 +72,13 @@ export function parseContent(input: unknown): Content {
   return {
     ...result,
     portrait: data.portrait,
-    music: data.music,
+    // Keep curated order and add only songs released since the last publication.
+    music: [
+      ...data.music,
+      ...original.music.filter(
+        (i) => i >= (data.musicCatalogSize ?? 5) && !data.music.includes(i),
+      ),
+    ],
     birthdays: data.birthdays,
   };
 }
