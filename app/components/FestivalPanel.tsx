@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import {
-  FESTIVAL_THEMES,
+  DISPLAY_THEMES,
   formatFestivalEndDate,
   getRemainingFestivalDays,
   type ManualThemeId,
@@ -59,7 +59,7 @@ export default function FestivalPanel({setOpen}: {setOpen: (open: boolean) => vo
   } = useFestivalTheme();
   const selectedTheme: ManualThemeId = activeTheme ?? "original";
   const currentName =
-    FESTIVAL_THEMES.find((theme) => theme.id === activeTheme)?.[
+    DISPLAY_THEMES.find((theme) => theme.id === activeTheme)?.[
       isEnglish ? "en" : "km"
     ] ?? (isEnglish ? "Original Romantic Design" : "រចនាបថរ៉ូមែនទិកដើម");
   const activeFestivalName = activeEvent
@@ -76,7 +76,7 @@ export default function FestivalPanel({setOpen}: {setOpen: (open: boolean) => vo
     activeEvent && currentCambodiaDate
       ? getRemainingFestivalDays(currentCambodiaDate, activeEvent.endDate)
       : null;
-  const awaitingNames = FESTIVAL_THEMES.filter((theme) =>
+  const awaitingNames = DISPLAY_THEMES.filter((theme) =>
     awaitingConfirmation.includes(theme.id),
   ).map((theme) => (isEnglish ? theme.en : theme.km));
 
@@ -167,7 +167,7 @@ export default function FestivalPanel({setOpen}: {setOpen: (open: boolean) => vo
           >
             {isEnglish ? "Original Romantic" : "រចនាបថរ៉ូមែនទិកដើម"}
           </button>
-          {FESTIVAL_THEMES.map((theme) => (
+          {DISPLAY_THEMES.map((theme) => (
             <button
               type="button"
               key={theme.id}

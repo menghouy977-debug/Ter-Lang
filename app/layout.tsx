@@ -60,8 +60,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <StoryProvider><ThemeProvider>
               <FestivalThemeProvider>
                 <div className="relative isolate z-0 flex min-h-full flex-1 flex-col">
-                  <FestivalDecorations />
                   <div className="relative z-[1] flex flex-1 flex-col">
+                  <FestivalDecorations />
                     <SiteHeader />
                     <LanguageSwitcher />
                     <MusicPlayer />

@@ -65,10 +65,22 @@ test("Cambodia date conversion honors the Phnom Penh midnight boundary", () => {
 
 test("fixed Gregorian festivals recur across supported and future years", () => {
   for (const year of [2026, 2027, 2028, 2029, 2030, 2042]) {
-    assert.equal(calendar.resolveFestivalEvent(day(`${year}-02-14`))?.id, "valentines-day");
-    assert.equal(calendar.resolveFestivalEvent(day(`${year}-10-31`))?.id, "halloween");
-    assert.equal(calendar.resolveFestivalEvent(day(`${year}-12-25`))?.id, "christmas");
-    assert.equal(calendar.resolveFestivalEvent(day(`${year}-01-01`))?.id, "international-new-year");
+    assert.equal(
+      calendar.resolveFestivalEvent(day(`${year}-02-14`))?.id,
+      "valentines-day",
+    );
+    assert.equal(
+      calendar.resolveFestivalEvent(day(`${year}-10-31`))?.id,
+      "halloween",
+    );
+    assert.equal(
+      calendar.resolveFestivalEvent(day(`${year}-12-25`))?.id,
+      "christmas",
+    );
+    assert.equal(
+      calendar.resolveFestivalEvent(day(`${year}-01-01`))?.id,
+      "international-new-year",
+    );
   }
 });
 
@@ -112,17 +124,15 @@ test("only verified enabled yearly schedules activate managed festivals", () => 
     null,
   );
   assert.equal(
-    calendar.resolveFestivalEvent(
-      day("2027-09-29"),
-      [managedSchedule({ enabled: false })],
-    ),
+    calendar.resolveFestivalEvent(day("2027-09-29"), [
+      managedSchedule({ enabled: false }),
+    ]),
     null,
   );
   assert.equal(
-    calendar.resolveFestivalEvent(
-      day("2027-09-29"),
-      [managedSchedule({ verification_status: "awaiting_confirmation" })],
-    ),
+    calendar.resolveFestivalEvent(day("2027-09-29"), [
+      managedSchedule({ verification_status: "awaiting_confirmation" }),
+    ]),
     null,
   );
 });
@@ -145,11 +155,36 @@ test("overlapping verified schedules use their configured priority", () => {
 });
 
 test("remaining days are measured as Cambodian calendar days", () => {
-  assert.equal(calendar.getRemainingFestivalDays("2026-12-24", "2026-12-25"), 1);
-  assert.equal(calendar.getRemainingFestivalDays("2026-12-25", "2026-12-25"), 0);
+  assert.equal(
+    calendar.getRemainingFestivalDays("2026-12-24", "2026-12-25"),
+    1,
+  );
+  assert.equal(
+    calendar.getRemainingFestivalDays("2026-12-25", "2026-12-25"),
+    0,
+  );
 });
 
 test("festival end dates use Khmer month names and digits when localized", () => {
-  assert.equal(calendar.formatFestivalEndDate("2026-12-25", "km"), "២៥ ធ្នូ ២០២៦");
-  assert.equal(calendar.formatFestivalEndDate("2026-12-25", "en"), "December 25, 2026");
+  assert.equal(
+    calendar.formatFestivalEndDate("2026-12-25", "km"),
+    "២៥ ធ្នូ ២០២៦",
+  );
+  assert.equal(
+    calendar.formatFestivalEndDate("2026-12-25", "en"),
+    "December 25, 2026",
+  );
+});
+
+test("annual celebrations follow Phnom Penh midnight and start year", () => {
+  const event = (iso) =>
+    calendar.resolveHomeEvent(new Date(iso), [], {
+      engagement: "2027-04-06",
+      wedding: "2027-12-25",
+    })?.themeId;
+  assert.equal(event("2026-12-25"), "christmas");
+  assert.equal(event("2027-12-24T16:59Z"), undefined);
+  assert.equal(event("2027-12-24T17:00Z"), "wedding");
+  assert.equal(event("2027-12-25T17:00Z"), undefined);
+  assert.equal(event("2028-04-06"), "engagement");
 });

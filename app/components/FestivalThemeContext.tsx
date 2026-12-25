@@ -12,20 +12,20 @@ import {
   DEFAULT_FESTIVAL_PREFERENCES,
   FESTIVAL_PREFERENCES_EVENT,
   FESTIVAL_PREFERENCES_KEY,
+  DISPLAY_THEMES,
   FESTIVAL_THEMES,
   getCambodiaDate,
   getCambodiaYear,
-  resolveFestivalEvent,
-  type FestivalOccurrence,
+  resolveHomeEvent,
   type FestivalScheduleRow,
-  type FestivalThemeId,
+  type DisplayThemeId,
   type ManualThemeId,
   type VisitorThemeMode,
 } from "../../config/festivalThemes";
 
 type FestivalThemeContextValue = FestivalPreferences & {
-  activeTheme: FestivalThemeId | null;
-  activeEvent: FestivalOccurrence | null;
+  activeTheme: DisplayThemeId | null;
+  activeEvent: ReturnType<typeof resolveHomeEvent>;
   currentCambodiaDate: string | null;
   awaitingConfirmation: string[];
   calendarLoading: boolean;
@@ -41,10 +41,14 @@ type FestivalPreferences = {
 };
 
 const DEFAULT_SNAPSHOT = JSON.stringify(DEFAULT_FESTIVAL_PREFERENCES);
-const FestivalThemeContext = createContext<FestivalThemeContextValue | null>(null);
+const FestivalThemeContext = createContext<FestivalThemeContextValue | null>(
+  null,
+);
 
 function getPreferenceSnapshot() {
-  return window.localStorage.getItem(FESTIVAL_PREFERENCES_KEY) ?? DEFAULT_SNAPSHOT;
+  return (
+    window.localStorage.getItem(FESTIVAL_PREFERENCES_KEY) ?? DEFAULT_SNAPSHOT
+  );
 }
 
 function getServerPreferenceSnapshot() {
@@ -53,7 +57,8 @@ function getServerPreferenceSnapshot() {
 
 function subscribeToPreferences(callback: () => void) {
   const handleStorage = (event: StorageEvent) => {
-    if (event.key === FESTIVAL_PREFERENCES_KEY || event.key === null) callback();
+    if (event.key === FESTIVAL_PREFERENCES_KEY || event.key === null)
+      callback();
   };
   window.addEventListener("storage", handleStorage);
   window.addEventListener(FESTIVAL_PREFERENCES_EVENT, callback);
@@ -77,7 +82,7 @@ function parsePreferences(value: string): FestivalPreferences {
         : "auto";
     const isKnownTheme =
       record.manualTheme === "original" ||
-      FESTIVAL_THEMES.some((theme) => theme.id === record.manualTheme);
+      DISPLAY_THEMES.some((theme) => theme.id === record.manualTheme);
 
     return {
       mode,
@@ -120,11 +125,13 @@ function persistPreferences(preferences: FestivalPreferences) {
   window.dispatchEvent(new Event(FESTIVAL_PREFERENCES_EVENT));
 }
 
+import { useStory } from "./StoryProvider";
 export function FestivalThemeProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { engagement, wedding } = useStory();
   const snapshot = useSyncExternalStore(
     subscribeToPreferences,
     getPreferenceSnapshot,
@@ -132,9 +139,15 @@ export function FestivalThemeProvider({
   );
   const preferences = useMemo(() => parsePreferences(snapshot), [snapshot]);
   const [now, setNow] = useState<number | null>(null);
-  const [calendarEvents, setCalendarEvents] = useState<FestivalScheduleRow[]>([]);
-  const [calendarYearLoaded, setCalendarYearLoaded] = useState<number | null>(null);
-  const [calendarErrorYear, setCalendarErrorYear] = useState<number | null>(null);
+  const [calendarEvents, setCalendarEvents] = useState<FestivalScheduleRow[]>(
+    [],
+  );
+  const [calendarYearLoaded, setCalendarYearLoaded] = useState<number | null>(
+    null,
+  );
+  const [calendarErrorYear, setCalendarErrorYear] = useState<number | null>(
+    null,
+  );
   const currentCambodiaDate =
     now === null ? null : getCambodiaDate(new Date(now));
   const currentYear = now === null ? null : getCambodiaYear(new Date(now));
@@ -145,7 +158,7 @@ export function FestivalThemeProvider({
 
   const activeEvent =
     preferences.mode === "auto" && now !== null
-      ? resolveFestivalEvent(new Date(now), calendarEvents)
+      ? resolveHomeEvent(new Date(now), calendarEvents, { engagement, wedding })
       : null;
   const activeTheme =
     preferences.mode === "original"
@@ -154,7 +167,7 @@ export function FestivalThemeProvider({
         ? preferences.manualTheme === "original"
           ? null
           : preferences.manualTheme
-        : activeEvent?.themeId ?? null;
+        : (activeEvent?.themeId ?? null);
 
   useEffect(() => {
     const updateTime = () => setNow(Date.now());
@@ -263,7 +276,9 @@ export function FestivalThemeProvider({
 export function useFestivalTheme() {
   const context = useContext(FestivalThemeContext);
   if (!context) {
-    throw new Error("useFestivalTheme must be used inside FestivalThemeProvider");
+    throw new Error(
+      "useFestivalTheme must be used inside FestivalThemeProvider",
+    );
   }
   return context;
 }

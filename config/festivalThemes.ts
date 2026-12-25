@@ -1,6 +1,7 @@
 export const FESTIVAL_TIME_ZONE = "Asia/Phnom_Penh";
 export const FESTIVAL_PREFERENCES_KEY = "our-memories-festival-preferences";
-export const FESTIVAL_PREFERENCES_EVENT = "our-memories-festival-preferences-change";
+export const FESTIVAL_PREFERENCES_EVENT =
+  "our-memories-festival-preferences-change";
 
 const KHMER_MONTHS = [
   "មករា",
@@ -128,7 +129,37 @@ export const FESTIVAL_THEMES: FestivalThemeDefinition[] = [
     annual: { start: "01-01", end: "01-01" },
   },
 ];
-export type ManualThemeId = FestivalThemeId | "original";
+const milestones = [
+  { id: "wedding", en: "Wedding", km: "អាពាហ៍ពិពាហ៍", icon: "💒" },
+  { id: "engagement", en: "Engagement", km: "ពិធីភ្ជាប់ពាក្យ", icon: "💍" },
+] as const;
+export const DISPLAY_THEMES = [...FESTIVAL_THEMES, ...milestones];
+export type DisplayThemeId = (typeof DISPLAY_THEMES)[number]["id"];
+export function resolveHomeEvent(
+  date: Date,
+  schedules: readonly FestivalScheduleRow[],
+  dates: Record<"engagement" | "wedding", string>,
+) {
+  const today = getCambodiaDate(date);
+  for (const { id, en, km } of milestones) {
+    const first = dates[id];
+    if (first && today >= first && today.slice(5) === first.slice(5)) {
+      return {
+        id,
+        themeId: id,
+        nameEn: en,
+        nameKm: km,
+        startDate: today,
+        endDate: today,
+        priority: 100,
+        verified: true,
+        sourceUrl: null,
+      };
+    }
+  }
+  return resolveFestivalEvent(date, schedules);
+}
+export type ManualThemeId = DisplayThemeId | "original";
 export type VisitorThemeMode = "auto" | "original" | "manual";
 
 export type FestivalPreferences = {
@@ -190,7 +221,9 @@ export function getCambodiaDate(date: Date): string {
     month: "2-digit",
     day: "2-digit",
   }).formatToParts(date);
-  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  const values = Object.fromEntries(
+    parts.map((part) => [part.type, part.value]),
+  );
   return `${values.year}-${values.month}-${values.day}`;
 }
 
@@ -246,18 +279,24 @@ export function resolveFestivalEvent(
     const override = byFestival.get(festival.id);
     if (override) {
       if (!override.enabled) return [];
-      return isWithinRange(cambodiaDate, override.start_date!, override.end_date!)
-        ? [{
-            id: festival.id,
-            themeId: override.theme_id,
-            nameEn: override.name_en,
-            nameKm: override.name_km,
-            startDate: override.start_date!,
-            endDate: override.end_date!,
-            priority: override.priority,
-            sourceUrl: override.source_url,
-            verified: true,
-          }]
+      return isWithinRange(
+        cambodiaDate,
+        override.start_date!,
+        override.end_date!,
+      )
+        ? [
+            {
+              id: festival.id,
+              themeId: override.theme_id,
+              nameEn: override.name_en,
+              nameKm: override.name_km,
+              startDate: override.start_date!,
+              endDate: override.end_date!,
+              priority: override.priority,
+              sourceUrl: override.source_url,
+              verified: true,
+            },
+          ]
         : [];
     }
 
@@ -287,12 +326,15 @@ const FIXED_CALENDAR = getFixedFestivalSchedule(2000).map((event) => ({
   priority: event.priority,
 }));
 
-const BOOTSTRAP_CALENDAR = JSON.stringify(FIXED_CALENDAR).replace(/</g, "\\u003c");
+const BOOTSTRAP_CALENDAR = JSON.stringify(FIXED_CALENDAR).replace(
+  /</g,
+  "\\u003c",
+);
 
 export const FESTIVAL_THEME_BOOTSTRAP = `(()=>{try{const key=${JSON.stringify(
   FESTIVAL_PREFERENCES_KEY,
 )};const calendar=${BOOTSTRAP_CALENDAR};const root=document.documentElement;const ids=${JSON.stringify(
-  FESTIVAL_THEMES.map((festival) => festival.id),
+  DISPLAY_THEMES.map((festival) => festival.id),
 )};let p={mode:"auto",manualTheme:"original"};const raw=localStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(v&&["auto","original","manual"].includes(v.mode)&&((v.manualTheme==="original")||ids.includes(v.manualTheme))){p={mode:v.mode,manualTheme:v.manualTheme}}}const parts=new Intl.DateTimeFormat("en",{timeZone:${JSON.stringify(
   FESTIVAL_TIME_ZONE,
 )},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const d=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;const md=d.slice(5);const active=p.mode==="original"?null:p.mode==="manual"?(p.manualTheme==="original"?null:p.manualTheme):(calendar.filter(x=>x.start<=md&&x.end>=md).sort((a,b)=>b.priority-a.priority)[0]?.id||null);root.dataset.festivalMode=p.mode;root.dataset.festivalTheme=active||"original"}catch{document.documentElement.dataset.festivalMode="auto";document.documentElement.dataset.festivalTheme="original"}})();`;

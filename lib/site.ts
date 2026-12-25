@@ -23,6 +23,8 @@ export const original = {
   portrait: aboutUsConfig.featuredPhoto,
   music: tracks.map((_, index) => index),
   musicCatalogSize: tracks.length,
+  engagement: "",
+  wedding: "",
   birthdays: ["", ""],
 };
 export type Content = typeof original;
@@ -33,9 +35,22 @@ export function parseContent(input: unknown): Content {
   let music = data.music;
   if (Array.isArray(music) && [5, 20].includes(data.musicCatalogSize ?? 5)) {
     const kept = music.filter((i) => i < 5);
-    music = kept.length ? [...kept, ...original.music.slice(5)] : original.music;
+    music = kept.length
+      ? [...kept, ...original.music.slice(5)]
+      : original.music;
   }
   const result = structuredClone(original);
+  for (const key of ["engagement", "wedding"] as const) {
+    const value = data[key] ?? "";
+    if (
+      typeof value !== "string" ||
+      (value !== "" &&
+        (!/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value) ||
+          new Date(value + "T00:00:00Z").toISOString().slice(0, 10) !== value))
+    )
+      throw Error();
+    result[key] = value;
+  }
   for (const lang of ["en", "km"] as const) {
     for (const key of Object.keys(original.en) as (keyof Content["en"])[]) {
       const value = data[lang][key].trim();

@@ -17,6 +17,8 @@ export function useStory() {
     ...data[language],
     portrait: data.portrait,
     music: data.music,
+    engagement: data.engagement,
+    wedding: data.wedding,
     birthdays: data.birthdays,
   };
 }

@@ -878,3 +878,24 @@ html[data-theme="light"] .story-hero .story-stat span {color:var(--ink)!importan
 .editor button:disabled{opacity:.55}
 .editor input{accent-color:#edc5cb}
 .editor #birthdays select {display:block;width:100%;margin-top:.5rem;background:#100d12;color:#fff7f4;border:1px solid #edc5cb50;border-radius:12px;padding:.75rem .5rem}
+
+body:has([data-stage-art]) .story-frame::before {
+ border-color:#dba654;
+ box-shadow:0 0 32px color-mix(in srgb,#dba654 30%,transparent);
+}
+
+html[data-festival-theme="engagement"] {
+  --festival-accent: #a3eaff;
+  --festival-glow: #4ca9dc38;
+  --festival-border: #96e5ff60;
+  --festival-header: #12283bf0;
+}
+html[data-festival-theme="wedding"] {
+  --festival-accent: #ffcdc0;
+  --festival-glow: #db967838;
+  --festival-border: #ffbd9860;
+  --festival-header: #351f29f0;
+}
+body:has([data-stage-art]) .story-hero {
+  --aura: var(--festival-glow);
+}
