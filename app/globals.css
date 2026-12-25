@@ -877,3 +877,4 @@ html[data-theme="light"] .story-hero .story-stat span {color:var(--ink)!importan
 .editor form button[type=submit]{background:#edc5cb;color:#321c25;border-radius:24px;padding:.85rem 1.25rem;font-weight:600;justify-self:start}
 .editor button:disabled{opacity:.55}
 .editor input{accent-color:#edc5cb}
+.editor #birthdays select {display:block;width:100%;margin-top:.5rem;background:#100d12;color:#fff7f4;border:1px solid #edc5cb50;border-radius:12px;padding:.75rem .5rem}

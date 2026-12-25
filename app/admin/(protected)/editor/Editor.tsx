@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import Dates from "./Dates";
 import Image from "next/image";
 import { useLanguage } from "../../../components/LanguageContext";
 import { tracks } from "../../../data/tracks";
@@ -184,32 +185,7 @@ export default function Editor({
               value={draft.portrait}
               update={(portrait) => setDraft({ ...draft, portrait })}
             />
-            <h3>
-              {t(
-                "Public birthdays · optional month-day",
-                "ថ្ងៃកំណើតសាធារណៈ · ខែ-ថ្ងៃ",
-              )}
-            </h3>
-            <div className="grid grid-cols-2 gap-4">
-              {draft.birthdays.map((value, i) => (
-                <label key={i}>
-                  {i ? draft[lang].second : draft[lang].first}
-                  <input
-                    value={value}
-                    placeholder="MM-DD"
-                    maxLength={5}
-                    onChange={(e) =>
-                      setDraft({
-                        ...draft,
-                        birthdays: draft.birthdays.map((v, j) =>
-                          j === i ? e.target.value : v,
-                        ),
-                      })
-                    }
-                  />
-                </label>
-              ))}
-            </div>
+            <Dates names={[draft[lang].first, draft[lang].second]} birthdays={draft.birthdays} update={(birthdays) => setDraft({ ...draft, birthdays })} />
             <h3>
               {t(
                 "Playlist · select in playback order",

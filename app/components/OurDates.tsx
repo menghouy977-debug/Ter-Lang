@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useLanguage } from "./LanguageContext";
 import { useStory } from "./StoryProvider";
+import Celebration from "./Celebration";
 import { RELATIONSHIP_START_DATE, formatStoryDate } from "../data/story";
 import { getCambodiaDate } from "../../config/festivalThemes";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
@@ -62,6 +63,15 @@ export default function OurDates() {
             const date = nextDate(today, md);
             if (!date) return null;
             const days = (Date.parse(date) - Date.parse(today)) / 86400000;
+            if (days === 0) {
+              return (
+                <Celebration
+                  key={today + "-" + i}
+                  anniversary={i === 0}
+                  name={i === 0 ? first + " & " + second : i === 1 ? first : second}
+                />
+              );
+            }
             const title =
               i === 0
                 ? en
@@ -76,11 +86,7 @@ export default function OurDates() {
                   {title} · {formatStoryDate(date, language)}
                 </p>
                 <h2 className="mt-2 font-serif text-3xl">
-                  {days === 0
-                    ? en
-                      ? "Celebrate today ♡"
-                      : "អបអរថ្ងៃនេះ ♡"
-                    : en
+                  {en
                       ? days + (days === 1 ? " day to go" : " days to go")
                       : "នៅសល់ " +
                         days.toLocaleString("km-KH-u-nu-khmr") +
