@@ -65,7 +65,17 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
       (a.name + " " + a.description).toLowerCase().includes(q);
     const list: { event: GalleryEvent | null; cards: PublicAlbumCard[] }[] = [];
     for (const event of events) {
-      const all = (event.en + " " + event.km).toLowerCase().includes(q);
+      const all = (
+        event.en +
+        " " +
+        event.km +
+        " " +
+        (event.location ?? "") +
+        " " +
+        (event.date ?? "")
+      )
+        .toLowerCase()
+        .includes(q);
       const cards: PublicAlbumCard[] = [];
       for (const id of event.albums) {
         const album = remaining.get(id);
@@ -96,6 +106,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
       <section className="mt-14 border-t border-white/10 pt-12">
         <p
           role="status"
+          data-skeleton=""
           className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-5 text-sm text-rose-100/80"
         >
           {isEnglish
@@ -139,7 +150,14 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
         groups.map(({ event, cards }, groupIndex) => (
           <div key={event?.id ?? "other"} className="mb-12 space-y-5">
             {event ? (
-              <EventBanner event={event} />
+              <>
+                <EventBanner event={event} />
+                {(event.date || event.location) && (
+                  <p>
+                    {[event.date, event.location].filter(Boolean).join(" · ")}
+                  </p>
+                )}
+              </>
             ) : events.length > 0 ? (
               <h3 className="font-serif text-3xl">
                 {isEnglish ? "Other albums" : "អាល់ប៊ុមផ្សេងទៀត"}
@@ -152,13 +170,13 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                   href={`/gallery/albums?slug=${encodeURIComponent(album.slug)}`}
                   className="group overflow-hidden rounded-[1.5rem] border border-[#d8a7b1]/15 bg-[#151218] transition duration-300 hover:-translate-y-1 hover:border-[#d8a7b1]/45"
                 >
-                  <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#d8a7b1]/20 via-[#211a22] to-[#d8b576]/10">
+                  <div className="festival-photo relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#d8a7b1]/20 via-[#211a22] to-[#d8b576]/10">
                     {album.cover && (
                       <Image
                         loading={
                           groupIndex === 0 && index === 0 ? "eager" : "lazy"
                         }
-                        src={album.cover.src}
+                        src={album.cover.src + "?thumb=1"}
                         alt={album.cover.alt}
                         fill
                         unoptimized

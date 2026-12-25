@@ -144,7 +144,7 @@ export default function AlbumViewer() {
                     >
                       <div className="relative aspect-[4/3] overflow-hidden bg-black/20">
                         <Image
-                          src={photo.src}
+                          src={photo.src+"?thumb=1"}
                           alt={photo.title}
                           fill
                           unoptimized

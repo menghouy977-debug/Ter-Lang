@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import DecorPreview from "./DecorPreview";
 import Dates from "./Dates";
 import Image from "next/image";
 import { useLanguage } from "../../../components/LanguageContext";
@@ -185,9 +186,41 @@ export default function Editor({
               value={draft.portrait}
               update={(portrait) => setDraft({ ...draft, portrait })}
             />
-            <fieldset className="grid gap-3"><legend>{t("Public celebrations · repeat every year","ពិធីសាធារណៈប្រចាំឆ្នាំ")}</legend>
-{(["engagement","wedding"] as const).map(key=><label key={key} className="flex flex-wrap items-center justify-between gap-2">{key==="engagement"?t("💍 Engagement","💍 ពិធីភ្ជាប់ពាក្យ"):t("💒 Wedding","💒 អាពាហ៍ពិពាហ៍")}<input type="date" className="rounded-lg border p-2" value={draft[key]} onChange={e=>setDraft({...draft,[key]:e.target.value})}/></label>)}</fieldset>
-            <Dates names={[draft[lang].first, draft[lang].second]} birthdays={draft.birthdays} update={(birthdays) => setDraft({ ...draft, birthdays })} />
+            <fieldset className="grid gap-3">
+              <legend>
+                {t(
+                  "Public celebrations · repeat every year",
+                  "ពិធីសាធារណៈប្រចាំឆ្នាំ",
+                )}
+              </legend>
+              {(["engagement", "wedding"] as const).map((key) => (
+                <label
+                  key={key}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                >
+                  {key === "engagement"
+                    ? t("💍 Engagement", "💍 ពិធីភ្ជាប់ពាក្យ")
+                    : t("💒 Wedding", "💒 អាពាហ៍ពិពាហ៍")}
+                  <input
+                    type="date"
+                    className="rounded-lg border p-2"
+                    value={draft[key]}
+                    onChange={(e) =>
+                      setDraft({ ...draft, [key]: e.target.value })
+                    }
+                  />
+                </label>
+              ))}
+            </fieldset>
+            <DecorPreview
+              draft={draft}
+              update={(decor) => setDraft({ ...draft, decor })}
+            />
+            <Dates
+              names={[draft[lang].first, draft[lang].second]}
+              birthdays={draft.birthdays}
+              update={(birthdays) => setDraft({ ...draft, birthdays })}
+            />
             <h3>
               {t(
                 "Playlist · select in playback order",

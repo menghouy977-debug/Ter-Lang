@@ -287,6 +287,22 @@ export default function Organizer({
                 {t("Edit names and emoji", "កែឈ្មោះ និងរូបអារម្មណ៍")}
               </summary>
               <div className={css.row}>
+                <label>
+                  {t("Event date", "កាលបរិច្ឆេទ")}
+                  <input
+                    type="date"
+                    value={event.date ?? ""}
+                    onChange={(e) => patch(event, { date: e.target.value })}
+                  />
+                </label>
+                <label>
+                  {t("Public location", "ទីតាំងសាធារណៈ")}
+                  <input
+                    maxLength={120}
+                    value={event.location ?? ""}
+                    onChange={(e) => patch(event, { location: e.target.value })}
+                  />
+                </label>
                 {(["emoji", "km", "en"] as const).map((k) => (
                   <label key={k}>
                     {k === "emoji" ? "Emoji" : k === "km" ? "ខ្មែរ" : "English"}
@@ -317,7 +333,22 @@ export default function Organizer({
             {event.albums.map((id, i) => {
               const album = byId.get(id);
               return (
-                <div key={id} className={css.row}>
+                <div
+                  key={id}
+                  draggable
+                  onDragStart={(e) => e.dataTransfer.setData("text/plain", id)}
+                  onDragOver={(e) => e.preventDefault()}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    const from = event.albums.indexOf(
+                      e.dataTransfer.getData("text/plain"),
+                    );
+                    if (from >= 0)
+                      patch(event, { albums: moveTo(event.albums, from, i) });
+                  }}
+                  className={css.row}
+                >
+                  ↕
                   <strong>
                     {album?.name ?? albumName}{" "}
                     {album?.visibility === "private" ? "🔒" : ""}

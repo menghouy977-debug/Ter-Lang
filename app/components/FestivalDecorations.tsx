@@ -55,16 +55,18 @@ export default function FestivalDecorations() {
 
   return (
     <>
-      <FestivalStage key={activeTheme} theme={activeTheme} />
+      <FestivalStage key={activeTheme} theme={activeTheme} title={title} />
       <div
         className={`festival-ribbon ${atPageTop ? "" : "festival-ribbon--hidden"}`}
         aria-hidden={!atPageTop}
         data-calendar-unavailable={calendarError}
         data-current-date={currentCambodiaDate ?? undefined}
       >
-        {activeTheme !== "wedding" && activeTheme !== "engagement" && activeTheme !== "chinese-new-year" && (
-          <FestivalArtwork theme={activeTheme} />
-        )}
+        {activeTheme !== "wedding" &&
+          activeTheme !== "engagement" &&
+          activeTheme !== "chinese-new-year" && (
+            <FestivalArtwork theme={activeTheme} />
+          )}
         <div className="festival-ribbon-label" role="status" aria-live="polite">
           <span className="festival-ribbon-title">
             {preview

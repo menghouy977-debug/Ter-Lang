@@ -19,3 +19,36 @@ export async function saveEvents(input: GalleryEvent[]) {
   revalidatePath("/gallery");
   return true;
 }
+
+import { readFileData, writeFileData } from "../../lib/privateData";
+const valid = (id: string) =>
+  typeof id === "string" && /^[0-9a-f-]{36}$/.test(id);
+export async function readOrder(album: string) {
+  await requireAdmin();
+  if (!valid(album)) throw Error();
+  return readFileData<string[]>("order-" + album + ".json", []);
+}
+export async function saveOrder(album: string, ids: string[]) {
+  const { supabase } = await requireAdmin();
+  if (
+    !valid(album) ||
+    !Array.isArray(ids) ||
+    !ids.length ||
+    !ids.every(valid) ||
+    ids.length !== new Set(ids).size
+  )
+    return false;
+  const { data, error } = await supabase
+    .from("memory_photos")
+    .select("id")
+    .eq("album_id", album)
+    .eq("status", "ready");
+  if (
+    error ||
+    data.length !== ids.length ||
+    data.some((p) => !ids.includes(p.id))
+  )
+    return false;
+  await writeFileData("order-" + album + ".json", ids);
+  return true;
+}

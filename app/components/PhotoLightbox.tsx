@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { useFavorites } from "./favorites";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
@@ -15,24 +16,44 @@ export type LightboxPhoto = {
 export default function PhotoLightbox({
   photos,
   initialIndex = 0,
+  autoStart = false,
   open,
   onClose,
 }: {
   photos: LightboxPhoto[];
   initialIndex?: number;
+  autoStart?: boolean;
   open: boolean;
   onClose: () => void;
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const { saved, toggle } = useFavorites();
   const [index, setIndex] = useState(initialIndex);
-  const [playing, setPlaying] = useState(false);
+  const [playing, setPlaying] = useState(autoStart);
   const [zoom, setZoom] = useState(false);
   useEffect(() => {
     if (!open || !playing || photos.length < 2) return;
+    const audio = document.querySelector<HTMLAudioElement>(
+      ".music-player-shell audio",
+    );
+    let start = audio?.currentTime ?? 0,
+      wall = performance.now();
     const timer = setInterval(() => {
-      if (!document.hidden) setIndex((i) => (i + 1) % photos.length);
-    }, 4500);
+      const now = performance.now();
+      if (document.hidden) {
+        wall = now;
+        start = audio?.currentTime ?? 0;
+        return;
+      }
+      if (audio && !audio.paused) {
+        if (audio.currentTime < start) start = audio.currentTime;
+        if (audio.currentTime - start < 5) return;
+        start = audio.currentTime;
+      } else if (now - wall < 5000) return;
+      wall = now;
+      setIndex((i) => (i + 1) % photos.length);
+    }, 200);
     return () => clearInterval(timer);
   }, [open, playing, photos.length]);
   const dialog = useRef<HTMLDivElement>(null);
@@ -103,9 +124,32 @@ export default function PhotoLightbox({
         </button>
 
         <div
-          className="absolute left-4 top-5 flex gap-2 text-sm text-white"
+          className="absolute left-2 right-16 top-5 flex flex-wrap gap-1 text-sm text-white [&_button]:px-2 sm:[&_button]:px-4"
           onClick={(e) => e.stopPropagation()}
         >
+          <button
+            className="rounded-full border border-white/30 px-3"
+            aria-label={isEnglish ? "Play or pause music" : "ចាក់ឬផ្អាកតន្ត្រី"}
+            onClick={() => {
+              const a = document.querySelector<HTMLAudioElement>(
+                ".music-player-shell audio",
+              );
+              if (a) {
+                if (a.paused) void a.play().catch(() => {});
+                else a.pause();
+              }
+            }}
+          >
+            ♫
+          </button>
+          <button
+            aria-pressed={saved.has(photo.src)}
+            aria-label={isEnglish ? "Favorite" : "ចំណូលចិត្ត"}
+            className="rounded-full border border-white/30"
+            onClick={() => toggle(photo.src)}
+          >
+            {saved.has(photo.src) ? "♥" : "♡"}
+          </button>
           {photos.length > 1 && (
             <button
               className="rounded-full border border-white/30 px-4 py-2"
@@ -158,6 +202,8 @@ export default function PhotoLightbox({
           }}
         >
           <Image
+            key={photo.src}
+            data-cinema={playing ? "yes" : undefined}
             style={
               zoom
                 ? {

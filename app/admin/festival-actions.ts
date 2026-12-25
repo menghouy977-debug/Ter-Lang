@@ -1,12 +1,16 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { changeCalendar } from "../../lib/festivals/store";
 import { requireAdmin } from "../../lib/supabase/admin";
 import type {
   FestivalCalendarEvent,
   FestivalVerificationStatus,
 } from "../../lib/supabase/database.types";
-import { listAdminFestivalSchedules, isFestivalThemeId } from "../../lib/festivals/admin";
+import {
+  listAdminFestivalSchedules,
+  isFestivalThemeId,
+} from "../../lib/festivals/admin";
 import type { FestivalThemeId } from "../../config/festivalThemes";
 
 type FestivalActionResult<T = undefined> =
@@ -44,7 +48,10 @@ type ValidatedSchedule = {
 function isValidDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(`${value}T00:00:00.000Z`);
-  return !Number.isNaN(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === value;
+  return (
+    !Number.isNaN(parsed.valueOf()) &&
+    parsed.toISOString().slice(0, 10) === value
+  );
 }
 
 function validHttpsUrl(value: string | null): value is string {
@@ -134,7 +141,10 @@ function validateScheduleInput(
     };
   }
   if (enabled && (startDate === null || endDate === null)) {
-    return { ok: false, error: "Dates are required before enabling a festival." };
+    return {
+      ok: false,
+      error: "Dates are required before enabling a festival.",
+    };
   }
   if (
     enabled &&
@@ -144,7 +154,8 @@ function validateScheduleInput(
   ) {
     return {
       ok: false,
-      error: "Verify the dates, provide an HTTPS source, and confirm publishing.",
+      error:
+        "Verify the dates, provide an HTTPS source, and confirm publishing.",
     };
   }
 
@@ -196,9 +207,7 @@ function formatImportRecord(
 
 function validateImportRows(
   rows: unknown,
-):
-  | { ok: true; schedules: ValidatedSchedule[] }
-  | { ok: false; error: string } {
+): { ok: true; schedules: ValidatedSchedule[] } | { ok: false; error: string } {
   if (!Array.isArray(rows) || rows.length < 1 || rows.length > 50) {
     return {
       ok: false,
@@ -210,7 +219,7 @@ function validateImportRows(
   for (const row of rows) {
     const validated = validateScheduleInput({
       ...(typeof row === "object" && row !== null
-        ? row as Record<string, unknown>
+        ? (row as Record<string, unknown>)
         : {}),
       verificationStatus: "verified",
       enabled: true,
@@ -268,7 +277,10 @@ export async function importFestivalSchedules(
 ): Promise<FestivalActionResult> {
   const { supabase, user } = await requireAdmin();
   if (!confirmPublish) {
-    return { ok: false, error: "Confirm the verified schedule import before publishing." };
+    return {
+      ok: false,
+      error: "Confirm the verified schedule import before publishing.",
+    };
   }
   const validatedImport = validateImportRows(rows);
   if (!validatedImport.ok) return validatedImport;
@@ -280,6 +292,7 @@ export async function importFestivalSchedules(
   const { error } = await supabase
     .from("festival_calendar_events")
     .upsert(records, { onConflict: "festival_id,applicable_year" });
+  if (error?.code === "PGRST205") return changeCalendar(records);
   if (error) {
     console.error("Could not import verified festival schedules.", error);
     return { ok: false, error: "Unable to import the festival schedules." };
@@ -303,16 +316,27 @@ export async function saveFestivalSchedule(
     .eq("festival_id", schedule.festivalId)
     .eq("applicable_year", schedule.year)
     .maybeSingle();
+  if (lookupError?.code === "PGRST205")
+    return changeCalendar([
+      formatImportRecord(schedule, user.id, new Date().toISOString()),
+    ]);
   if (lookupError) {
-    console.error("Could not load festival schedule before saving.", lookupError);
+    console.error(
+      "Could not load festival schedule before saving.",
+      lookupError,
+    );
     return { ok: false, error: "The festival schedule could not be loaded." };
   }
 
   const verifiedAt =
     schedule.enabled && schedule.verificationStatus === "verified"
       ? new Date().toISOString()
-      : existing?.last_verified_at ?? null;
-  const record = formatImportRecord(schedule, user.id, new Date().toISOString());
+      : (existing?.last_verified_at ?? null);
+  const record = formatImportRecord(
+    schedule,
+    user.id,
+    new Date().toISOString(),
+  );
   record.last_verified_at = verifiedAt;
   const { error } = await supabase
     .from("festival_calendar_events")
@@ -345,6 +369,7 @@ export async function clearFestivalSchedule(
     .delete()
     .eq("festival_id", festivalId)
     .eq("applicable_year", year);
+  if (error?.code === "PGRST205") return changeCalendar([], [festivalId, year]);
   if (error) {
     console.error("Could not clear festival calendar override.", error);
     return { ok: false, error: "Unable to restore the default schedule." };

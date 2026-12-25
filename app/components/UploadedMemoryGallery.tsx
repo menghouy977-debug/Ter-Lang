@@ -1,4 +1,5 @@
 "use client";
+import { useFavorites } from "./favorites";
 
 import Image from "next/image";
 import { useState } from "react";
@@ -12,9 +13,13 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const { photos, loading, error } = usePublicMemoryPhotos();
+  const [snapshot, saveSnapshot] = useState<LightboxPhoto[]>([]);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const normalizedQuery = query.trim().toLocaleLowerCase();
+  const { saved, toggle } = useFavorites();
+  const [favorites, setFavorites] = useState(false);
+  const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
   const [album, setAlbum] = useState("");
   const [date, setDate] = useState("");
@@ -27,6 +32,8 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
   const albums = new Map(photos.map((p) => [p.albumSlug, p.albumName]));
   const visiblePhotos = photos.filter(
     (photo) =>
+      (!favorites || saved.has(photo.src)) &&
+      (!month || photo.memoryDate?.slice(5, 7) === month) &&
       (!year || photo.memoryDate?.startsWith(year)) &&
       (!date || photo.memoryDate === date) &&
       (!album || album === photo.albumSlug) &&
@@ -77,6 +84,30 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
             ))}
           </select>
           <select
+            aria-label={isEnglish ? "Month" : "ខែ"}
+            value={month}
+            onChange={(e) => {
+              setMonth(e.target.value);
+              setDate("");
+              setLimit(12);
+            }}
+          >
+            <option value="">{isEnglish ? "All months" : "គ្រប់ខែ"}</option>
+            {Array.from({ length: 12 }, (_, i) => (
+              <option key={i} value={String(i + 1).padStart(2, "0")}>
+                {new Date(2024, i, 1).toLocaleString(isEnglish ? "en" : "km", {
+                  month: "long",
+                })}
+              </option>
+            ))}
+          </select>
+          <button
+            aria-pressed={favorites}
+            onClick={() => setFavorites(!favorites)}
+          >
+            {favorites ? "♥" : "♡"} {isEnglish ? "Favorites" : "ចំណូលចិត្ត"}
+          </button>
+          <select
             aria-label={isEnglish ? "Album" : "អាល់ប៊ុម"}
             value={album}
             onChange={(e) => {
@@ -98,16 +129,19 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
             type="date"
             value={date}
             onChange={(e) => {
+              setMonth("");
               setDate(e.target.value);
               setYear("");
               setLimit(12);
             }}
           />
-          {(date || year || album) && (
+          {(date || year || album || favorites || month) && (
             <button
               onClick={() => {
                 setDate("");
                 setYear("");
+                setFavorites(false);
+                setMonth("");
                 setAlbum("");
               }}
             >
@@ -118,6 +152,7 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
       )}
       {loading && (
         <p
+          data-skeleton=""
           role="status"
           className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-sm text-slate-300"
         >
@@ -156,15 +191,16 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
               <button
                 type="button"
                 onClick={() => {
+                  saveSnapshot(lightboxPhotos);
                   setIndex(photoIndex);
                   setOpen(true);
                 }}
                 aria-label={`${isEnglish ? "Open photo" : "បើករូបថត"}: ${photo.title}`}
                 className="block w-full text-left"
               >
-                <div className="relative aspect-[4/3] overflow-hidden bg-[#171319]">
+                <div className="festival-photo relative aspect-[4/3] overflow-hidden bg-[#171319]">
                   <Image
-                    src={photo.src}
+                    src={photo.src + "?thumb=1"}
                     alt={photo.title}
                     fill
                     unoptimized
@@ -175,6 +211,14 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
                 </div>
               </button>
               <div className="p-5">
+                <button
+                  className="float-right size-11 text-2xl"
+                  aria-label={isEnglish ? "Favorite" : "ចំណូលចិត្ត"}
+                  aria-pressed={saved.has(photo.src)}
+                  onClick={() => toggle(photo.src)}
+                >
+                  {saved.has(photo.src) ? "♥" : "♡"}
+                </button>
                 <h3 className="font-serif text-xl text-[#f8f5f0]">
                   {photo.title}
                 </h3>
@@ -205,7 +249,7 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
       {open && (
         <PhotoLightbox
           key={`${open}-${index}-${lightboxPhotos.length}`}
-          photos={lightboxPhotos}
+          photos={snapshot}
           initialIndex={index}
           open={open}
           onClose={() => setOpen(false)}

@@ -141,11 +141,23 @@ const chineseNewYear = {
 } as const;
 // ICU versions disagree on some lunar dates, including 2027 and 2030.
 const lunarDates = [
-  "2025-01-29", "2026-02-17", "2027-02-06", "2028-01-26",
-  "2029-02-13", "2030-02-03", "2031-01-23", "2032-02-11",
-  "2033-01-31", "2034-02-19", "2035-02-08",
+  "2025-01-29",
+  "2026-02-17",
+  "2027-02-06",
+  "2028-01-26",
+  "2029-02-13",
+  "2030-02-03",
+  "2031-01-23",
+  "2032-02-11",
+  "2033-01-31",
+  "2034-02-19",
+  "2035-02-08",
 ];
-export const DISPLAY_THEMES = [...FESTIVAL_THEMES, chineseNewYear, ...milestones];
+export const DISPLAY_THEMES = [
+  ...FESTIVAL_THEMES,
+  chineseNewYear,
+  ...milestones,
+];
 export type DisplayThemeId = (typeof DISPLAY_THEMES)[number]["id"];
 export function resolveHomeEvent(
   date: Date,
@@ -183,6 +195,52 @@ export function resolveHomeEvent(
     };
   }
   return resolveFestivalEvent(date, schedules);
+}
+export function scheduledTheme(
+  date: Date,
+  schedules: readonly FestivalScheduleRow[],
+  story: {
+    engagement: string;
+    wedding: string;
+    decor: { before: number; after: number };
+  },
+) {
+  const current = resolveHomeEvent(date, schedules, story);
+  if (current)
+    return story.decor.after
+      ? {
+          ...current,
+          endDate: new Date(
+            Date.parse(current.endDate) + story.decor.after * 86400000,
+          )
+            .toISOString()
+            .slice(0, 10),
+        }
+      : current;
+  for (
+    let delta = 1;
+    delta <= Math.max(story.decor.before, story.decor.after);
+    delta++
+  ) {
+    for (const shift of [delta, -delta]) {
+      if (shift > story.decor.before || -shift > story.decor.after) continue;
+      const match = resolveHomeEvent(
+        new Date(+date + shift * 86400000),
+        schedules,
+        story,
+      );
+      if (match)
+        return {
+          ...match,
+          endDate: new Date(
+            Date.parse(match.endDate) + story.decor.after * 86400000,
+          )
+            .toISOString()
+            .slice(0, 10),
+        };
+    }
+  }
+  return null;
 }
 export type ManualThemeId = DisplayThemeId | "original";
 export type VisitorThemeMode = "auto" | "original" | "manual";

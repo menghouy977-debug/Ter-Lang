@@ -1,4 +1,5 @@
 "use client";
+import PhotoOrder from "./PhotoOrder";
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -65,14 +66,11 @@ export default function AlbumManagement({
     router.refresh();
   }
 
-  async function moveAlbum(index: number, direction: -1 | 1) {
+  async function moveAlbum(index: number, direction: number) {
     const destination = index + direction;
     if (destination < 0 || destination >= albums.length || busy) return;
     const orderedIds = albums.map((album) => album.id);
-    [orderedIds[index], orderedIds[destination]] = [
-      orderedIds[destination],
-      orderedIds[index],
-    ];
+    orderedIds.splice(destination,0,...orderedIds.splice(index,1));
     setBusy(true);
     setError("");
     const result = await reorderAlbums(orderedIds);
@@ -173,8 +171,13 @@ export default function AlbumManagement({
       ) : (
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           {albums.map((album, index) => (
-            <AlbumEditor
-              key={album.id}
+            <div key={album.id} onDragOver={e=>{if(e.dataTransfer.types.includes("application/x-memory-album"))e.preventDefault()}} onDrop={e=>{
+ const id=e.dataTransfer.getData("application/x-memory-album");
+ const source=albums.findIndex(a=>a.id===id)
+ if(source>=0&&source!==index){e.preventDefault();void moveAlbum(source,index-source)}
+ }}>
+ <div className="cursor-grab px-2 py-3 text-sm" draggable onDragStart={e=>e.dataTransfer.setData("application/x-memory-album",album.id)}>⠿ {isEnglish?"Drag to reorder albums":"អូសដើម្បីតម្រៀបអាល់ប៊ុម"} · {index+1}</div>
+ <AlbumEditor
               album={album}
               photos={photos.filter((photo) => photo.album_id === album.id)}
               position={index}
@@ -183,7 +186,7 @@ export default function AlbumManagement({
               isEnglish={isEnglish}
               onReorder={moveAlbum}
               onChanged={() => router.refresh()}
-            />
+            /></div>
           ))}
         </div>
       )}
@@ -522,7 +525,7 @@ function AlbumEditor({
           </span>
         </div>
       )}
-      <div className="space-y-4 p-4 sm:p-5">
+      <div className="space-y-4 p-4 sm:p-5">{readyPhotos.length>1&&<PhotoOrder key={readyPhotos.map(p=>p.id).join()} album={album.id} photos={readyPhotos} en={isEnglish}/>}
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="space-y-1.5 text-xs text-slate-400">
             <span>{isEnglish ? "Album name" : "ឈ្មោះអាល់ប៊ុម"}</span>

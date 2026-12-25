@@ -1,3 +1,7 @@
+import {
+  storedCalendar,
+  withPublishedDates,
+} from "../../../lib/festivals/store";
 import { createClient } from "@supabase/supabase-js";
 import { getPublicSupabaseConfig } from "../../../lib/supabase/env";
 import type { Database } from "../../../lib/supabase/database.types";
@@ -22,13 +26,11 @@ export async function GET(request: Request) {
   });
   const { data, error } = await supabase
     .from("festival_calendar_events")
-    .select(
-      "id, festival_id, name_en, name_km, start_date, end_date, applicable_year, source_url, verification_status, last_verified_at, theme_id, priority, enabled",
-    )
+    .select("*")
     .eq("applicable_year", year)
     .eq("verification_status", "verified");
 
-  if (error) {
+  if (error && error.code !== "PGRST205") {
     console.error("Could not load public festival calendar.", error);
     return Response.json(
       { error: "Festival calendar is temporarily unavailable." },
@@ -36,8 +38,28 @@ export async function GET(request: Request) {
     );
   }
 
+  const rows = data ?? (await storedCalendar(year).catch(() => null));
+  if (!rows)
+    return Response.json({ error: "Calendar unavailable" }, { status: 503 });
+  const events = withPublishedDates(year, rows)
+    .filter((r) => r.verification_status === "verified")
+    .map((r) => ({
+      id: r.id,
+      festival_id: r.festival_id,
+      theme_id: r.theme_id,
+      name_en: r.name_en,
+      name_km: r.name_km,
+      applicable_year: r.applicable_year,
+      start_date: r.start_date,
+      end_date: r.end_date,
+      source_url: r.source_url,
+      priority: r.priority,
+      verification_status: r.verification_status,
+      last_verified_at: r.last_verified_at,
+      enabled: r.enabled,
+    }));
   return Response.json(
-    { events: data },
+    { events, source: data ? "database" : "storage" },
     { headers: { "Cache-Control": "no-store" } },
   );
 }

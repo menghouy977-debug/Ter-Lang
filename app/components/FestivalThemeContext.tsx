@@ -16,7 +16,7 @@ import {
   FESTIVAL_THEMES,
   getCambodiaDate,
   getCambodiaYear,
-  resolveHomeEvent,
+  scheduledTheme,
   type FestivalScheduleRow,
   type DisplayThemeId,
   type ManualThemeId,
@@ -25,7 +25,7 @@ import {
 
 type FestivalThemeContextValue = FestivalPreferences & {
   activeTheme: DisplayThemeId | null;
-  activeEvent: ReturnType<typeof resolveHomeEvent>;
+  activeEvent: ReturnType<typeof scheduledTheme>;
   currentCambodiaDate: string | null;
   awaitingConfirmation: string[];
   calendarLoading: boolean;
@@ -131,7 +131,7 @@ export function FestivalThemeProvider({
 }: {
   children: React.ReactNode;
 }) {
-  const { engagement, wedding } = useStory();
+  const { engagement, wedding, decor } = useStory();
   const snapshot = useSyncExternalStore(
     subscribeToPreferences,
     getPreferenceSnapshot,
@@ -158,7 +158,11 @@ export function FestivalThemeProvider({
 
   const activeEvent =
     preferences.mode === "auto" && now !== null
-      ? resolveHomeEvent(new Date(now), calendarEvents, { engagement, wedding })
+      ? scheduledTheme(new Date(now), calendarEvents, {
+          engagement,
+          wedding,
+          decor,
+        })
       : null;
   const activeTheme =
     preferences.mode === "original"
@@ -170,17 +174,29 @@ export function FestivalThemeProvider({
         : (activeEvent?.themeId ?? null);
 
   useEffect(() => {
-    const updateTime = () => setNow(Date.now());
+    const updateTime = () => {
+      document.documentElement.toggleAttribute(
+        "data-tab-hidden",
+        document.hidden,
+      );
+      setNow(Date.now());
+    };
+    document.addEventListener("visibilitychange", updateTime);
     updateTime();
     const timer = window.setInterval(updateTime, 60_000);
-    return () => window.clearInterval(timer);
+    return () => {
+      document.removeEventListener("visibilitychange", updateTime);
+      window.clearInterval(timer);
+    };
   }, []);
 
   useEffect(() => {
     if (currentYear === null) return;
     let active = true;
 
+    let sequence = 0;
     async function loadCalendar() {
+      const request = ++sequence;
       try {
         const response = await fetch(
           `/api/festival-calendar?year=${currentYear}`,
@@ -196,24 +212,29 @@ export function FestivalThemeProvider({
         ) {
           throw new Error("Festival calendar response was invalid.");
         }
-        if (!active) return;
+        if (!active || request !== sequence) return;
         setCalendarEvents((result as { events: FestivalScheduleRow[] }).events);
         setCalendarErrorYear(null);
       } catch {
-        if (!active) return;
-        setCalendarEvents([]);
+        if (!active || request !== sequence) return;
+        // Retain the last successfully verified schedule during transient failures.
         setCalendarErrorYear(currentYear);
       } finally {
-        if (active) setCalendarYearLoaded(currentYear);
+        if (active && request === sequence) setCalendarYearLoaded(currentYear);
       }
     }
 
     void loadCalendar();
+    const wake = () => {
+      if (!document.hidden) void loadCalendar();
+    };
+    document.addEventListener("visibilitychange", wake);
     const refresh = window.setInterval(() => {
-      void loadCalendar();
+      wake();
     }, 5 * 60_000);
     return () => {
       active = false;
+      document.removeEventListener("visibilitychange", wake);
       window.clearInterval(refresh);
     };
   }, [currentYear]);

@@ -4,12 +4,6 @@
   z-index: 9;
   overflow: hidden;
   pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--shade) 17%, transparent),
-    transparent 12% 88%,
-    color-mix(in srgb, var(--shade) 17%, transparent)
-  );
 }
 .side {
   position: absolute;
@@ -144,4 +138,202 @@
 }
 :global(body:has(.welcome-overlay, .photo-lightbox)) .stage {
   visibility: hidden;
+}
+
+.stage {
+  background:
+    radial-gradient(
+      ellipse at var(--origin, 0%) 15%,
+      color-mix(in srgb, var(--fest) 15%, transparent),
+      transparent 38%
+    ),
+    radial-gradient(
+      ellipse at 95% 96%,
+      color-mix(in srgb, var(--shade) 24%, transparent),
+      transparent 36%
+    ),
+    linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--shade) 14%, transparent),
+      transparent 12% 88%,
+      color-mix(in srgb, var(--shade) 14%, transparent)
+    );
+}
+.stage:is(
+    [data-stage-art="christmas"],
+    [data-stage-art="water-festival"],
+    [data-stage-art="meak-bochea"]
+  ) {
+  --origin: 76%;
+}
+.stage:is(
+    [data-stage-art="halloween"],
+    [data-stage-art="international-new-year"]
+  ) {
+  --origin: 50%;
+}
+.stage[data-sample] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+.stage[data-sample] .crown {
+  width: 110px;
+  top: 0;
+}
+.stage[data-sample] .spray {
+  width: 68px;
+  bottom: 0;
+}
+.stage[data-level="light"] :is(.spray, .turn, .pulse) {
+  animation: none;
+  filter: none;
+}
+.stage[data-level="light"] .spray {
+  display: none;
+}
+.stage[data-level="full"] .crown {
+  filter: drop-shadow(0 0 10px var(--fest));
+}
+.arrival {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  padding: 10%;
+  font: clamp(2rem, 6vw, 5rem) / 1.6 serif;
+  color: #fff4df;
+  text-shadow: 0 0 32px var(--fest);
+  background: radial-gradient(ellipse, #160f18ee, transparent 85%);
+  animation: appear 2.25s both;
+}
+.arrival span {
+  font-size: 0.55em;
+  color: var(--fest);
+}
+@keyframes appear {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  10%,
+  76% {
+    opacity: 1;
+  }
+  from {
+    transform: scale(0.9);
+  }
+  to {
+    transform: scale(1.06);
+  }
+}
+@media (max-width: 540px) {
+  .stage:not([data-level="full"]) i:nth-child(3n) {
+    display: none;
+  }
+  .crown {
+    left: -5px;
+  }
+  .stage:not([data-level="full"]) .spray {
+    opacity: 0.65;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .arrival {
+    display: none;
+  }
+}
+
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: 0.14;
+  background: var(--scene);
+  mask-image: linear-gradient(90deg, #000, transparent 24% 76%, #000);
+}
+.stage[data-stage-art="water-festival"] {
+  --scene: repeating-radial-gradient(
+    ellipse at 50% 120%,
+    transparent 0 24px,
+    var(--fest) 25px,
+    transparent 27px 40px
+  );
+}
+.stage[data-stage-art="christmas"] {
+  --scene:
+    radial-gradient(ellipse at top left, #36deb8, transparent 45%),
+    radial-gradient(ellipse at top right, #ff6378, transparent 40%);
+}
+.stage[data-stage-art="halloween"] {
+  --scene: repeating-conic-gradient(
+    at top left,
+    #ffc399 0deg 1deg,
+    transparent 1deg 14deg
+  );
+}
+.stage[data-stage-art="chinese-new-year"] {
+  --scene: repeating-radial-gradient(
+    circle at right center,
+    transparent 0 23px,
+    #ffc44d 24px 25px,
+    transparent 26px 34px
+  );
+}
+.stage[data-stage-art="khmer-new-year"] {
+  --scene:
+    repeating-linear-gradient(
+      45deg,
+      transparent 0 27px,
+      #e5c170 28px,
+      transparent 29px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      transparent 0 27px,
+      #ffe3a7 28px,
+      transparent 29px
+    );
+}
+.stage[data-stage-art="wedding"] {
+  --scene: radial-gradient(ellipse at 50% 110%, #fff, transparent 70%);
+}
+.stage[data-stage-art="engagement"] {
+  --scene: conic-gradient(
+    from 45deg at 50% 0%,
+    #fff,
+    transparent,
+    #baeaff,
+    transparent,
+    #fff
+  );
+}
+.stage[data-stage-art="valentines-day"] {
+  --scene: radial-gradient(circle at 90% 50%, #ffa9ce, transparent 32%);
+}
+.stage[data-stage-art="royal-ploughing-ceremony"] {
+  --scene: linear-gradient(0deg, #d8c669, transparent 35%);
+}
+.stage[data-stage-art="visak-bochea"] {
+  --scene: repeating-conic-gradient(
+    at 50% 80%,
+    #ffd249,
+    transparent 8deg,
+    #ffd249 16deg
+  );
+}
+.stage[data-stage-art="meak-bochea"] {
+  --scene: radial-gradient(circle at 6% 30%, #e7d4ff, transparent 25%);
+}
+.stage[data-stage-art="pchum-ben"] {
+  --scene: radial-gradient(ellipse at bottom left, #ff9139, transparent 50%);
+}
+.stage[data-stage-art="international-new-year"] {
+  --scene: repeating-conic-gradient(
+    at 95% 23%,
+    transparent 0 11deg,
+    #ffda70 12deg,
+    transparent 13deg
+  );
 }

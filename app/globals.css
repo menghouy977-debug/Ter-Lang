@@ -905,3 +905,17 @@ html[data-festival-theme="wedding"] {
 body:has([data-stage-art]) .story-hero {
   --aura: var(--festival-glow);
 }
+
+html[data-tab-hidden] *,html[data-tab-hidden] *::before,html[data-tab-hidden] *::after{animation-play-state:paused!important}
+body:has(#festival-theme-settings) :is(.language-switcher,.music-player-shell){visibility:hidden}
+body:has([data-stage-art]) :is(.story-frame,.festival-photo)::after{content:"✿";position:absolute;right:5%;bottom:6%;color:#ffda9b;font-size:clamp(1.5rem,3vw,3.25rem);line-height:1;pointer-events:none;text-shadow:0 1px 6px #450f23;animation:unfold 1.6s both}
+@keyframes unfold{from{transform:rotate(-100deg) scale(0)}to{transform:rotate(10deg) scale(1)}}
+@media(prefers-reduced-motion:reduce){body:has([data-stage-art]) :is(.story-frame,.festival-photo)::after{animation:none}}
+
+[data-skeleton]{min-height:10rem;background:linear-gradient(110deg,#a6788010 15%,#efd1a827 40%,#a6788010 60%) 0 0/220% 100%}
+@media(prefers-reduced-motion:no-preference){
+[data-skeleton]{animation:sweep 1.5s infinite}
+@keyframes sweep{to{background-position:-180% 0}}
+[data-cinema=yes]{animation:cinema 5s ease-out both}
+@keyframes cinema{from{opacity:.2;transform:scale(.97)}15%{opacity:1}to{transform:scale(1.02)}}
+}

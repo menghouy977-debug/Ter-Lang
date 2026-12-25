@@ -45,7 +45,10 @@ export default function OurDates() {
   }, [today]);
   const dates = [RELATIONSHIP_START_DATE.slice(5), ...birthdays];
   return (
-    <section id="our-dates" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10">
+    <section
+      id="our-dates"
+      className="mx-auto max-w-7xl px-5 py-12 sm:px-8 lg:px-10"
+    >
       <div className="date-ribbon">
         {today &&
           dates.map((md, i) => {
@@ -59,7 +62,9 @@ export default function OurDates() {
                   key={today + "-" + i}
                   date={date}
                   anniversary={i === 0}
-                  name={i === 0 ? first + " & " + second : i === 1 ? first : second}
+                  name={
+                    i === 0 ? first + " & " + second : i === 1 ? first : second
+                  }
                 />
               );
             }
@@ -74,18 +79,24 @@ export default function OurDates() {
             return (
               <div key={i}>
                 <p className="text-sm">
-                  {title} · {i === 0 ? celebrationDate(date) : formatStoryDate(date, language)}
+                  {title} ·{" "}
+                  {i === 0
+                    ? celebrationDate(date)
+                    : formatStoryDate(date, language)}
                 </p>
                 <h2 className="mt-2 font-serif text-3xl">
                   {en
-                      ? days + (days === 1 ? " day to go" : " days to go")
-                      : "នៅសល់ " +
-                        days.toLocaleString("km-KH-u-nu-khmr") +
-                        " ថ្ងៃ"}
+                    ? days + (days === 1 ? " day to go" : " days to go")
+                    : "នៅសល់ " +
+                      days.toLocaleString("km-KH-u-nu-khmr") +
+                      " ថ្ងៃ"}
                 </h2>
               </div>
             );
           })}
+        <Link className="account-pill" href="/surprise">
+          {en ? "✉ A surprise for you" : "✉ កាដូសម្រាប់អ្នក"}
+        </Link>
         {memory && (
           <Link
             className="flex items-center gap-4"
@@ -94,7 +105,7 @@ export default function OurDates() {
             }
           >
             <Image
-              src={memory.src}
+              src={memory.src + "?thumb=1"}
               alt={memory.title}
               unoptimized
               width={80}

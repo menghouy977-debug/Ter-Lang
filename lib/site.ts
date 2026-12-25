@@ -23,6 +23,7 @@ export const original = {
   portrait: aboutUsConfig.featuredPhoto,
   music: tracks.map((_, index) => index),
   musicCatalogSize: tracks.length,
+  decor: { color: "", level: "normal", before: 0, after: 0 },
   engagement: "",
   wedding: "",
   birthdays: ["", ""],
@@ -40,6 +41,17 @@ export function parseContent(input: unknown): Content {
       : original.music;
   }
   const result = structuredClone(original);
+  if (data.decor) {
+    const { color, level, before, after } = data.decor;
+    if (
+      typeof color !== "string" ||
+      (color !== "" && !/^#[0-9a-f]{6}$/i.test(color)) ||
+      !["light", "normal", "full"].includes(level) ||
+      ![before, after].every((n) => Number.isInteger(n) && n >= 0 && n <= 7)
+    )
+      throw Error();
+    result.decor = { color, level, before, after };
+  }
   for (const key of ["engagement", "wedding"] as const) {
     const value = data[key] ?? "";
     if (

@@ -1,3 +1,4 @@
+import {thumbnail} from "../../../../../../lib/thumbnail";
 import { createSupabaseServiceClient } from "../../../../../../lib/supabase/service";
 
 const PHOTO_ID_PATTERN =
@@ -62,6 +63,10 @@ export async function GET(
       });
     }
 
+    if(new URL(_request.url).searchParams.get("thumb")==="1"){
+      const small=await thumbnail(photo.storage_path)
+      if(small)return small
+    }
     const { data: signed, error: signingError } = await supabase.storage
       .from("memories")
       .createSignedUrl(photo.storage_path, 5 * 60);

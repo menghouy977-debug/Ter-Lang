@@ -17,8 +17,8 @@ export default function PageTransition({
         key={pathname}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
-        transition={{ duration: reduced ? 0 : 0.18, ease: "easeOut" }}
+        exit={{ opacity: 0,transition:{duration:reduced?0:.1} }}
+        transition={{ duration: reduced ? 0 : 0.28, ease: "easeOut" }}
       >
         {children}
       </motion.div>

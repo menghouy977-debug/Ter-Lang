@@ -190,12 +190,29 @@ test("annual celebrations follow Phnom Penh midnight and start year", () => {
 });
 
 test("Chinese New Year uses Phnom Penh midnight and varies by year", () => {
-  const theme = (date) => calendar.resolveHomeEvent(new Date(date), [], {
-    engagement: "", wedding: "",
-  })?.themeId;
+  const theme = (date) =>
+    calendar.resolveHomeEvent(new Date(date), [], {
+      engagement: "",
+      wedding: "",
+    })?.themeId;
   assert.equal(theme("2027-02-05T16:59Z"), undefined);
   assert.equal(theme("2027-02-05T17:00Z"), "chinese-new-year");
   assert.equal(theme("2027-02-06T17:00Z"), undefined);
   assert.equal(theme("2030-02-03"), "chinese-new-year");
   assert.equal(theme("2028-01-26"), "chinese-new-year");
+});
+
+test("admin lead and extension preserve the actual celebration date", () => {
+  const story = {
+    engagement: "2027-06-09",
+    wedding: "",
+    decor: { before: 2, after: 1 },
+  };
+  const get = (date) => calendar.scheduledTheme(day(date), [], story);
+  assert.equal(get("2027-06-06"), null);
+  assert.equal(get("2027-06-07").startDate, "2027-06-09");
+  assert.equal(get("2027-06-09").endDate, "2027-06-10");
+  assert.equal(get("2027-06-10").themeId, "engagement");
+  assert.equal(get("2027-06-11"), null);
+  assert.equal(get("2026-12-31").themeId, "international-new-year");
 });

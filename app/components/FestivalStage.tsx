@@ -1,3 +1,6 @@
+import { useEffect, useState } from "react";
+import { useStory } from "./StoryProvider";
+import { useIntensity } from "./Intensity";
 import type { CSSProperties } from "react";
 import type { DisplayThemeId } from "../../config/festivalThemes";
 import styles from "./FestivalStage.module.css";
@@ -49,7 +52,15 @@ function Pendant({ theme }: { theme: DisplayThemeId }) {
             <path d="M0 -7 6 0 0 7 -6 0Z" fill="#a5091b" />
           </g>
           {[-34, 27].map((y) => (
-            <rect key={y} x="-16" y={y} width="32" height="7" rx="2" fill={gold} />
+            <rect
+              key={y}
+              x="-16"
+              y={y}
+              width="32"
+              height="7"
+              rx="2"
+              fill={gold}
+            />
           ))}
         </g>
       );
@@ -248,8 +259,52 @@ function Pendant({ theme }: { theme: DisplayThemeId }) {
   }
 }
 
-export default function FestivalStage({ theme }: { theme: DisplayThemeId }) {
-  const [color, shade, flake] = palettes[theme];
+export default function FestivalStage({
+  theme,
+  title,
+  preview,
+}: {
+  theme: DisplayThemeId;
+  title?: string;
+  preview?: { color: string; level: string };
+}) {
+  const story = useStory();
+  const custom = useIntensity();
+  const [base, shade, flake] = palettes[theme];
+  const color = preview ? preview.color || base : story.decor.color || base;
+  const [low, setLow] = useState(false);
+  const level = preview?.level || custom || (low ? "light" : story.decor.level);
+  const [entrance, setEntrance] = useState(false);
+  useEffect(() => {
+    if (preview) return;
+    const key = "welcome-fest-" + theme;
+    let timer = 0;
+    const observer = new MutationObserver(start);
+    function start() {
+      setLow(
+        navigator.hardwareConcurrency > 0 && navigator.hardwareConcurrency <= 4,
+      );
+      if (document.querySelector(".welcome-overlay,.photo-lightbox")) return;
+      observer.disconnect();
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+      } catch {
+        return;
+      }
+      setEntrance(true);
+      timer = window.setTimeout(() => setEntrance(false), 2300);
+    }
+    const delay = window.setTimeout(() => {
+      observer.observe(document.body, { childList: true, subtree: true });
+      start();
+    }, 650);
+    return () => {
+      observer.disconnect();
+      clearTimeout(delay);
+      clearTimeout(timer);
+    };
+  }, [preview, theme]);
   const rising = [
     "water-festival",
     "pchum-ben",
@@ -258,11 +313,19 @@ export default function FestivalStage({ theme }: { theme: DisplayThemeId }) {
   ].includes(theme);
   return (
     <div
-      data-stage-art=""
+      data-stage-art={theme}
+      data-level={level}
+      data-sample={preview ? "true" : undefined}
       aria-hidden="true"
       className={styles.stage}
       style={{ "--fest": color, "--shade": shade } as CSSProperties}
     >
+      {entrance && (
+        <div className={styles.arrival}>
+          <span>✦</span>
+          {title}
+        </div>
+      )}
       <svg width="0" height="0">
         <defs>
           <linearGradient id="stageGold" x2="1" y2=".4">
@@ -364,7 +427,7 @@ export default function FestivalStage({ theme }: { theme: DisplayThemeId }) {
           </svg>
         </div>
       ))}
-      {series(26).map((i) => (
+      {series(level === "light" ? 6 : level === "full" ? 42 : 22).map((i) => (
         <i
           key={i}
           style={{

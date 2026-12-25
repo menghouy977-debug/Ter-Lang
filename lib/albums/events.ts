@@ -25,6 +25,8 @@ export type GalleryEvent = {
   en: string;
   km: string;
   emoji: string;
+  date?: string;
+  location?: string;
   albums: string[];
 };
 export function starterEvents(): GalleryEvent[] {
@@ -79,7 +81,15 @@ export function validateEvents(input: unknown): GalleryEvent[] {
       assigned.add(album);
       return album;
     });
+    if (
+      row.date &&
+      (!/^\d{4}-\d{2}-\d{2}$/.test(row.date) ||
+        new Date(row.date).toISOString().slice(0, 10) !== row.date)
+    )
+      throw Error("Invalid date");
     return {
+      ...(row.date ? { date: clean(row.date, 10) } : {}),
+      ...(row.location?.trim() ? { location: clean(row.location, 120) } : {}),
       id,
       en: clean(row.en, 80),
       km: clean(row.km, 80),

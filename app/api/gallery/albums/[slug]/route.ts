@@ -1,3 +1,4 @@
+import {readFileData} from "../../../../../lib/privateData";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../../lib/supabase/service";
 
@@ -56,6 +57,9 @@ export async function GET(
       );
     }
 
+    const order=await readFileData<string[]>("order-"+album.id+".json",[]).catch(()=>[])
+    const rank=new Map(order.map((id,i)=>[id,i]))
+    photos.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity))
     return NextResponse.json(
       {
         album: {
