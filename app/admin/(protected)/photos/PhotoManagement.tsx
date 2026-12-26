@@ -2,6 +2,7 @@
 
 import {setFocus} from '../../library-actions';
 import {duplicateTitle} from "../../../../lib/photos/duplicate";
+import Bulk from "./Bulk";
 import DateReview from "./DateReview";
 import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSuggestion";
 import Image from "next/image";
@@ -232,6 +233,7 @@ export default function PhotoManagement({
   const router = useRouter();
   const [drafts, setDrafts] = useState<UploadDraft[]>([]);
   const [selectionError, setSelectionError] = useState("");
+  const pause=useRef(false);const [paused,setPaused]=useState(false);
   const [uploading, setUploading] = useState(false);
   const [filterAlbumId, setFilterAlbumId] = useState("");
   const [term,setTerm]=useState("");
@@ -301,17 +303,18 @@ export default function PhotoManagement({
     setDrafts((current) => current.filter((item) => item.key !== key));
   }
 
-  async function uploadQueued() {
+  async function uploadQueued(only?:string) {
     if (uploading) return;
     const queued = drafts.filter(
-      (draft) => draft.status === "queued" || draft.status === "error",
+      (draft) => (!only||only===draft.key)&&(draft.status === "queued" || draft.status === "error"),
     );
     if (!queued.length) return;
 
-    setUploading(true);
+    pause.current=false;setPaused(false);setUploading(true);
     const seen=drafts.filter(d=>d.status==="complete");
     let completed = 0;
     for (const draft of queued) {
+      if(pause.current)break;
       patchDraft(draft.key, { status: "uploading", progress: 0, error: undefined });
       let photoId: string | undefined;
       let failureStage: UploadStage = "metadata";
@@ -571,7 +574,7 @@ export default function PhotoManagement({
                         />
                       </div>
                       {draft.error && (
-                        <p role="alert" className="mt-2 text-xs text-rose-200">{draft.error}</p>
+                        <><p role="alert" className="mt-2 text-xs text-rose-200">{draft.error}</p><button type="button" disabled={uploading} className="account-pill" onClick={()=>uploadQueued(draft.key)}>{isEnglish?"Retry this photo":"ព្យាយាមម្ដងទៀត"}</button></>
                       )}
                     </div>
                     <button
@@ -588,6 +591,7 @@ export default function PhotoManagement({
             ))}
           </div>
 
+          {uploading&&<button className="account-pill mt-5" onClick={()=>{pause.current=!pause.current;setPaused(pause.current)}}>{paused?(isEnglish?"Continue queue":"បន្ត"):(isEnglish?"Pause after this file":"ផ្អាកបន្ទាប់ពីឯកសារនេះ")}</button>}
           {drafts.some((draft) => draft.status === "queued" || draft.status === "error") && (
             <button
               type="button"
@@ -595,7 +599,7 @@ export default function PhotoManagement({
               disabled={uploading || albums.length === 0}
               className="mt-6 rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] px-6 py-3 text-sm font-medium text-[#1b1317] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
             >
-              {uploading
+              {paused&&!uploading?(isEnglish?"Resume queue":"បន្តការបង្ហោះ"):uploading
                 ? isEnglish
                   ? "Uploading…"
                   : "កំពុងបង្ហោះ..."
@@ -630,6 +634,7 @@ export default function PhotoManagement({
           </div>
           <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="bin">{isEnglish?"Recycle bin":"ធុងសំរាម"} ({photos.filter(inBin).length})</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
  <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
+ <Bulk photos={filtered.filter(p=>p.status==="ready")} albums={albums} en={isEnglish}/>
  <DateReview photos={filtered.filter(p=>p.status==="ready"&&!p.memory_date)} en={isEnglish} key={filtered.map(p=>p.id).join()}/>
  {filtered.length === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
@@ -645,7 +650,7 @@ export default function PhotoManagement({
             <div className="grid gap-5 md:grid-cols-2">
               {filtered
                 .map((photo) => (
-                <PhotoRecord key={photo.id+(photo.memory_date??"")} photo={photo} albums={albums} />
+                <PhotoRecord key={photo.id+photo.updated_at} photo={photo} albums={albums} />
               ))}
             </div>
           )}

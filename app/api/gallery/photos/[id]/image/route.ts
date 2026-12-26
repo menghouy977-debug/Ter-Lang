@@ -64,7 +64,7 @@ export async function GET(
     }
 
     if(new URL(_request.url).searchParams.get("thumb")==="1"){
-      const width=new URL(_request.url).searchParams.get("w");const small=await thumbnail(photo.storage_path,width==="240"?240:width==="480"?480:800)
+      const width=new URL(_request.url).searchParams.get("w");const small=await thumbnail(photo.storage_path,width==="1600"?1600:width==="240"?240:width==="480"?480:800)
       if(small)return small
     }
     const { data: signed, error: signingError } = await supabase.storage

@@ -4,8 +4,8 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useLanguage } from "./LanguageContext";
-import { aboutUsConfig } from "../../config/aboutUs";
-import { FEATURED_COUPLE_PHOTO } from "../data/story";
+
+import {useStory} from "./StoryProvider";
 
 const WELCOME_KEY = "our-memories-welcome-seen";
 const WELCOME_CHANGE_EVENT = "our-memories-welcome-change";
@@ -30,7 +30,7 @@ export default function WelcomeExperience() {
     getServerWelcomeSnapshot,
   );
   const { language } = useLanguage();
-  const isEnglish = language === "en";
+  const story=useStory();const isEnglish = language === "en";
   const enterButtonRef = useRef<HTMLButtonElement>(null);
 
   const enterStory = useCallback(() => {
@@ -75,15 +75,16 @@ export default function WelcomeExperience() {
           className="welcome-overlay fixed inset-0 z-[300] grid place-items-center overflow-hidden bg-[#080d16]"
         >
           <Image
-            loading="eager" src={FEATURED_COUPLE_PHOTO}
+            loading="eager" src={story.portrait}
             alt=""
             fill
             sizes="100vw"
-            className="object-cover object-[54%_center] opacity-60"
+            className="portrait-intro object-cover object-[54%_center] opacity-60"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#080d16] via-[#080d16]/65 to-[#080d16]/35" />
           <div className="absolute inset-0 bg-gradient-to-r from-[#080d16]/70 via-transparent to-[#080d16]/40" />
 
+          <div className='intro-light' aria-hidden/>
           <motion.div
             initial={{ y: 22, opacity: 0 }}
             animate={{ y: 0, opacity: 1 }}
@@ -128,9 +129,9 @@ export default function WelcomeExperience() {
               </span>
             </button>
             <p className="mt-8 text-[10px] uppercase tracking-[0.28em] text-white/45">
-              {aboutUsConfig.displayNames[language].first}
+              {story.first}
               <span className="mx-2 text-[#d8b576]">♡</span>
-              {aboutUsConfig.displayNames[language].second}
+              {story.second}
             </p>
           </motion.div>
         </motion.div>

@@ -21,7 +21,7 @@ export async function undoChange(id: string) {
   if (entry.file) {
     const file = entry.file;
     if (
-      !/^(published|gallery-events|places|look-[0-9a-f-]{36}|order-[0-9a-f-]{36}|calendar-overrides)\.json$/.test(
+      !/^(published|gallery-events|journey|places|look-[0-9a-f-]{36}|order-[0-9a-f-]{36}|calendar-overrides)\.json$/.test(
         file,
       )
     )

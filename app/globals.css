@@ -926,3 +926,17 @@ body:has([data-stage-art]) :is(.story-frame,.festival-photo)::after{content:"✿
 }
 @media (prefers-reduced-motion:reduce){[data-cinema=yes]{animation:none}}
 @media(max-width:640px){.photo-lightbox{backdrop-filter:none}.photo-lightbox button{min-height:40px;min-width:36px}}
+
+.intro-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 25%,#ffd1a33b,transparent 46%),radial-gradient(ellipse at 12% 80%,#c7749238,transparent 45%);mix-blend-mode:screen}
+.story-dust{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:4;color:#e6b37a;opacity:.55}
+.story-dust i{position:absolute;bottom:-3rem;font:16px Georgia;animation:dust-rise 18s linear infinite}
+.story-dust i:nth-child(3n+1){color:#d58698;animation-direction:reverse}
+.story-dust i:nth-child(4n){background:#ffdc81;box-shadow:0 0 9px #ffd785;border-radius:50%;width:4px;height:4px;font-size:0}
+@keyframes dust-rise{0%,100%{opacity:0}15%,75%{opacity:.8}45%{transform:translate(25px,-55vh) rotate(85deg)}100%{transform:translate(-18px,-116vh) rotate(200deg)}}
+@media(prefers-reduced-motion:no-preference){.portrait-intro{animation:story-zoom 14s ease-out both}.intro-light{animation:story-glow 6s ease-in-out infinite alternate}}
+@keyframes story-zoom{from{transform:scale(1.12)}to{transform:scale(1)}}
+@keyframes story-glow{to{opacity:.36}}
+@media(prefers-reduced-motion:reduce){.story-dust{display:none}}
+@media(max-width:640px){.story-dust i:nth-child(even){display:none}}
+.journey-edit :is(input:not([type=checkbox]),textarea,select){display:block;min-width:0;width:100%;border:1px solid #d8a7b144;border-radius:10px;background:#211922;color:#fff3ed;padding:.65rem}
+.journey-edit summary{cursor:pointer;padding:.7rem 0}

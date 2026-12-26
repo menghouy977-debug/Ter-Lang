@@ -55,6 +55,7 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
                 {isEnglish ? "View gallery" : "មើលរូបថត"}{" "}
                 <span aria-hidden="true">↗</span>
               </Link>
+              <Link href="/journey" className="story-link">{isEnglish?"Love Journey":"ដំណើរស្នេហា"} ♡</Link>
               <Link href="/events" className="story-link">
                 {isEnglish ? "Our timeline" : "ពេលវេលារបស់យើង"}{" "}
                 <span aria-hidden="true">→</span>

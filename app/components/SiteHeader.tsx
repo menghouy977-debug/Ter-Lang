@@ -13,6 +13,7 @@ const links = [
   { href: "/", km: "ទំព័រដើម", en: "Home" },
   { href: "/gallery", km: "អនុស្សាវរីយ៍", en: "Memories" },
   { href: "/events", km: "ពេលវេលាស្នេហា", en: "Love Timeline" },
+  { href: "/journey", km: "ដំណើរស្នេហា", en: "Love Journey" },
   { href: "/about", km: "រឿងរ៉ាវរបស់យើង", en: "Our Story" },
   { href: "/about-us", km: "អំពីពួកយើង", en: "About Us" },
 ];
@@ -50,7 +51,7 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
           </span>
         </Link>
 
-        <nav className="story-nav hidden items-center gap-5 lg:flex xl:gap-8" aria-label="Main navigation">
+        <nav className="story-nav hidden items-center gap-4 xl:flex xl:gap-5" aria-label="Main navigation">
           {links.map((link) => (
             <Link
               key={link.href}
@@ -80,7 +81,7 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
             type="button"
             id="menu-trigger"
             onClick={() => setMenuOpen((open) => !open)}
-            className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 lg:hidden"
+            className="flex h-11 w-11 flex-col items-center justify-center gap-1.5 rounded-full border border-white/10 xl:hidden"
             aria-label={menuOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={menuOpen}
             aria-controls={menuOpen ? "mobile-navigation" : undefined}
@@ -115,7 +116,7 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             id="mobile-navigation"
-            className="overflow-hidden border-t border-white/10 bg-[#0b0d12] lg:hidden"
+            className="overflow-hidden border-t border-white/10 bg-[#0b0d12] xl:hidden"
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col px-5 py-5">

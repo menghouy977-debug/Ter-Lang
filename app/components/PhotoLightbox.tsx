@@ -230,7 +230,7 @@ export default function PhotoLightbox({
                 : undefined
             }
             loading="eager"
-            src={photo.src}
+            src={!zoom&&photo.src.startsWith("/api/gallery/photos/")&&!photo.src.includes("?")?photo.src+"?thumb=1&w=1600":photo.src}
             alt={photo.alt}
             width={1600}
             height={1200}

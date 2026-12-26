@@ -6,6 +6,8 @@ import type {
   AdminAlbumView,
 } from "../../../../lib/albums/admin";
 import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
+import Monitor from "./Monitor";
+import JourneyEditor from "./JourneyEditor";
 import LibraryTools from "./LibraryTools";
 import History from "./History";
 import AlbumManagement from "./AlbumManagement";
@@ -63,6 +65,7 @@ export default function AdminDashboardContent({
             : "បង្ហោះ និងរៀបចំរូបថតដែលរក្សាទុកក្នុង Supabase ឯកជន។ មានតែរូបថតដែលបានផ្ទៀងផ្ទាត់ និងដាក់ជាសាធារណៈប៉ុណ្ណោះដែលបង្ហាញក្នុងវិចិត្រសាល។"}
         </p>
 
+        <Monitor en={isEnglish}/>
         <div className="mt-9 grid gap-4 sm:grid-cols-3">
           {stats.map(([label, count]) => (
             <article
@@ -159,6 +162,7 @@ export default function AdminDashboardContent({
             →
           </span>
         </Link>
+        <JourneyEditor en={isEnglish} photos={photos.filter(p=>p.status==="ready"&&p.visibility==="public"&&albums.some(a=>a.id===p.album_id&&a.visibility==="public"))}/>
         <LibraryTools albums={albums} en={isEnglish}/>
         <History en={isEnglish} />
         <AlbumManagement albums={albums} photos={photos} />

@@ -4,6 +4,7 @@ import { MotionConfig } from "framer-motion";
 import "./globals.css";
 import { FESTIVAL_THEME_BOOTSTRAP } from "../config/festivalThemes";
 import FestivalDecorations from "./components/FestivalDecorations";
+import Experience from "./components/Experience";
 import { FestivalThemeProvider } from "./components/FestivalThemeContext";
 import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
@@ -61,11 +62,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
               <FestivalThemeProvider>
                 <div className="relative isolate z-0 flex min-h-full flex-1 flex-col">
                   <div className="relative z-[1] flex flex-1 flex-col">
-                  <FestivalDecorations />
+                  <Experience><FestivalDecorations />
                     <SiteHeader />
                     <LanguageSwitcher />
                     <MusicPlayer />
-                    <PageTransition>{children}</PageTransition>
+                    <PageTransition>{children}</PageTransition></Experience>
                   </div>
                 </div>
               </FestivalThemeProvider>
