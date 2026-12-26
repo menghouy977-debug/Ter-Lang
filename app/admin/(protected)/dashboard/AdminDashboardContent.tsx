@@ -6,6 +6,7 @@ import type {
   AdminAlbumView,
 } from "../../../../lib/albums/admin";
 import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
+import LibraryTools from "./LibraryTools";
 import History from "./History";
 import AlbumManagement from "./AlbumManagement";
 import FestivalCalendarManagement from "./FestivalCalendarManagement";
@@ -158,6 +159,7 @@ export default function AdminDashboardContent({
             →
           </span>
         </Link>
+        <LibraryTools albums={albums} en={isEnglish}/>
         <History en={isEnglish} />
         <AlbumManagement albums={albums} photos={photos} />
         <FestivalCalendarManagement

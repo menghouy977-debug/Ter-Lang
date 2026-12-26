@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
-import { useState } from "react";
+import type { Letter } from "../../lib/library";
+import { useEffect, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { useStory } from "../components/StoryProvider";
 import { useLanguage } from "../components/LanguageContext";
@@ -162,9 +163,43 @@ export default function Surprise() {
           >
             {story.letter}
           </motion.article>
+          <Revealed en={en} />
           <Recap />
         </>
       )}
     </main>
   );
+}
+
+function Revealed({ en }: { en: boolean }) {
+  const [items, set] = useState<Letter[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    const refresh = () => {
+      if (!document.hidden)
+        fetch("/api/letters", { signal: controller.signal, cache: "no-store" })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((v) => {
+            if (Array.isArray(v)) set(v);
+          })
+          .catch(() => {});
+    };
+    refresh();
+    const timer = setInterval(refresh, 60000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      controller.abort();
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
+  return items.map((l) => (
+    <article
+      key={l.day}
+      className="my-8 whitespace-pre-wrap break-words rounded-2xl border border-rose-300/40 p-6 text-left font-serif text-xl leading-loose"
+    >
+      <time className="block text-sm">💌 {l.day}</time>
+      {en ? l.en || l.km : l.km || l.en}
+    </article>
+  ));
 }

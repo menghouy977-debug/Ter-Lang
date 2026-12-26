@@ -57,7 +57,7 @@ export async function undoChange(id: string) {
       .from("memory_photos")
       .update({ memory_date: null, updated_at: new Date().toISOString() })
       .in("id", ids)
-      .eq("memory_date", date)
+      .eq("status","ready").eq("memory_date", date)
       .select("id");
     if (error || !data.length) return false;
     await logChange("Cleared matching dates · " + data.length, {}, id);

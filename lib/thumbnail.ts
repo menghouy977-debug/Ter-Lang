@@ -2,7 +2,7 @@ import "server-only";
 import sharp from "sharp";
 import { createSupabaseServiceClient } from "./supabase/service";
 // Called only after verifying both the photo and album are public.
-export async function thumbnail(path: string) {
+export async function thumbnail(path: string, size: 240 | 480 | 800 = 800) {
   try {
     const { data } = await createSupabaseServiceClient()
       .storage.from("memories")
@@ -13,8 +13,8 @@ export async function thumbnail(path: string) {
     })
       .rotate()
       .resize({
-        width: 800,
-        height: 800,
+        width: size,
+        height: size,
         fit: "inside",
         withoutEnlargement: true,
       })

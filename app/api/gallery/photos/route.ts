@@ -75,7 +75,7 @@ export async function GET(request: Request) {
     }
     const { data, error } = await query.range(
       offset,
-      day ? offset : offset + 99,
+      day ? offset + 19 : offset + 99,
     );
 
     if (error) {
@@ -88,7 +88,7 @@ export async function GET(request: Request) {
 
     return NextResponse.json(
       {
-        more: data.length === 100,
+        more: data.length === (day ? 20 : 100),
         photos: data.map((photo) => ({
           id: photo.id,
           title: photo.title,

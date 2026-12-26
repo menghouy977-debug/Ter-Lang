@@ -57,13 +57,13 @@ export async function GET(
       );
     }
 
-    const order=await readFileData<string[]>("order-"+album.id+".json",[]).catch(()=>[])
+    const [look,order]=await Promise.all([readFileData("look-"+album.id+".json",null).catch(()=>null),readFileData<string[]>("order-"+album.id+".json",[]).catch(()=>[])])
     const rank=new Map(order.map((id,i)=>[id,i]))
     photos.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity))
     return NextResponse.json(
       {
         album: {
-          id: album.id,
+          look,id: album.id,
           name: album.name,
           slug: album.slug,
           description: album.description,

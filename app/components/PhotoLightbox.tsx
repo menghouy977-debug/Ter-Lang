@@ -182,7 +182,11 @@ export default function PhotoLightbox({
           initial={{ scale: 0.94, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.94, opacity: 0 }}
-          className="relative max-h-[72dvh] max-w-[92vw] overflow-auto"
+          className={
+            playing
+              ? "relative max-h-[80dvh] max-w-[96vw] overflow-hidden"
+              : "relative max-h-[72dvh] max-w-[92vw] overflow-auto"
+          }
           onClick={(event) => event.stopPropagation()}
           onTouchStart={(event) => {
             const touch = event.touches[0];
@@ -201,6 +205,17 @@ export default function PhotoLightbox({
             }
           }}
         >
+          {playing && (
+            <div
+              aria-hidden
+              className="absolute inset-x-0 bottom-0 z-10 h-0.5 bg-white/20"
+            >
+              <div
+                key={index}
+                className="cinema-progress h-full origin-left bg-rose-200"
+              />
+            </div>
+          )}
           <Image
             key={photo.src}
             data-cinema={playing ? "yes" : undefined}

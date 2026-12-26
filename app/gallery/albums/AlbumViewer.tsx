@@ -10,6 +10,7 @@ const PhotoLightbox = dynamic(() => import("../../components/PhotoLightbox"));
 import { useLanguage } from "../../components/LanguageContext";
 
 type AlbumDetail = {
+  look?: import("../../admin/library-actions").Look;
   id: string;
   name: string;
   slug: string;
@@ -31,6 +32,7 @@ export default function AlbumViewer() {
   const [album, setAlbum] = useState<AlbumDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [cinema, start] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
 
@@ -112,9 +114,34 @@ export default function AlbumViewer() {
           <>
             <header className="mb-9 mt-8">
               <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
-                {album.photos.length} {isEnglish ? "shared photos" : "រូបថតដែលបានចែករំលែក"}
+                {album.photos.length}{" "}
+                {isEnglish ? "shared photos" : "រូបថតដែលបានចែករំលែក"}
               </p>
-              <h1 className="font-serif text-4xl font-semibold sm:text-6xl">{album.name}</h1>
+              <h1 className="font-serif text-4xl font-semibold sm:text-6xl">
+                {album.look?.icon} {album.name}
+              </h1>
+              {album.look && (
+                <div
+                  className="mx-auto mt-4 h-1 w-24 rounded-full"
+                  style={{ backgroundColor: album.look.color }}
+                />
+              )}
+              {album.photos.length > 1 && (
+                <button
+                  className="account-pill mt-5"
+                  onClick={() => {
+                    start(true);
+                    setLightboxIndex(0);
+                    setLightboxOpen(true);
+                    const audio = document.querySelector<HTMLAudioElement>(
+                      ".music-player-shell audio",
+                    );
+                    if (audio?.paused) void audio.play().catch(() => {});
+                  }}
+                >
+                  ▶ {isEnglish ? "Play with music" : "បញ្ចាំងជាមួយតន្ត្រី"}
+                </button>
+              )}
               {album.description && (
                 <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
                   {album.description}
@@ -124,18 +151,34 @@ export default function AlbumViewer() {
 
             {album.photos.length === 0 ? (
               <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-slate-400">
-                {isEnglish ? "No public photos in this album yet." : "មិនទាន់មានរូបថតសាធារណៈក្នុងអាល់ប៊ុមនេះទេ។"}
+                {isEnglish
+                  ? "No public photos in this album yet."
+                  : "មិនទាន់មានរូបថតសាធារណៈក្នុងអាល់ប៊ុមនេះទេ។"}
               </p>
             ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div
+                className={
+                  album.look?.layout === "large"
+                    ? "grid gap-6 lg:grid-cols-2"
+                    : album.look?.layout === "compact"
+                      ? "grid grid-cols-2 gap-2 lg:grid-cols-4"
+                      : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+                }
+              >
                 {album.photos.map((photo, index) => (
                   <article
                     key={photo.id}
+                    style={{
+                      borderColor: album.look?.color,
+                      contentVisibility: "auto",
+                      containIntrinsicSize: "auto 320px",
+                    }}
                     className="group overflow-hidden rounded-2xl border border-white/10 bg-[#151218]"
                   >
                     <button
                       type="button"
                       onClick={() => {
+                        start(false);
                         setLightboxIndex(index);
                         setLightboxOpen(true);
                       }}
@@ -144,7 +187,12 @@ export default function AlbumViewer() {
                     >
                       <div className="relative aspect-[4/3] overflow-hidden bg-black/20">
                         <Image
-                          src={photo.src+"?thumb=1"}
+                          src={
+                            photo.src +
+                            (album.look?.layout === "compact"
+                              ? "?thumb=1&w=480"
+                              : "?thumb=1")
+                          }
                           alt={photo.title}
                           fill
                           unoptimized
@@ -162,7 +210,9 @@ export default function AlbumViewer() {
                         </p>
                       )}
                       {photo.memory_date && (
-                        <p className="mt-3 text-xs text-[#d8b576]">{photo.memory_date}</p>
+                        <p className="mt-3 text-xs text-[#d8b576]">
+                          {photo.memory_date}
+                        </p>
                       )}
                     </div>
                   </article>
@@ -173,13 +223,16 @@ export default function AlbumViewer() {
         ) : null}
       </div>
 
-      {lightboxOpen && <PhotoLightbox
-        key={`${lightboxOpen}-${lightboxIndex}-${album?.id ?? ""}`}
-        photos={lightboxPhotos}
-        initialIndex={lightboxIndex}
-        open={lightboxOpen}
-        onClose={() => setLightboxOpen(false)}
-      />}
+      {lightboxOpen && (
+        <PhotoLightbox
+          key={`${lightboxOpen}-${lightboxIndex}-${album?.id ?? ""}`}
+          photos={lightboxPhotos}
+          autoStart={cinema}
+          initialIndex={lightboxIndex}
+          open={lightboxOpen}
+          onClose={() => setLightboxOpen(false)}
+        />
+      )}
     </main>
   );
 }

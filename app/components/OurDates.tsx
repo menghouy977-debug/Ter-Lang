@@ -11,16 +11,18 @@ import { getCambodiaDate } from "../../config/festivalThemes";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
-export default function OurDates({previewDay}:{previewDay?:string}) {
+export default function OurDates({ previewDay }: { previewDay?: string }) {
   const { language } = useLanguage();
   const en = language === "en";
   const { first, second, birthdays } = useStory();
   const [current, setToday] = useState("");
-  const today=previewDay||current;
+  const today = previewDay || current;
   const [install, setInstall] = useState<InstallEvent | null>(null);
-  const [memory, setMemory] = useState<PublicMemoryPhoto | null>(null);
+  const [memories, setMemory] = useState<PublicMemoryPhoto[]>([]);
+  const [index, choose] = useState(0);
+  const memory = memories[index];
   useEffect(() => {
-    if(previewDay)return;
+    if (previewDay) return;
     const update = () => setToday(getCambodiaDate(new Date()));
     update();
     const timer = setInterval(update, 60000);
@@ -41,7 +43,10 @@ export default function OurDates({previewDay}:{previewDay?:string}) {
     const controller = new AbortController();
     fetch("/api/gallery/photos?day=" + today, { signal: controller.signal })
       .then((r) => r.json())
-      .then((data) => setMemory(data.photos?.[0] ?? null))
+      .then((data) => {
+        setMemory(data.photos ?? []);
+        choose(0);
+      })
       .catch(() => {});
     return () => controller.abort();
   }, [today]);
@@ -100,27 +105,38 @@ export default function OurDates({previewDay}:{previewDay?:string}) {
           {en ? "✉ A surprise for you" : "✉ កាដូសម្រាប់អ្នក"}
         </Link>
         {memory && (
-          <Link
-            className="flex items-center gap-4"
-            href={
-              "/gallery/albums?slug=" + encodeURIComponent(memory.albumSlug)
-            }
-          >
-            <Image
-              src={memory.src + "?thumb=1"}
-              alt={memory.title}
-              unoptimized
-              width={80}
-              height={80}
-              className="size-20 rounded-xl object-cover"
-            />
-            <span>
-              {en ? "On this day" : "កាលពីថ្ងៃនេះ"} ·{" "}
-              {memory.memoryDate?.slice(0, 4)}
-              <br />
-              {memory.title}
-            </span>
-          </Link>
+          <div>
+            <Link
+              className="flex items-center gap-4"
+              href={
+                "/gallery/albums?slug=" + encodeURIComponent(memory.albumSlug)
+              }
+            >
+              <Image
+                src={memory.src + "?thumb=1&w=240"}
+                alt={memory.title}
+                unoptimized
+                width={80}
+                height={80}
+                className="size-20 rounded-xl object-cover"
+              />
+              <span>
+                {en ? "On this day" : "កាលពីថ្ងៃនេះ"} ·{" "}
+                {memory.memoryDate?.slice(0, 4)}
+                <br />
+                {memory.title}
+              </span>
+            </Link>
+            {memories.length > 1 && (
+              <button
+                className="account-pill mt-2"
+                onClick={() => choose((index + 1) % memories.length)}
+              >
+                {en ? "Next memory" : "អនុស្សាវរីយ៍បន្ទាប់"} · {index + 1}/
+                {memories.length} →
+              </button>
+            )}
+          </div>
         )}
         <details className="max-w-sm text-sm">
           <summary className="cursor-pointer py-2">

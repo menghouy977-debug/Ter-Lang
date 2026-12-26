@@ -26,7 +26,7 @@ import {
   beginPhotoUpload,
   cancelPhotoUpload,
   completePhotoUpload,
-  deletePhoto,
+  deletePhoto, binAction,
   updatePhoto,
 } from "../../actions";
 import { useLanguage } from "../../../components/LanguageContext";
@@ -235,7 +235,7 @@ export default function PhotoManagement({
   const [filterAlbumId, setFilterAlbumId] = useState("");
   const [term,setTerm]=useState("");
   const [scope,setScope]=useState("");
-  const filtered=photos.filter(p=>(!filterAlbumId||p.album_id===filterAlbumId)&&(!scope||(scope==="pending"?p.status==="pending":p.status==="ready"&&p.visibility===scope))&&[p.title,p.description,p.memory_date].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
+  const filtered=photos.filter(p=>(scope==='bin'?inBin(p):!inBin(p))&&(!filterAlbumId||p.album_id===filterAlbumId)&&(!scope||scope==='bin'||(scope==="pending"?p.status==="pending":p.status==="ready"&&p.visibility===scope))&&[p.title,p.description,p.memory_date].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   const draftsRef = useRef(drafts);
 
   useEffect(() => {
@@ -627,7 +627,7 @@ export default function PhotoManagement({
               </select>
             </label>
           </div>
-          <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
+          <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="bin">{isEnglish?"Recycle bin":"ធុងសំរាម"} ({photos.filter(inBin).length})</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
  <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
  <DateReview photos={filtered.filter(p=>p.status==="ready"&&!p.memory_date)} en={isEnglish} key={filtered.map(p=>p.id).join()}/>
  {filtered.length === 0 ? (
@@ -654,6 +654,7 @@ export default function PhotoManagement({
   );
 }
 
+function inBin(p:AdminPhotoView){return p.status==='pending'&&p.updated_at!==p.created_at}
 function PhotoRecord({
   photo,
   albums,
@@ -688,16 +689,33 @@ function PhotoRecord({
     router.refresh();
   }
 
+
+if(photo.status==="pending"){
+const bin=inBin(photo)
+const until=new Date(Date.parse(photo.updated_at)+30*86400000)
+async function run(purge:boolean){
+if(purge&&!confirm(isEnglish?"Delete permanently? This cannot be undone.":"លុបជារៀងរហូត? មិនអាចស្ដារឡើងវិញបានទេ។"))return
+setBusy(true)
+try{const result=bin?await binAction(photo.id,photo.updated_at,purge?"purge":"restore"):await cancelPhotoUpload(photo.id)
+if(result.ok)router.refresh()
+else setMessage(result.error)
+}catch{setMessage(isEnglish?"Action failed":"មិនជោគជ័យ")}finally{setBusy(false)}
+}
+return <article className="rounded-2xl border border-white/15 p-5"><h3>{photo.title}</h3>
+{bin&&<p className="my-3 text-sm">{isEnglish?"Protected until ":"ការពារដល់ "}{until.toLocaleDateString(isEnglish?"en-GB":"km-KH")}</p>}
+<button className="account-pill" disabled={busy} onClick={()=>run(!bin)}>{bin?(isEnglish?"Restore":"ស្ដារឡើងវិញ"):(isEnglish?"Cancel upload":"បោះបង់ការបង្ហោះ")}</button>
+{bin&&Date.parse(photo.updated_at)+30*86400000<=new Date().getTime()&&<button className="account-pill" disabled={busy} onClick={()=>run(true)}>{isEnglish?"Delete permanently":"លុបជារៀងរហូត"}</button>}
+<p role="status">{message}</p></article>
+}
   async function removePhoto() {
     const confirmed = window.confirm(
       isEnglish
-        ? `Delete "${photo.title}" and its stored image? This cannot be undone.`
-        : `លុប "${photo.title}" និងរូបភាពដែលបានរក្សាទុក? សកម្មភាពនេះមិនអាចត្រឡប់វិញបានទេ។`,
+        ? `Move "${photo.title}" to the recycle bin? Recoverable for at least 30 days.` : `ផ្លាស់ទី "${photo.title}" ទៅធុងសំរាម? អាចស្ដារឡើងវិញយ៉ាងតិច ៣០ ថ្ងៃ។`,
     );
     if (!confirmed) return;
     setBusy(true);
     setMessage("");
-    const result = await deletePhoto(photo.id);
+    const result = await deletePhoto(photo.id).catch(()=>({ok:false as const,error:"Unable to move photo."}));
     setBusy(false);
     if (!result.ok) {
       setMessage(localizeError(result.error, isEnglish));
@@ -841,7 +859,7 @@ function PhotoRecord({
             disabled={busy}
             className="rounded-full border border-rose-300/20 px-4 py-2 text-sm text-rose-200/80 transition hover:bg-rose-200/10 disabled:opacity-50"
           >
-            {isEnglish ? "Delete photo" : "លុបរូបថត"}
+            {isEnglish ? "Move to recycle bin" : "ផ្លាស់ទីទៅធុងសំរាម"}
           </button>
         </div>
       </div>

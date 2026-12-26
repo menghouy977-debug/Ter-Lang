@@ -1,5 +1,7 @@
 "use server";
 
+import {canPurge} from "../../lib/library";
+import {writeFileData,readFileData} from "../../lib/privateData";
 import {version,logChange} from "../../lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
@@ -762,7 +764,7 @@ export async function completePhotoUpload(
 
   const { data: photo, error: lookupError } = await admin.supabase
     .from("memory_photos")
-    .select("id, storage_path, content_type, file_size")
+    .select("id, storage_path, content_type, file_size, created_at, updated_at")
     .eq("id", photoId)
     .eq("status", "pending")
     .maybeSingle();
@@ -771,6 +773,7 @@ export async function completePhotoUpload(
     return failure("The pending photo record could not be loaded.", "verification");
   }
 
+  if(photo.created_at!==photo.updated_at)return failure("Upload closed.");
   const { data: file, error: downloadError } = await admin.supabase.storage
     .from("memories")
     .download(photo.storage_path);
@@ -801,7 +804,7 @@ export async function completePhotoUpload(
   const { error: updateError } = await admin.supabase
     .from("memory_photos")
     .update({ status: "ready", updated_at: new Date().toISOString() })
-    .eq("id", photo.id)
+    .eq("id", photo.id).eq("updated_at",photo.updated_at)
     .eq("status", "pending");
   if (updateError) {
     console.error("Could not mark uploaded photo as ready.", updateError);
@@ -821,7 +824,7 @@ export async function cancelPhotoUpload(photoId: string): Promise<ActionResult> 
 
   const { data: photo, error } = await admin.supabase
     .from("memory_photos")
-    .select("id, storage_path")
+    .select("id, storage_path, created_at, updated_at")
     .eq("id", photoId)
     .eq("status", "pending")
     .maybeSingle();
@@ -830,6 +833,7 @@ export async function cancelPhotoUpload(photoId: string): Promise<ActionResult> 
     return failure("The pending photo could not be found.");
   }
 
+  if(photo.created_at!==photo.updated_at)return failure("Upload closed.");
   if (!(await removePendingPhoto(admin.supabase, photo.id, photo.storage_path))) {
     return failure("Unable to remove the pending file and record.", "cleanup");
   }
@@ -861,7 +865,7 @@ export async function updatePhoto(
 
   const { data: existingPhoto, error: photoLookupError } = await admin.supabase
     .from("memory_photos")
-    .select("album_id")
+    .select("album_id").eq("status","ready")
     .eq("id", photoId)
     .maybeSingle();
   if (photoLookupError || !existingPhoto) {
@@ -880,7 +884,7 @@ export async function updatePhoto(
       visibility: metadata.value.visibility,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", photoId);
+    .eq("id", photoId).eq("status","ready");
   if (error) {
     console.error("Could not update photo metadata.", error);
     return failure("Unable to save photo details.");
@@ -906,40 +910,41 @@ export async function updatePhoto(
   return { ok: true };
 }
 
-export async function deletePhoto(photoId: string): Promise<ActionResult> {
-  const admin = await requireAdmin();
-  if (!isPhotoId(photoId)) return failure("Invalid photo reference.");
 
-  const { data: photo, error: lookupError } = await admin.supabase
-    .from("memory_photos")
-    .select("id, storage_path, status")
-    .eq("id", photoId)
-    .maybeSingle();
-  if (lookupError || !photo) {
-    if (lookupError) console.error("Could not find photo to delete.", lookupError);
-    return failure("The photo could not be found.");
-  }
-
-  const { error: storageError } = await admin.supabase.storage
-    .from("memories")
-    .remove([photo.storage_path]);
-  if (storageError) {
-    console.error("Could not delete photo from storage.", storageError);
-    return failure("Unable to remove the image from storage.");
-  }
-
-  const { error: rowError } = await admin.supabase
-    .from("memory_photos")
-    .delete()
-    .eq("id", photoId);
-  if (rowError) {
-    console.error("Could not delete photo metadata.", rowError);
-    return failure("The image was removed, but its record could not be deleted.");
-  }
-
-  revalidatePath("/gallery");
-  revalidatePath("/admin/photos");
-  revalidateHomepageGalleryCounts();
-  await logChange("Photo removed");
-  return { ok: true };
+// Pending uploads start with equal database timestamps. A recycled row has a new timestamp
+// and a matching private receipt, so an unfinished upload can never be restored as verified.
+function receipt(id:string,at:string){return "trash-"+id+"-"+Date.parse(at)+".json"}
+export async function deletePhoto(photoId:string):Promise<ActionResult>{
+const {supabase}=await requireAdmin()
+if(!isPhotoId(photoId))return failure("Invalid photo.")
+const at=new Date().toISOString()
+try{await writeFileData(receipt(photoId,at),{id:photoId})}catch{return failure("Could not prepare recycle bin.")}
+const {data,error}=await supabase.from("memory_photos").update({status:"pending",updated_at:at}).eq("id",photoId).eq("status","ready").select("id").single()
+if(error||!data)return failure("Unable to move photo.")
+return refreshLibrary("Photo moved to recycle bin")
+}
+async function refreshLibrary(label:string):Promise<ActionResult>{
+revalidatePath("/gallery")
+revalidatePath("/admin/photos")
+revalidatePath("/admin/dashboard")
+revalidateHomepageGalleryCounts()
+await logChange(label)
+return {ok:true}
+}
+export async function binAction(id:string,at:string,action:"restore"|"purge"):Promise<ActionResult>{
+const {supabase}=await requireAdmin()
+if(!isPhotoId(id)||!Number.isFinite(Date.parse(at)))return failure("Invalid record.")
+const {data:row}=await supabase.from("memory_photos").select("id,storage_path,updated_at").eq("id",id).eq("status","pending").eq("updated_at",at).single()
+if(!row||(await readFileData(receipt(id,row.updated_at),{id:""})).id!==id)return failure("Unavailable.")
+if(action==="restore"){
+const {error}=await supabase.from("memory_photos").update({status:"ready",updated_at:new Date().toISOString()}).eq("id",id).eq("status","pending").eq("updated_at",at).select("id").single()
+if(error)return failure("Unable to restore.")
+return refreshLibrary("Photo restored")
+}
+if(action!=="purge"||!canPurge(row.updated_at,Date.now()))return failure("Protected for 30 days.")
+const {error}=await supabase.from("memory_photos").delete().eq("id",id).eq("status","pending").eq("updated_at",at).select("id").single()
+if(error)return failure("Deletion failed.")
+const removed=await supabase.storage.from("memories").remove([row.storage_path])
+if(removed.error)return failure("Record removed. Storage cleanup failed.")
+return refreshLibrary("Photo permanently removed")
 }
