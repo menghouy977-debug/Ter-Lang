@@ -1,5 +1,6 @@
 "use client";
 
+import {setFocus} from '../../library-actions';
 import {duplicateTitle} from "../../../../lib/photos/duplicate";
 import DateReview from "./DateReview";
 import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSuggestion";
@@ -676,6 +677,7 @@ function PhotoRecord({
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
 
+  const [point,move]=useState<[number,number]>(photo.focus??[50,50]);
   async function saveDetails() {
     setBusy(true);
     setMessage("");
@@ -729,7 +731,7 @@ return <article className="rounded-2xl border border-white/15 p-5"><h3>{photo.ti
       {photo.imageUrl ? (
         <div className="relative aspect-[16/9] bg-black/25">
           <Image
-            src={photo.imageUrl}
+            src={photo.imageUrl} style={{objectPosition:point[0]+"% "+point[1]+"%"}}
             alt={photo.title}
             fill
             unoptimized
@@ -743,6 +745,7 @@ return <article className="rounded-2xl border border-white/15 p-5"><h3>{photo.ti
         </div>
       )}
       <div className="space-y-4 p-5">
+<details><summary className="cursor-pointer">{isEnglish?"Photo framing":"កំណត់ទីតាំងរូបថត"}</summary>{point.map((v,i)=><label key={i} className="my-3 flex gap-3">{i?"↕":"↔"} <input type="range" min="0" max="100" value={v} onChange={e=>move(i?[point[0],+e.target.value]:[+e.target.value,point[1]])}/>{v}%</label>)}<button type="button" className="account-pill" disabled={busy} onClick={async()=>{setBusy(true);try{await setFocus(photo.id,...point);setMessage(isEnglish?"Framing saved":"បានរក្សាទុក")}catch{setMessage(isEnglish?"Save failed":"មិនជោគជ័យ")}finally{setBusy(false)}}}>{isEnglish?"Save framing":"រក្សាទុកទីតាំង"}</button></details>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-slate-400">
             {photo.status === "ready"

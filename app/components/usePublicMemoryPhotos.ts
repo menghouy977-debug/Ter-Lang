@@ -5,7 +5,7 @@ import type { PhotoCategory } from "../../lib/supabase/database.types";
 
 export type PublicMemoryPhoto = {
   id: string;
-  title: string;
+  focus?:[number,number];title: string;
   description: string;
   memoryDate: string | null;
   albumName: string;

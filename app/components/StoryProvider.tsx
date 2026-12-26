@@ -9,6 +9,7 @@ import {
 import { original, parseContent } from "../../lib/site";
 import { useLanguage } from "./LanguageContext";
 
+export const StoryReady = createContext(false);
 export const Story = createContext(original);
 export function useStory() {
   const data = useContext(Story);
@@ -26,14 +27,29 @@ export function useStory() {
   };
 }
 export default function StoryProvider({ children }: { children: ReactNode }) {
+  const [ready, markReady] = useState(false);
   const [content, setContent] = useState(original);
   useEffect(() => {
     const controller = new AbortController();
+    let active = true;
+    const timer = setTimeout(() => controller.abort(), 8000);
     fetch("/api/story", { signal: controller.signal })
       .then((r) => r.json())
       .then((v) => setContent(parseContent(v)))
-      .catch(() => {});
-    return () => controller.abort();
+      .catch(() => {})
+      .finally(() => {
+        clearTimeout(timer);
+        if (active) markReady(true);
+      });
+    return () => {
+      active = false;
+      clearTimeout(timer);
+      controller.abort();
+    };
   }, []);
-  return <Story.Provider value={content}>{children}</Story.Provider>;
+  return (
+    <StoryReady.Provider value={ready}>
+      <Story.Provider value={content}>{children}</Story.Provider>
+    </StoryReady.Provider>
+  );
 }

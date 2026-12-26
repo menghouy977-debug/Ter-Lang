@@ -5,6 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "Memories",
     description: "Every Moment, Our Story",
     start_url: "/",
+    shortcuts:[{name:"Memories · អនុស្សាវរីយ៍",url:"/gallery"},{name:"Love Timeline · ដំណើរស្នេហា",url:"/events"},{name:"Surprise · កាដូ",url:"/surprise"}],
     scope: "/",
     display: "standalone",
     background_color: "#171218",

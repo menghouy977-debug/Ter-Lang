@@ -36,7 +36,7 @@ export const original = {
   portrait: aboutUsConfig.featuredPhoto,
   music: tracks.map((_, index) => index),
   musicCatalogSize: tracks.length,
-  decor: { color: "", level: "normal", before: 0, after: 0 },
+  decor: { effect:"theme",color: "", level: "normal", before: 0, after: 0 },
   engagement: "",
   wedding: "",
   birthdays: ["", ""],
@@ -91,7 +91,7 @@ export function parseContent(input: unknown): Content {
       ![before, after].every((n) => Number.isInteger(n) && n >= 0 && n <= 7)
     )
       throw Error();
-    result.decor = { color, level, before, after };
+    const effect=data.decor.effect??"theme";if(!["theme","sparkle","hearts","petals","still"].includes(effect))throw Error();result.decor = { effect,color, level, before, after };
   }
   for (const key of ["engagement", "wedding"] as const) {
     const value = data[key] ?? "";

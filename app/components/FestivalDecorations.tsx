@@ -1,5 +1,6 @@
 "use client";
 
+import SpecialDay from "./SpecialDay";
 import { useState } from "react";
 import { useMotionValueEvent, useScroll } from "framer-motion";
 import { usePathname } from "next/navigation";
@@ -26,12 +27,14 @@ export default function FestivalDecorations() {
   });
 
   if (
-    !activeTheme ||
+
     pathname.startsWith("/admin") ||
     pathname === "/preview-admin"
   )
     return null;
 
+  const special=mode==="auto"&&currentCambodiaDate?<SpecialDay date={currentCambodiaDate} theme={activeTheme}/>:null;
+  if(!activeTheme)return special;
   const definition = DISPLAY_THEMES.find(
     (festival) => festival.id === activeTheme,
   );
@@ -55,7 +58,7 @@ export default function FestivalDecorations() {
 
   return (
     <>
-      <FestivalStage key={activeTheme} theme={activeTheme} title={title} />
+      {special}<FestivalStage key={activeTheme} theme={activeTheme} title={title} />
       <div
         className={`festival-ribbon ${atPageTop ? "" : "festival-ribbon--hidden"}`}
         aria-hidden={!atPageTop}

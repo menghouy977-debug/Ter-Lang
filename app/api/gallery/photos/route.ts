@@ -1,3 +1,4 @@
+import {focusPoints} from "../../../../lib/focus";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/service";
 
@@ -86,10 +87,11 @@ export async function GET(request: Request) {
       );
     }
 
+    const focus=await focusPoints();
     return NextResponse.json(
       {
         more: data.length === (day ? 20 : 100),
-        photos: data.map((photo) => ({
+        photos: data.map((photo) => ({focus:focus[photo.id],
           id: photo.id,
           title: photo.title,
           description: photo.description,

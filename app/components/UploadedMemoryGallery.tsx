@@ -7,12 +7,32 @@ import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "./PhotoLightbox";
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { useLanguage } from "./LanguageContext";
-import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
+import type { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
 
-export default function UploadedMemoryGallery({ query }: { query: string }) {
+export default function UploadedMemoryGallery({
+  query,
+  library,
+}: {
+  query: string;
+  library: ReturnType<typeof usePublicMemoryPhotos>;
+}) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
-  const { photos, loading, error } = usePublicMemoryPhotos();
+  const { photos, loading, error } = library;
+  const [recap, playYear] = useState(false);
+  const [focusMonth, focus] = useState("");
+  const periods = Array.from(
+    new Set(
+      photos.flatMap((p) => (p.memoryDate ? [p.memoryDate.slice(0, 7)] : [])),
+    ),
+  )
+    .sort()
+    .reverse();
+  const period = focusMonth || periods[0];
+  const days = new Map<string, number>();
+  for (const p of photos)
+    if (p.memoryDate?.startsWith(period))
+      days.set(p.memoryDate, 1 + (days.get(p.memoryDate) || 0));
   const [snapshot, saveSnapshot] = useState<LightboxPhoto[]>([]);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
@@ -66,6 +86,94 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
             : "រូបថតដែលបានចែករំលែកពីបណ្ដុំអនុស្សាវរីយ៍ឯកជនរបស់យើង។"}
         </p>
       </header>
+      {period && !normalizedQuery && (
+        <details className="mb-6 rounded-2xl border border-current/15 p-5">
+          <summary className="cursor-pointer font-serif text-xl">
+            ✦{" "}
+            {isEnglish
+              ? "Memory calendar & year in review"
+              : "ប្រតិទិនអនុស្សាវរីយ៍ និងការរំលឹកប្រចាំឆ្នាំ"}
+          </summary>
+          <div className="memory-filters my-4 flex flex-wrap gap-3">
+            <select
+              aria-label={isEnglish ? "Month" : "ខែ"}
+              value={period}
+              onChange={(e) => focus(e.target.value)}
+            >
+              {periods.map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+            </select>
+            <button
+              className="account-pill"
+              onClick={() => {
+                const slides = photos
+                  .filter((p) => p.memoryDate?.startsWith(period.slice(0, 4)))
+                  .sort((a, b) => a.memoryDate!.localeCompare(b.memoryDate!))
+                  .map((p) => ({
+                    src: p.src,
+                    alt: p.title,
+                    caption: p.memoryDate + " · " + p.title,
+                    unoptimized: true,
+                  }));
+                saveSnapshot(slides);
+                setIndex(0);
+                playYear(true);
+                setOpen(true);
+              }}
+            >
+              ▶ {period.slice(0, 4)} ·{" "}
+              {isEnglish ? "Year in review" : "រំលឹកប្រចាំឆ្នាំ"}
+            </button>
+          </div>
+          <div className="grid max-w-xl grid-cols-7 gap-1 text-center text-xs">
+            {(isEnglish ? "Sun Mon Tue Wed Thu Fri Sat" : "អា ច អ ព ព្រ សុ ស")
+              .split(" ")
+              .map((d) => (
+                <span key={d}>{d}</span>
+              ))}
+            {Array.from(
+              {
+                length: new Date(
+                  Date.UTC(
+                    Number(period.slice(0, 4)),
+                    Number(period.slice(5)),
+                    0,
+                  ),
+                ).getUTCDate(),
+              },
+              (_, i) => {
+                const key = period + "-" + String(i + 1).padStart(2, "0"),
+                  count = days.get(key);
+                return (
+                  <button
+                    key={key}
+                    disabled={!count}
+                    aria-pressed={date === key}
+                    style={
+                      i === 0
+                        ? { gridColumnStart: new Date(key).getUTCDay() + 1 }
+                        : undefined
+                    }
+                    className="rounded-lg bg-rose-300/20 py-2 disabled:bg-transparent disabled:opacity-40 aria-pressed:ring-1"
+                    onClick={() => {
+                      setYear("");
+                      setMonth("");
+                      setFavorites(false);
+                      setAlbum("");
+                      setDate(date === key ? "" : key);
+                      setLimit(12);
+                    }}
+                  >
+                    {i + 1}
+                    {count && <small className="block">♡ {count}</small>}
+                  </button>
+                );
+              },
+            )}
+          </div>
+        </details>
+      )}
 
       {photos.length > 0 && (
         <div className="memory-filters mb-6 flex flex-wrap gap-3">
@@ -192,6 +300,7 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
                 type="button"
                 onClick={() => {
                   saveSnapshot(lightboxPhotos);
+                  playYear(false);
                   setIndex(photoIndex);
                   setOpen(true);
                 }}
@@ -200,6 +309,10 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
               >
                 <div className="festival-photo relative aspect-[4/3] overflow-hidden bg-[#171319]">
                   <Image
+                    style={{
+                      objectPosition:
+                        photo.focus?.join("% ") && photo.focus.join("% ") + "%",
+                    }}
                     src={photo.src + "?thumb=1"}
                     alt={photo.title}
                     fill
@@ -249,6 +362,7 @@ export default function UploadedMemoryGallery({ query }: { query: string }) {
       {open && (
         <PhotoLightbox
           key={`${open}-${index}-${lightboxPhotos.length}`}
+          autoStart={recap}
           photos={snapshot}
           initialIndex={index}
           open={open}

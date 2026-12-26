@@ -167,6 +167,8 @@ export default function DecorPreview({
           {t("Theme colors", "ពណ៌ដើម")}
         </button>
         <select
+          aria-label={t("Effects","បែបផែន")} value={d.effect} onChange={e=>update({...d,effect:e.target.value})}>{["theme","sparkle","hearts","petals","still"].map((k,i)=><option key={k} value={k}>{en?["Theme effects","Starlight","Hearts","Blossoms","No particles"][i]:["តាមប្រធានបទ","ផ្កាយ","បេះដូង","ផ្កា","គ្មានភាគល្អិត"][i]}</option>)}</select>
+        <select
           aria-label={t("Intensity", "កម្រិតចលនា")}
           value={d.level}
           onChange={(e) => update({ ...d, level: e.target.value })}

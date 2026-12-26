@@ -1,4 +1,5 @@
 "use client";
+import Access from "./Access";
 import type { Letter } from "../../../../lib/library";
 import { useState } from "react";
 import {
@@ -12,7 +13,7 @@ export default function LibraryTools({
   albums,
   en,
 }: {
-  albums: { id: string; name: string }[];
+  albums: { id: string; name: string;visibility:string }[];
   en: boolean;
 }) {
   const t = (a: string, b: string) => (en ? a : b);
@@ -130,7 +131,7 @@ export default function LibraryTools({
         )}
       </details>
       <details>
-        <summary>🎨 {t("Album appearance", "រូបរាងអាល់ប៊ុម")}</summary>
+        <summary>🎨 {t("Album appearance, map & PIN", "រូបរាងអាល់ប៊ុម ផែនទី និង PIN")}</summary>
         <div className="flex flex-wrap items-center gap-4">
           <select
             aria-label={t("Album", "អាល់ប៊ុម")}
@@ -150,6 +151,7 @@ export default function LibraryTools({
               </option>
             ))}
           </select>
+          {id&&<Access key={id} en={en} id={id} privateAlbum={albums.find(a=>a.id===id)?.visibility==="private"}/>}
           {look && (
             <>
               <label>

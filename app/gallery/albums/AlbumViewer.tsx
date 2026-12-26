@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "../../components/PhotoLightbox";
+const Share=dynamic(()=>import("../../components/Share"));
 const PhotoLightbox = dynamic(() => import("../../components/PhotoLightbox"));
 import { useLanguage } from "../../components/LanguageContext";
 
@@ -17,7 +18,7 @@ type AlbumDetail = {
   description: string;
   photos: Array<{
     id: string;
-    title: string;
+    focus?:[number,number];title: string;
     description: string;
     memory_date: string | null;
     src: string;
@@ -29,7 +30,7 @@ export default function AlbumViewer() {
   const slug = searchParams.get("slug");
   const { language } = useLanguage();
   const isEnglish = language === "en";
-  const [album, setAlbum] = useState<AlbumDetail | null>(null);
+  const [share,show]=useState(false);const [album, setAlbum] = useState<AlbumDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const [cinema, start] = useState(false);
@@ -120,6 +121,7 @@ export default function AlbumViewer() {
               <h1 className="font-serif text-4xl font-semibold sm:text-6xl">
                 {album.look?.icon} {album.name}
               </h1>
+              <button className="account-pill m-3" onClick={()=>show(!share)} aria-expanded={share}>↗ {isEnglish?"Share · QR":"ចែករំលែក · QR"}</button>{share&&<Share en={isEnglish} url={location.origin+"/gallery/albums?slug="+encodeURIComponent(album.slug)}/>}
               {album.look && (
                 <div
                   className="mx-auto mt-4 h-1 w-24 rounded-full"
@@ -186,8 +188,7 @@ export default function AlbumViewer() {
                       aria-label={`${isEnglish ? "Open photo" : "បើករូបថត"}: ${photo.title}`}
                     >
                       <div className="relative aspect-[4/3] overflow-hidden bg-black/20">
-                        <Image
-                          src={
+                        <Image style={{objectPosition:photo.focus?photo.focus.join("% ")+"%":undefined}} src={
                             photo.src +
                             (album.look?.layout === "compact"
                               ? "?thumb=1&w=480"

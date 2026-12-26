@@ -3,7 +3,7 @@ import { requireAdmin } from "../../lib/supabase/admin";
 import { readFileData, writeFileData } from "../../lib/privateData";
 import { isPhotoId } from "../../lib/photos/validation";
 import { createSupabaseServiceClient } from "../../lib/supabase/service";
-import { logChange } from "../../lib/activity";
+import { logChange, publishFile } from "../../lib/activity";
 import { validDay, type Letter } from "../../lib/library";
 export type Look = { color: string; icon: string; layout: string };
 export async function letters() {
@@ -59,8 +59,12 @@ export async function albumStyle(id: string, look?: Look) {
     .single();
   if (error) throw error;
   const value = { color: look.color, icon: look.icon, layout: look.layout };
-  await writeFileData(file, value);
-  await logChange("Album appearance changed");
+  await publishFile(
+    file,
+    value,
+    { color: "#d9a09b", icon: "", layout: "classic" },
+    "Album appearance changed",
+  );
   return value;
 }
 export async function auditLibrary() {
@@ -101,4 +105,51 @@ export async function auditLibrary() {
     issues,
     mb: ([...files.values()].reduce((a, b) => a + b, 0) / 1048576).toFixed(1),
   };
+}
+
+type Point = [number, number];
+export async function setFocus(id: string, x: number, y: number) {
+  const { supabase } = await requireAdmin();
+  if (
+    !isPhotoId(id) ||
+    ![x, y].every((v) => Number.isInteger(v) && v >= 0 && v <= 100)
+  )
+    throw Error();
+  const { error } = await supabase
+    .from("memory_photos")
+    .select("id")
+    .eq("id", id)
+    .eq("status", "ready")
+    .single();
+  if (error) throw error;
+  const all = await readFileData<Record<string, Point>>("focus.json", {});
+  all[id] = [x, y];
+  await writeFileData("focus.json", all);
+  await logChange("Photo framing updated");
+}
+export async function place(id: string, point?: Point | null) {
+  const { supabase } = await requireAdmin();
+  if (!isPhotoId(id)) throw Error();
+  const all = await readFileData<Record<string, Point>>("places.json", {});
+  if (point === undefined) return all[id] ?? null;
+  if (point === null) delete all[id];
+  else {
+    const { error } = await supabase
+      .from("memory_albums")
+      .select("id")
+      .eq("id", id)
+      .eq("visibility", "public")
+      .single();
+    if (
+      error ||
+      !Number.isFinite(point[0]) ||
+      !Number.isFinite(point[1]) ||
+      Math.abs(point[0]) > 90 ||
+      Math.abs(point[1]) > 180
+    )
+      throw Error();
+    all[id] = [Number(point[0].toFixed(2)), Number(point[1].toFixed(2))];
+  }
+  await publishFile("places.json", all, {}, "Travel map edited");
+  return all[id] ?? null;
 }

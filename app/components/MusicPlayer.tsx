@@ -8,6 +8,9 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
   type PointerEvent as ReactPointerEvent,
 } from "react";
+import {StoryReady} from "./StoryProvider";
+import {useContext} from "react";
+import {visitStart,advance} from "../../lib/playOrder";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
@@ -115,6 +118,7 @@ function shuffledTrackIndex(currentIndex: number,count:number) {
 
 export default function MusicPlayer() {
  const {music,uploads}=useStory();const tracks=catalog(uploads);
+ const ready=useContext(StoryReady);if(!ready||!music.length)return null;
  return <Player key={music.map(i=>tracks[i].src).join("|")} playlist={music.map(i=>tracks[i])}/>;
 }
 function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
@@ -168,6 +172,17 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
       }
     }
   }, []);
+
+  useEffect(()=>{
+ if(!autoplayBlocked)return
+ const retry=(event:Event)=>{
+ if(event.target instanceof Element&&event.target.closest(".music-player-shell"))return
+ if(audioRef.current?.paused)void playAudio()
+ }
+ document.addEventListener("click",retry,true)
+ document.addEventListener("keydown",retry,true)
+ return ()=>{document.removeEventListener("click",retry,true);document.removeEventListener("keydown",retry,true)}
+ },[autoplayBlocked,playAudio])
 
   const clampPosition = useCallback((requested: Point): Point => {
     const panel = playerRef.current;
@@ -362,15 +377,19 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
-      const saved = readPreferences(playlist.length);
+      let saved=defaultPreferences
+let last=-1
+try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREFERENCES_KEY+"-start")??-1)}catch{}
+const first=visitStart(playlist.length,last,Math.random())
+try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
       positionRef.current = saved.position;
       setMode(saved.mode);
       setPosition(saved.position);
-      setCurrentIndex(saved.currentIndex);
+      setCurrentIndex(first);
       setVolume(saved.volume);
       setIsMuted(saved.muted);
-      setShuffle(saved.shuffle);
-      setRepeat(saved.repeat);
+      setShuffle(false);
+      setRepeat("all");
       setPreferencesLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
@@ -431,7 +450,7 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
 
   useEffect(() => {
     if (!preferencesLoaded) return;
-    window.localStorage.setItem(
+    try{window.localStorage.setItem(
       PREFERENCES_KEY,
       JSON.stringify({
         mode,
@@ -442,7 +461,7 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
         shuffle,
         repeat,
       } satisfies Preferences),
-    );
+    );}catch{}
   }, [currentIndex, isMuted, mode, position, preferencesLoaded, repeat, shuffle, volume]);
 
   useEffect(() => {
@@ -536,7 +555,7 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
     if (shuffle && playlist.length > 1) {
       return shuffledTrackIndex(currentIndex,playlist.length);
     }
-    return (currentIndex + direction + playlist.length) % playlist.length;
+    return advance(currentIndex,direction,playlist.length);
   }
 
   function handleTrackEnded() {

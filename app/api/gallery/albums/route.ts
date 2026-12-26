@@ -1,3 +1,4 @@
+import {readFileData} from "../../../../lib/privateData";import {focusPoints} from "../../../../lib/focus";
 import { readEvents } from "../../../../lib/albums/eventStore";
 import { restrictEvents } from "../../../../lib/albums/events";
 import { NextResponse } from "next/server";
@@ -86,6 +87,7 @@ export async function GET() {
       );
     }
 
+    const [places,points]=await Promise.all([readFileData<Record<string,[number,number]>>("places.json",{}).catch(()=>null),focusPoints()])
     return NextResponse.json(
       {
         events: restrictEvents(await layout, albums).filter(
@@ -103,7 +105,7 @@ export async function GET() {
             ? coverById.get(album.cover_upload_id)
             : undefined;
           return {
-            id: album.id,
+            point:places?.[album.id],id: album.id,
             name: album.name,
             slug: album.slug,
             description: album.description,
@@ -116,7 +118,7 @@ export async function GET() {
                   }
                 : cover
                   ? {
-                      src: `/api/gallery/photos/${cover.id}/image`,
+                      focus:points[cover.id],src: `/api/gallery/photos/${cover.id}/image`,
                       alt: cover.title,
                     }
                   : null,

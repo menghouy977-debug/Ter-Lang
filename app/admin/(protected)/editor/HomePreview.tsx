@@ -16,6 +16,7 @@ import {
 import { useTheme, ThemeContext } from "../../../components/ThemeContext";
 import SiteHeader from "../../../components/SiteHeader";
 import LanguageSwitcher from "../../../components/LanguageSwitcher";
+import SpecialDay from "../../../components/SpecialDay";
 import FestivalStage from "../../../components/FestivalStage";
 import FestivalArtwork from "../../../components/FestivalArtwork";
 import styles from "./HomePreview.module.css";
@@ -191,6 +192,7 @@ export default function HomePreview({
                   }}
                   onAuxClickCapture={(e) => e.preventDefault()}
                 >
+                  <SpecialDay date={day} theme={theme}/>
                   {theme && (
                     <>
                       <FestivalStage

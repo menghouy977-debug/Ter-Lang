@@ -266,10 +266,10 @@ export default function FestivalStage({
 }: {
   theme: DisplayThemeId;
   title?: string;
-  preview?: { color: string; level: string; fullPage?:boolean };
+  preview?: {effect?:string; color: string; level: string; fullPage?:boolean };
 }) {
   const story = useStory();
-  const custom = useIntensity();
+  const custom = useIntensity();const effect=preview?.effect??story.decor.effect;
   const [base, shade, flake] = palettes[theme];
   const color = preview ? preview.color || base : story.decor.color || base;
   const [low, setLow] = useState(false);
@@ -427,7 +427,7 @@ export default function FestivalStage({
           </svg>
         </div>
       ))}
-      {series(level === "light" ? 6 : level === "full" ? 42 : 22).map((i) => (
+      {effect!=='still'&&series(level === "light" ? 6 : level === "full" ? 42 : 22).map((i) => (
         <i
           key={i}
           style={{
@@ -438,7 +438,7 @@ export default function FestivalStage({
             fontSize: 9 + (i % 5) * 2,
           }}
         >
-          {i % 3 ? flake : "✦"}
+          {effect==="hearts"?"♡":effect==="petals"?"✿":effect==="sparkle"?"✧":i % 3 ? flake : "✦"}
         </i>
       ))}
     </div>

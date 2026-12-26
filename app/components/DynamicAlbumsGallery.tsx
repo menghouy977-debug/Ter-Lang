@@ -1,19 +1,20 @@
 "use client";
 
 import type { GalleryEvent } from "../../lib/albums/events";
+import dynamic from "next/dynamic";const Atlas=dynamic(()=>import("./Atlas"));
 import EventBanner from "./EventBanner";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 
-type PublicAlbumCard = {
+type PublicAlbumCard = {point?:[number,number];
   id: string;
   name: string;
   slug: string;
   description: string;
   photoCount: number;
-  cover: { src: string; alt: string } | null;
+  cover: {focus?:[number,number]; src: string; alt: string } | null;
 };
 
 export default function DynamicAlbumsGallery({ query }: { query: string }) {
@@ -123,7 +124,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
       className="mt-14 border-t border-white/10 pt-12"
       aria-labelledby="public-albums-heading"
     >
-      <header className="mb-7">
+      {albums.some(a=>a.point)&&!query.trim()&&<Atlas albums={albums}/>}<header className="mb-7">
         <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
           {isEnglish ? "Curated chapters" : "ជំពូកអនុស្សាវរីយ៍"}
         </p>
@@ -186,7 +187,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                         loading={
                           groupIndex === 0 && index === 0 ? "eager" : "lazy"
                         }
-                        src={album.cover.src + "?thumb=1"}
+                        style={{objectPosition:album.cover.focus?album.cover.focus.join("% ")+"%":undefined}} src={album.cover.src + "?thumb=1"}
                         alt={album.cover.alt}
                         fill
                         unoptimized

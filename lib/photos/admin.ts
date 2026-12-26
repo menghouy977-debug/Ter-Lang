@@ -1,10 +1,11 @@
+import {focusPoints} from "../focus";
 import "server-only";
 
 import { requireAdmin } from "../supabase/admin";
 import type { MemoryPhoto } from "../supabase/database.types";
 
 export type AdminPhotoView = Omit<MemoryPhoto, "storage_path"> & {
-  imageUrl: string | null;
+  focus?:[number,number];imageUrl: string | null;
 };
 
 export async function listAdminPhotos(): Promise<AdminPhotoView[]> {
@@ -20,8 +21,8 @@ export async function listAdminPhotos(): Promise<AdminPhotoView[]> {
     throw new Error("Unable to load photo records.", { cause: error });
   }
 
-  return data.map((photo) => ({
-    ...photo,
+  const focus=await focusPoints();return data.map((photo) => ({
+    ...photo,focus:focus[photo.id],
     imageUrl:
       photo.status === "ready" ? `/api/admin/photos/${photo.id}/image` : null,
   }));

@@ -50,6 +50,10 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
       .catch(() => {});
     return () => controller.abort();
   }, [today]);
+  const elapsed =
+    (Date.parse(today) - Date.parse(RELATIONSHIP_START_DATE)) / 86400000;
+  const goals = [100, 500, 1000, 2000, 3000, 4000, 5000];
+  const next = goals.find((n) => n > elapsed);
   const dates = [RELATIONSHIP_START_DATE.slice(5), ...birthdays];
   return (
     <section
@@ -161,6 +165,49 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
           )}
         </details>
       </div>
+      {elapsed >= 0 && (
+        <details
+          className="my-5 rounded-2xl border border-current/15 px-5 py-4"
+          open={goals.includes(elapsed)}
+        >
+          <summary className="cursor-pointer font-serif text-xl">
+            ♡ {en ? "Our milestones" : "ព្រឹត្តិការណ៍ស្នេហា"} · {elapsed}{" "}
+            {en ? "days" : "ថ្ងៃ"}
+          </summary>
+          <div className="my-4 flex flex-wrap gap-3">
+            {goals
+              .filter((n) => n <= elapsed || n === next)
+              .map((n) => (
+                <div
+                  className="rounded-xl border border-current/15 p-3"
+                  key={n}
+                >
+                  <strong>
+                    {n <= elapsed ? "🏅" : "☆"} {n} {en ? "days" : "ថ្ងៃ"}
+                  </strong>
+                  <p className="text-xs">
+                    {formatStoryDate(
+                      new Date(
+                        Date.parse(RELATIONSHIP_START_DATE) + n * 86400000,
+                      )
+                        .toISOString()
+                        .slice(0, 10),
+                      language,
+                    )}
+                  </p>
+                </div>
+              ))}
+          </div>
+          {next && (
+            <progress
+              aria-label={en ? "Next milestone" : "គោលដៅបន្ទាប់"}
+              max={next}
+              value={elapsed}
+              className="w-full accent-rose-400"
+            />
+          )}
+        </details>
+      )}
     </section>
   );
 }

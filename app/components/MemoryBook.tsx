@@ -1,11 +1,17 @@
 "use client";
 import Image from "next/image";
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
-import { aboutUsConfig } from "../../config/aboutUs";
+import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 import { useStory } from "./StoryProvider";
-export default function MemoryBook() {
+export default function MemoryBook({
+  photos,
+}: {
+  photos: PublicMemoryPhoto[];
+}) {
+  const reduce = useReducedMotion();
+  const [forward, turn] = useState(true);
   const { language } = useLanguage();
   const story = useStory();
   const en = language === "en";
@@ -15,10 +21,12 @@ export default function MemoryBook() {
       title: story.first + " & " + story.second,
       copy: story.description,
     },
-    ...aboutUsConfig.favoriteMemories.map((m) => ({
-      image: m.image,
-      title: m.title[language],
-      copy: m.description[language],
+    ...photos.map((p) => ({
+      image: p.src + "?thumb=1",
+      title: p.title,
+      copy: [p.memoryDate, p.albumName, p.description]
+        .filter(Boolean)
+        .join(" · "),
     })),
     {
       image: story.portrait,
@@ -27,7 +35,7 @@ export default function MemoryBook() {
     },
   ];
   const [index, setIndex] = useState(0);
-  const page = pages[index];
+  const page = pages[index] ?? pages[0];
   return (
     <details
       className="book mt-8"
@@ -41,13 +49,20 @@ export default function MemoryBook() {
       <section className="overflow-hidden rounded-2xl border border-[var(--rule)] bg-[var(--paper)] p-4 sm:p-7">
         <motion.div
           key={index}
-          initial={{ rotateY: -16, opacity: 0 }}
+          initial={
+            reduce ? false : { rotateY: forward ? -88 : 88, opacity: 0.35 }
+          }
+          transition={{ duration: 0.62, ease: [0.19, 0.75, 0.21, 1] }}
           animate={{ rotateY: 0, opacity: 1 }}
-          style={{ transformOrigin: "left" }}
-          className="grid items-center gap-6 sm:grid-cols-2"
+          style={{
+            transformPerspective: 1300,
+            transformOrigin: forward ? "left" : "right",
+          }}
+          className="grid items-center gap-6 sm:grid-cols-2 rounded-xl border border-current/10 bg-gradient-to-r from-black/10 via-transparent to-amber-100/10 p-4 shadow-xl"
         >
           <Image
             className="aspect-[5/4] w-full rounded-xl object-cover"
+            unoptimized={page.image.startsWith("/api/")}
             src={page.image}
             alt={page.title}
             width={800}
@@ -68,7 +83,10 @@ export default function MemoryBook() {
             className="account-pill disabled:opacity-30"
             aria-label={en ? "Previous page" : "ទំព័រមុន"}
             disabled={!index}
-            onClick={() => setIndex(index - 1)}
+            onClick={() => {
+              turn(false);
+              setIndex(index - 1);
+            }}
           >
             ←
           </button>
@@ -77,7 +95,10 @@ export default function MemoryBook() {
             className="account-pill disabled:opacity-30"
             aria-label={en ? "Next page" : "ទំព័របន្ទាប់"}
             disabled={index === pages.length - 1}
-            onClick={() => setIndex(index + 1)}
+            onClick={() => {
+              turn(true);
+              setIndex(index + 1);
+            }}
           >
             →
           </button>

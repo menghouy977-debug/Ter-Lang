@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useLanguage } from "../components/LanguageContext";
+import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
 import MemoryBook from "../components/MemoryBook";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
@@ -9,7 +10,8 @@ import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
 export default function GalleryPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
-  const [query, setQuery] = useState("");
+  const library=usePublicMemoryPhotos();
+ const [query, setQuery] = useState("");
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
@@ -49,9 +51,9 @@ export default function GalleryPage() {
           />
         </div>
 
-        {!query.trim() && <MemoryBook />}
+        {!query.trim() && <MemoryBook photos={library.photos}/>}
         <DynamicAlbumsGallery query={query} />
-        <UploadedMemoryGallery query={query} />
+        <UploadedMemoryGallery library={library} query={query} />
       </div>
     </main>
   );

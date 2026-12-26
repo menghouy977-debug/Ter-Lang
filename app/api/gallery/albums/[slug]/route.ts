@@ -1,3 +1,4 @@
+import {focusPoints} from "../../../../../lib/focus";
 import {readFileData} from "../../../../../lib/privateData";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../../lib/supabase/service";
@@ -60,6 +61,7 @@ export async function GET(
     const [look,order]=await Promise.all([readFileData("look-"+album.id+".json",null).catch(()=>null),readFileData<string[]>("order-"+album.id+".json",[]).catch(()=>[])])
     const rank=new Map(order.map((id,i)=>[id,i]))
     photos.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity))
+    const focus=await focusPoints();
     return NextResponse.json(
       {
         album: {
@@ -67,7 +69,7 @@ export async function GET(
           name: album.name,
           slug: album.slug,
           description: album.description,
-          photos: photos.map((photo) => ({
+          photos: photos.map((photo) => ({focus:focus[photo.id],
             ...photo,
             src: `/api/gallery/photos/${photo.id}/image`,
           })),
