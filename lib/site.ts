@@ -17,7 +17,20 @@ export function defaults(lang: "en" | "km") {
     letter: loveLetter.body[lang],
   };
 }
+export type Upload = { id: string; title: string; artist: string };
+export function catalog(uploads: Upload[]) {
+  return [
+    ...tracks,
+    ...uploads.map(({ title, artist, id }) => ({
+      title,
+      artist,
+      src: "/api/music/" + id,
+    })),
+  ];
+}
 export const original = {
+  sections: ["dates", "counter", "letter"],
+  uploads: [] as Upload[],
   en: defaults("en"),
   km: defaults("km"),
   portrait: aboutUsConfig.featuredPhoto,
@@ -41,6 +54,34 @@ export function parseContent(input: unknown): Content {
       : original.music;
   }
   const result = structuredClone(original);
+  const sections = data.sections ?? original.sections;
+  if (
+    !Array.isArray(sections) ||
+    new Set(sections).size !== sections.length ||
+    sections.some((k) => !original.sections.includes(k))
+  )
+    throw Error();
+  result.sections = sections;
+  const uploads = data.uploads ?? [];
+  if (
+    !Array.isArray(uploads) ||
+    uploads.length > 100 ||
+    new Set(uploads.map((x) => x.id)).size !== uploads.length
+  )
+    throw Error();
+  result.uploads = uploads.map(({ id, title, artist }) => {
+    if (
+      typeof id !== "string" ||
+      !/^[a-f0-9-]{36}$/.test(id) ||
+      typeof title !== "string" ||
+      !title.trim() ||
+      title.length > 120 ||
+      typeof artist !== "string" ||
+      artist.length > 100
+    )
+      throw Error();
+    return { id, title: title.trim(), artist: artist.trim() };
+  });
   if (data.decor) {
     const { color, level, before, after } = data.decor;
     if (
@@ -85,7 +126,10 @@ export function parseContent(input: unknown): Content {
     !portraits.includes(data.portrait) ||
     !Array.isArray(music) ||
     !music.length ||
-    music.some((i) => !original.music.includes(i)) ||
+    music.some(
+      (i) =>
+        !Number.isInteger(i) || i < 0 || i >= tracks.length + uploads.length,
+    ) ||
     new Set(music).size !== music.length
   )
     throw Error();
@@ -108,4 +152,14 @@ export function parseContent(input: unknown): Content {
     music,
     birthdays: data.birthdays,
   };
+}
+
+export function publicContent(content: Content) {
+  const uploads: Upload[] = [];
+  const music = content.music.map((i) => {
+    if (i < tracks.length) return i;
+    uploads.push(content.uploads[i - tracks.length]);
+    return tracks.length + uploads.length - 1;
+  });
+  return { ...content, music, uploads };
 }

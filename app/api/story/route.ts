@@ -1,6 +1,6 @@
 import { connection } from "next/server";
 import { createSupabaseServiceClient } from "../../../lib/supabase/service";
-import { original, parseContent } from "../../../lib/site";
+import { original, parseContent, publicContent } from "../../../lib/site";
 
 export async function GET() {
   await connection();
@@ -22,7 +22,9 @@ export async function GET() {
       if (files.error || files.data.length) throw error;
     }
     return Response.json(
-      data ? parseContent(JSON.parse(await data.text())) : original,
+      data
+        ? publicContent(parseContent(JSON.parse(await data.text())))
+        : original,
       { headers: { "Cache-Control": "no-store" } },
     );
   } catch {

@@ -1,5 +1,5 @@
 "use client";
-import {useStory} from "./components/StoryProvider";
+import { useStory } from "./components/StoryProvider";
 
 import Link from "next/link";
 import Image from "next/image";
@@ -9,10 +9,7 @@ import OurDates from "./components/OurDates";
 import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
 import WelcomeExperience from "./components/WelcomeExperience";
-import {
-  formatStoryDate,
-  RELATIONSHIP_START_DATE,
-} from "./data/story";
+import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
 
 export default function Home() {
   const { language } = useLanguage();
@@ -48,48 +45,74 @@ export default function Home() {
             </p>
             <h1 id="couple" className="font-serif">
               {story.first}
-              <span><i>&amp;</i> {story.second}</span>
+              <span>
+                <i>&amp;</i> {story.second}
+              </span>
             </h1>
             <p className="story-description">{story.description}</p>
             <div className="story-actions">
               <Link href="/gallery" className="story-button">
-                {isEnglish ? "View gallery" : "មើលរូបថត"} <span aria-hidden="true">↗</span>
+                {isEnglish ? "View gallery" : "មើលរូបថត"}{" "}
+                <span aria-hidden="true">↗</span>
               </Link>
               <Link href="/events" className="story-link">
-                {isEnglish ? "Our timeline" : "ពេលវេលារបស់យើង"} <span aria-hidden="true">→</span>
+                {isEnglish ? "Our timeline" : "ពេលវេលារបស់យើង"}{" "}
+                <span aria-hidden="true">→</span>
               </Link>
             </div>
             <PublicGalleryStats />
           </div>
 
           <figure className="story-frame">
-            <Image src={story.portrait} fill preload
+            <Image
+              src={story.portrait}
+              fill
+              preload
               alt={isEnglish ? "A portrait of us together" : "រូបថតយើងទាំងពីរ"}
               sizes="(max-width: 759px) 92vw, (max-width: 1400px) 48vw, 648px"
-              className="object-cover" />
+              className="object-cover"
+            />
             <figcaption>
               <div>
                 <strong className="font-serif">{daysTogether || "…"}</strong>
                 <span>{isEnglish ? "days together" : "ថ្ងៃរួមគ្នា"}</span>
               </div>
-              <Link href="/about">{isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"} <span aria-hidden="true">↗</span></Link>
+              <Link href="/about">
+                {isEnglish ? "Read our story" : "អានរឿងរ៉ាវរបស់យើង"}{" "}
+                <span aria-hidden="true">↗</span>
+              </Link>
             </figcaption>
           </figure>
         </div>
-        <a className="discover-link" href="#our-dates">
-          {isEnglish ? "Discover" : "ស្វែងយល់"} <span aria-hidden="true">↓</span>
-        </a>
+        {story.sections.length > 0 && (
+          <a className="discover-link" href="#home-sections">
+            {isEnglish ? "Discover" : "ស្វែងយល់"}{" "}
+            <span aria-hidden="true">↓</span>
+          </a>
+        )}
       </section>
 
-      <OurDates />
-      <RomanticSections />
+      <div id="home-sections" className="scroll-mt-24">
+        {story.sections.map((k) =>
+          k === "dates" ? (
+            <OurDates key={k} />
+          ) : (
+            <RomanticSections key={k} section={k} />
+          ),
+        )}
+      </div>
 
       <footer className="relative overflow-hidden border-t border-white/10 px-5 py-14 sm:px-8 lg:px-10">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full bg-[#d8b576]/[0.08] blur-[90px]" />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -right-20 -top-32 h-72 w-72 rounded-full bg-[#d8b576]/[0.08] blur-[90px]"
+        />
         <div className="relative mx-auto grid max-w-7xl gap-10 md:grid-cols-[1fr_auto] md:items-end">
           <div className="max-w-2xl">
             <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
-              {isEnglish ? "Our story, still unfolding" : "រឿងរ៉ាវរបស់យើងនៅតែបន្ត"}
+              {isEnglish
+                ? "Our story, still unfolding"
+                : "រឿងរ៉ាវរបស់យើងនៅតែបន្ត"}
             </p>
             <h2 className="mt-4 font-serif text-3xl leading-tight text-[#fff7f4] sm:text-4xl">
               {isEnglish
@@ -98,7 +121,9 @@ export default function Home() {
             </h2>
             <p className="mt-4 text-sm text-slate-400">
               Our Memories <span className="mx-2 text-[#d8b576]">♡</span>
-              {isEnglish ? "Every Moment, Our Story" : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
+              {isEnglish
+                ? "Every Moment, Our Story"
+                : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">

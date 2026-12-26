@@ -20,7 +20,8 @@ export async function saveEvents(input: GalleryEvent[]) {
   return true;
 }
 
-import { readFileData, writeFileData } from "../../lib/privateData";
+import { publishFile } from "../../lib/activity";
+import { readFileData } from "../../lib/privateData";
 const valid = (id: string) =>
   typeof id === "string" && /^[0-9a-f-]{36}$/.test(id);
 export async function readOrder(album: string) {
@@ -49,6 +50,6 @@ export async function saveOrder(album: string, ids: string[]) {
     data.some((p) => !ids.includes(p.id))
   )
     return false;
-  await writeFileData("order-" + album + ".json", ids);
+  await publishFile("order-" + album + ".json", ids, [], "Photo order");
   return true;
 }

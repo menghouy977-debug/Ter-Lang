@@ -4,9 +4,9 @@ import DecorPreview from "./DecorPreview";
 import Dates from "./Dates";
 import Image from "next/image";
 import { useLanguage } from "../../../components/LanguageContext";
-import { tracks } from "../../../data/tracks";
+import SiteControls from "./SiteControls";
 import { original, parseContent, portraits } from "../../../../lib/site";
-import { publishStory, saveProfile } from "../../editor-actions";
+import { loadEditor, publishStory, saveProfile } from "../../editor-actions";
 
 function Picker({
   value,
@@ -55,10 +55,9 @@ export default function Editor({
   const [message, setMessage] = useState("");
   const [personal, setPersonal] = useState("");
   useEffect(() => {
-    fetch("/api/story", { cache: "no-store" })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        setDraft(parseContent(await r.json()));
+    loadEditor()
+      .then((data) => {
+        setDraft(data);
         setLoaded(true);
       })
       .catch(() => setMessage("Reload to retry · សូមព្យាយាមម្ដងទៀត។"));
@@ -221,33 +220,13 @@ export default function Editor({
               birthdays={draft.birthdays}
               update={(birthdays) => setDraft({ ...draft, birthdays })}
             />
-            <h3>
-              {t(
-                "Playlist · select in playback order",
-                "បញ្ជីចម្រៀង · ជ្រើសតាមលំដាប់",
-              )}
-            </h3>
-            {tracks.map((track, i) => (
-              <label className="flex items-center gap-3" key={track.src}>
-                <input
-                  type="checkbox"
-                  checked={draft.music.includes(i)}
-                  disabled={draft.music.length === 1 && draft.music[0] === i}
-                  onChange={(e) =>
-                    setDraft({
-                      ...draft,
-                      music: e.target.checked
-                        ? [...draft.music, i]
-                        : draft.music.filter((n) => n !== i),
-                    })
-                  }
-                />
-                {draft.music.includes(i)
-                  ? draft.music.indexOf(i) + 1 + ". "
-                  : ""}
-                {track.title}
-              </label>
-            ))}
+            <SiteControls
+              draft={draft}
+              update={setDraft}
+              en={en}
+              busy={busy}
+              lock={setBusy}
+            />
             <button disabled={busy} type="submit">
               {t("Publish to website", "ផ្សាយលើគេហទំព័រ")}
             </button>

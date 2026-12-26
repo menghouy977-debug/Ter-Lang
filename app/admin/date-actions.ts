@@ -1,4 +1,5 @@
 "use server";
+import { logChange } from "../../lib/activity";
 import { requireAdmin } from "../../lib/supabase/admin";
 import { isPhotoId } from "../../lib/photos/validation";
 import { validMemoryDate } from "../../lib/photos/dateSuggestion";
@@ -22,6 +23,10 @@ export async function fillMissingDates(ids: string[], date: string) {
     .is("memory_date", null)
     .select("id");
   if (error) return null;
+  if (data.length)
+    await logChange("Memory dates · " + data.length, {
+      dates: { ids: data.map((p) => p.id), date },
+    });
   revalidatePath("/admin/photos");
   revalidatePath("/admin/dashboard");
   return data.length;

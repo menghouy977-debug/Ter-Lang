@@ -1,5 +1,6 @@
 "use client";
 
+import {duplicateTitle} from "../../../../lib/photos/duplicate";
 import DateReview from "./DateReview";
 import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSuggestion";
 import Image from "next/image";
@@ -307,6 +308,7 @@ export default function PhotoManagement({
     if (!queued.length) return;
 
     setUploading(true);
+    const seen=drafts.filter(d=>d.status==="complete");
     let completed = 0;
     for (const draft of queued) {
       patchDraft(draft.key, { status: "uploading", progress: 0, error: undefined });
@@ -314,6 +316,12 @@ export default function PhotoManagement({
       let failureStage: UploadStage = "metadata";
 
       try {
+        let duplicate:string|null
+        try{duplicate=await duplicateTitle(draft.file,seen,photos)}
+        catch{duplicate=isEnglish?"Unable to check every existing file":"មិនអាចពិនិត្យឯកសារទាំងអស់"}
+        if(duplicate!==null&&!window.confirm(draft.file.name+" — "+(isEnglish?"Possible duplicate":"រូបថតអាចស្ទួន")+" · "+duplicate+"\n"+(isEnglish?"Upload anyway?":"បង្ហោះដែរឬទេ?"))){
+          patchDraft(draft.key,{status:"queued",progress:0});continue
+        }
         const started = await beginPhotoUpload({
           title: draft.title,
           description: draft.description,
@@ -351,7 +359,7 @@ export default function PhotoManagement({
           );
         }
         patchDraft(draft.key, { status: "complete", progress: 100 });
-        completed += 1;
+        seen.push(draft);completed += 1;
       } catch (uploadError) {
         let reportedError = uploadError;
         if (photoId) {

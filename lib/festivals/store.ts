@@ -1,5 +1,6 @@
 import "server-only";
-import { readFileData, writeFileData } from "../privateData";
+import { publishFile } from "../activity";
+import { readFileData } from "../privateData";
 import { FESTIVAL_THEMES } from "../../config/festivalThemes";
 import type { FestivalCalendarEvent as Row } from "../supabase/database.types";
 const file = "calendar-overrides.json";
@@ -27,7 +28,7 @@ export async function changeCalendar(
       if (i < 0) rows.push(next);
       else rows[i] = next;
     }
-    await writeFileData(
+    await publishFile(
       file,
       rows.filter(
         (r) =>
@@ -35,6 +36,8 @@ export async function changeCalendar(
           r.festival_id !== clear[0] ||
           r.applicable_year !== clear[1],
       ),
+      [],
+      "Festival schedule",
     );
     return { ok: true as const };
   } catch {

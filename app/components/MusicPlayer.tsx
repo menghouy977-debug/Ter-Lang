@@ -11,7 +11,7 @@ import {
 import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
-import {tracks} from "../data/tracks";
+import {catalog} from "../../lib/site";
 import {useStory} from "./StoryProvider";
 type PlayerMode = "mini" | "compact" | "full";
 type RepeatMode = "off" | "all" | "one";
@@ -114,10 +114,10 @@ function shuffledTrackIndex(currentIndex: number,count:number) {
 }
 
 export default function MusicPlayer() {
- const {music}=useStory();
- return <Player key={music.join("-")} playlist={music.map(i=>tracks[i])}/>;
+ const {music,uploads}=useStory();const tracks=catalog(uploads);
+ return <Player key={music.map(i=>tracks[i].src).join("|")} playlist={music.map(i=>tracks[i])}/>;
 }
-function Player({playlist}:{playlist:typeof tracks}) {
+function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
   const { language } = useLanguage();
   const pathname = usePathname();
   const playerRef = useRef<HTMLDivElement>(null);

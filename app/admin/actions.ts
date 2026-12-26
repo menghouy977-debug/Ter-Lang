@@ -1,5 +1,6 @@
 "use server";
 
+import {version,logChange} from "../../lib/activity";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "../../lib/supabase/admin";
@@ -306,6 +307,7 @@ export async function createAlbum(
   revalidatePath("/admin/photos");
   revalidatePath("/gallery");
   revalidateHomepageGalleryCounts();
+  await logChange("Album created");
   return { ok: true, data: { id } };
 }
 
@@ -391,6 +393,7 @@ export async function updateAlbum(
   revalidatePath("/gallery");
   revalidatePath(`/gallery/albums/${albumSlug(validated.value.name, albumId)}`);
   revalidateHomepageGalleryCounts();
+  await logChange("Album edited");
   return { ok: true };
 }
 
@@ -575,6 +578,7 @@ export async function completeAlbumCoverUpload(
 
   revalidatePath("/admin/dashboard");
   revalidatePath("/gallery");
+  await logChange("Cover uploaded");
   return { ok: true, data: { cleanupWarning } };
 }
 
@@ -616,6 +620,7 @@ export async function removeAlbumCover(albumId: string): Promise<ActionResult> {
 
   revalidatePath("/admin/dashboard");
   revalidatePath("/gallery");
+  await logChange("Cover removed");
   return { ok: true };
 }
 
@@ -657,6 +662,7 @@ export async function deleteAlbum(albumId: string): Promise<ActionResult> {
   revalidatePath("/admin/photos");
   revalidatePath("/gallery");
   revalidateHomepageGalleryCounts();
+  await logChange("Empty album removed");
   return { ok: true };
 }
 
@@ -670,6 +676,8 @@ export async function reorderAlbums(albumIds: string[]): Promise<ActionResult> {
     return failure("Invalid album order.", "album");
   }
 
+  const {data:prior}=await supabase.from("memory_albums").select("id").order("sort_order").order("created_at")
+  if(!prior)return failure("Cannot read previous album order.","album")
   const { error } = await supabase.rpc("admin_reorder_memory_albums", {
     album_ids: albumIds,
   });
@@ -680,6 +688,7 @@ export async function reorderAlbums(albumIds: string[]): Promise<ActionResult> {
 
   revalidatePath("/admin/dashboard");
   revalidatePath("/gallery");
+  await logChange("Albums reordered",{albumOrder:prior.map(a=>a.id),version:version(albumIds)});
   return { ok: true };
 }
 
@@ -802,6 +811,7 @@ export async function completePhotoUpload(
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
   revalidateHomepageGalleryCounts();
+  await logChange("Photo uploaded");
   return { ok: true };
 }
 
@@ -892,6 +902,7 @@ export async function updatePhoto(
   revalidatePath("/admin/dashboard");
   revalidatePath("/admin/photos");
   revalidateHomepageGalleryCounts();
+  await logChange("Photo edited");
   return { ok: true };
 }
 
@@ -929,5 +940,6 @@ export async function deletePhoto(photoId: string): Promise<ActionResult> {
   revalidatePath("/gallery");
   revalidatePath("/admin/photos");
   revalidateHomepageGalleryCounts();
+  await logChange("Photo removed");
   return { ok: true };
 }

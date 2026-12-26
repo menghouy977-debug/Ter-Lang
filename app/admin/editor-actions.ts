@@ -1,6 +1,9 @@
 "use server";
 import { requireAdmin } from "../../lib/supabase/admin";
-import { createSupabaseServiceClient } from "../../lib/supabase/service";
+import { audioFiles, validateMp3 } from "../../lib/audioStorage";
+import { logChange, publishFile } from "../../lib/activity";
+import { readFileData } from "../../lib/privateData";
+import { original } from "../../lib/site";
 import { parseContent, portraits, type Content } from "../../lib/site";
 
 export async function saveProfile(name: string, portrait: string) {
@@ -10,32 +13,51 @@ export async function saveProfile(name: string, portrait: string) {
   const { error } = await supabase.auth.updateUser({
     data: { display_name: name.trim(), portrait },
   });
+  if (!error) await logChange("Admin profile edited");
   return !error;
 }
 
-export async function publishStory(input: Content) {
+export async function loadEditor() {
   await requireAdmin();
+  return parseContent(await readFileData("published.json", original));
+}
+export async function prepareMusic() {
+  await requireAdmin();
+  const id = crypto.randomUUID();
+  const { data, error } = await (
+    await audioFiles(true)
+  ).createSignedUploadUrl(id + ".mp3", { upsert: false });
+  if (error) return null;
+  return { id, token: data.token };
+}
+export async function checkMusic(id: string) {
+  await requireAdmin();
+  return validateMp3(id);
+}
+export async function previewMusic(id: string) {
+  await requireAdmin();
+  if (!/^[a-f0-9-]{36}$/.test(id)) return null;
+  const { data } = await (await audioFiles()).createSignedUrl(id + ".mp3", 300);
+  return data?.signedUrl ?? null;
+}
+export async function publishStory(input: Content) {
+  const existing = await loadEditor();
   try {
     const value = parseContent(input);
-    const { storage } = createSupabaseServiceClient();
-    const bucket = "our-memories-editor";
-    const lookup = await storage.getBucket(bucket);
-    if (lookup.error) {
-      const created = await storage.createBucket(bucket, {
-        public: false,
-        fileSizeLimit: 262144,
-        allowedMimeTypes: ["application/json"],
-      });
-      if (created.error) return false;
-    } else if (lookup.data.public) return false;
-    const { error } = await storage
-      .from(bucket)
-      .upload("published.json", JSON.stringify(value), {
-        contentType: "application/json",
-        cacheControl: "0",
-        upsert: true,
-      });
-    return !error;
+    for (const track of value.uploads) {
+      if (
+        !existing.uploads.some((u) => u.id === track.id) &&
+        !(await validateMp3(track.id))
+      )
+        return false;
+    }
+    await publishFile(
+      "published.json",
+      value,
+      original,
+      "Website, homepage & playlist",
+    );
+    return true;
   } catch {
     return false;
   }
