@@ -17,10 +17,11 @@ const links = [
   { href: "/about-us", km: "អំពីពួកយើង", en: "About Us" },
 ];
 
-export default function SiteHeader() {
+export default function SiteHeader({preview=false}:{preview?:boolean}) {
   const { language } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
-  const pathname = usePathname();
+  const path = usePathname();
+  const pathname=preview?'/':path;
   const { scrollYProgress } = useScroll();
 
   return (
@@ -97,7 +98,7 @@ export default function SiteHeader() {
               className="h-px w-5 bg-white"
             />
           </button>
-          <AdminMenu closeNav={() => setMenuOpen(false)} />
+          {preview?<span className="account-pill">Admin</span>:<AdminMenu closeNav={() => setMenuOpen(false)} />}
         </div>
       </div>
 

@@ -9,11 +9,18 @@ import {
   type FestivalScheduleRow,
 } from "../../../../config/festivalThemes";
 import { useLanguage } from "../../../components/LanguageContext";
+const HomePreview = dynamic(() => import("./HomePreview"), { ssr: false });
 const Stage = dynamic(() => import("../../../components/FestivalStage"));
 export default function DecorPreview({
+  open,
+  close,
+  lang,
   draft,
   update,
 }: {
+  open: boolean;
+  close: () => void;
+  lang: "en" | "km";
   draft: Content;
   update: (v: Content["decor"]) => void;
 }) {
@@ -58,6 +65,15 @@ export default function DecorPreview({
   const d = draft.decor;
   return (
     <fieldset className="space-y-4 rounded-2xl border border-amber-200/25 p-4">
+      {open && (
+        <HomePreview
+          draft={draft}
+          initialLanguage={lang}
+          close={close}
+          theme={selected?.id}
+          day={day || getCambodiaDate(new Date())}
+        />
+      )}
       <legend>
         {t("Calendar & decoration preview", "ប្រតិទិន និងការមើលជាមុន")}
       </legend>

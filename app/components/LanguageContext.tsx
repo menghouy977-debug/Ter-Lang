@@ -9,7 +9,7 @@ type LanguageContextValue = {
   setLanguage: (language: Language) => void;
 };
 
-const LanguageContext = createContext<LanguageContextValue | null>(null);
+export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const LANGUAGE_CHANGE_EVENT = "language-change";
 

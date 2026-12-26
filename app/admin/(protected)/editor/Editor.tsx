@@ -47,6 +47,7 @@ export default function Editor({
   const { language } = useLanguage();
   const en = language === "en";
   const t = (a: string, b: string) => (en ? a : b);
+  const [preview, setPreview] = useState(false);
   const [lang, setLang] = useState(language);
   const [profile, setProfile] = useState({ name, avatar });
   const [draft, setDraft] = useState(original);
@@ -137,7 +138,14 @@ export default function Editor({
         </p>
         {loaded && (
           <>
-            <div className="flex gap-4">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                className="account-pill"
+                onClick={() => setPreview(true)}
+              >
+                {t("Preview homepage", "មើលទំព័រដើម")}
+              </button>
               {(["km", "en"] as const).map((l) => (
                 <button
                   type="button"
@@ -212,6 +220,9 @@ export default function Editor({
               ))}
             </fieldset>
             <DecorPreview
+              open={preview}
+              close={() => setPreview(false)}
+              lang={lang}
               draft={draft}
               update={(decor) => setDraft({ ...draft, decor })}
             />
@@ -227,6 +238,13 @@ export default function Editor({
               busy={busy}
               lock={setBusy}
             />
+            <button
+              type="button"
+              className="account-pill justify-self-start"
+              onClick={() => setPreview(true)}
+            >
+              {t("Preview homepage", "មើលទំព័រដើម")}
+            </button>
             <button disabled={busy} type="submit">
               {t("Publish to website", "ផ្សាយលើគេហទំព័រ")}
             </button>

@@ -1,3 +1,4 @@
+import DraftDemo from "./DraftDemo";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -31,7 +32,7 @@ async function Fixture({ searchParams }: Props) {
   }));
   return <div className="pt-36">
     <nav className="flex flex-wrap justify-center gap-5 px-4 text-sm">
-      <strong>Read-only demo · សាកល្បង</strong>
+      <DraftDemo/><strong>Read-only demo · សាកល្បង</strong>
       <Link href="/preview-admin">Dashboard</Link>
       <Link href="/preview-admin?photos=1">Photos</Link>
     </nav>

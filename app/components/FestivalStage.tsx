@@ -266,7 +266,7 @@ export default function FestivalStage({
 }: {
   theme: DisplayThemeId;
   title?: string;
-  preview?: { color: string; level: string };
+  preview?: { color: string; level: string; fullPage?:boolean };
 }) {
   const story = useStory();
   const custom = useIntensity();
@@ -315,7 +315,7 @@ export default function FestivalStage({
     <div
       data-stage-art={theme}
       data-level={level}
-      data-sample={preview ? "true" : undefined}
+      data-sample={preview && !preview.fullPage ? "true" : undefined}
       aria-hidden="true"
       className={styles.stage}
       style={{ "--fest": color, "--shade": shade } as CSSProperties}

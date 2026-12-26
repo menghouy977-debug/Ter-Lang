@@ -9,7 +9,7 @@ import {
 import { original, parseContent } from "../../lib/site";
 import { useLanguage } from "./LanguageContext";
 
-const Story = createContext(original);
+export const Story = createContext(original);
 export function useStory() {
   const data = useContext(Story);
   const { language } = useLanguage();

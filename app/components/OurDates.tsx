@@ -11,14 +11,16 @@ import { getCambodiaDate } from "../../config/festivalThemes";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
-export default function OurDates() {
+export default function OurDates({previewDay}:{previewDay?:string}) {
   const { language } = useLanguage();
   const en = language === "en";
   const { first, second, birthdays } = useStory();
-  const [today, setToday] = useState("");
+  const [current, setToday] = useState("");
+  const today=previewDay||current;
   const [install, setInstall] = useState<InstallEvent | null>(null);
   const [memory, setMemory] = useState<PublicMemoryPhoto | null>(null);
   useEffect(() => {
+    if(previewDay)return;
     const update = () => setToday(getCambodiaDate(new Date()));
     update();
     const timer = setInterval(update, 60000);
@@ -33,7 +35,7 @@ export default function OurDates() {
       clearInterval(timer);
       window.removeEventListener("beforeinstallprompt", ready);
     };
-  }, []);
+  }, [previewDay]);
   useEffect(() => {
     if (!today) return;
     const controller = new AbortController();

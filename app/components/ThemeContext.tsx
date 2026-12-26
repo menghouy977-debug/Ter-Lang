@@ -9,7 +9,7 @@ import {
 
 type Theme = "dark" | "light";
 
-const ThemeContext = createContext<Theme | null>(null);
+export const ThemeContext = createContext<Theme | null>(null);
 const THEME_KEY = "our-memories-theme";
 const THEME_CHANGE_EVENT = "our-memories-theme-change";
 
