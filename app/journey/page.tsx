@@ -19,8 +19,17 @@ export default function Journey() {
   const dated = photos
     .filter((p) => p.memoryDate)
     .sort((a, b) => a.memoryDate!.localeCompare(b.memoryDate!));
-  const pair = chosen.length > 1 ? chosen : dated;
-  const samples = chosen.length ? chosen : dated.slice(-3);
+  const [left, chooseLeft] = useState(""),
+    [right, chooseRight] = useState("");
+  const samples = Array.from(
+    new Set([...chosen, ...dated.slice(-3), ...photos]),
+  ).slice(0, 3);
+  const preferred =
+    chosen.length > 1 && chosen[0] !== chosen.at(-1) ? chosen : dated;
+  const defaults = preferred.length > 1 ? preferred : photos;
+  const first = photos.find((p) => p.id === left) ?? defaults[0];
+  const last = photos.find((p) => p.id === right) ?? defaults.at(-1);
+  const pair = first && last ? [first, last] : [];
   return (
     <main className="mx-auto w-full max-w-6xl px-6 pb-32 pt-36">
       <header className="mb-20 text-center">
@@ -100,11 +109,40 @@ export default function Journey() {
           ))}
         </div>
       )}
-      {pair.length > 1 && (
+      {photos.length > 1 && pair.length > 1 && (
         <section className="mx-auto max-w-2xl text-center">
           <h2 className="mb-7 font-serif text-4xl">
-            {en ? "Before & now" : "ពីមុន និងឥឡូវ"}
+            {preferred.length > 1 && !left && !right
+              ? en
+                ? "Before & now"
+                : "ពីមុន និងឥឡូវ"
+              : en
+                ? "Compare photos"
+                : "ប្រៀបធៀបរូបថត"}
           </h2>
+          <div className="journey-edit mb-4 grid grid-cols-2 gap-3 text-sm">
+            {pair.map((p, i) => (
+              <label className="min-w-0" key={i}>
+                {i ? (en ? "Right" : "ស្ដាំ") : en ? "Left" : "ឆ្វេង"}
+                <select
+                  value={p.id}
+                  onChange={(e) =>
+                    (i ? chooseRight : chooseLeft)(e.target.value)
+                  }
+                >
+                  {photos.map((option, index) => (
+                    <option
+                      key={option.id}
+                      value={option.id}
+                      disabled={option.id === pair[1 - i].id}
+                    >
+                      {index + 1} · {option.title}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
           <div className="relative aspect-[4/3] overflow-hidden rounded-3xl">
             {[pair[pair.length - 1], pair[0]].map((p, i) => (
               <Image
