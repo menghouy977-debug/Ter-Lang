@@ -1,7 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import type { AdminAlbumPhoto, AdminAlbumView } from "../../../../lib/albums/admin";
+import type {
+  AdminAlbumPhoto,
+  AdminAlbumView,
+} from "../../../../lib/albums/admin";
 import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
 import AlbumManagement from "./AlbumManagement";
 import FestivalCalendarManagement from "./FestivalCalendarManagement";
@@ -24,6 +27,19 @@ export default function AdminDashboardContent({
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const missing = photos.filter(
+    (p) => p.status === "ready" && !p.memory_date,
+  ).length;
+  const empty = albums.filter(
+    (a) =>
+      a.visibility === "public" &&
+      !photos.some(
+        (p) =>
+          p.album_id === a.id &&
+          p.status === "ready" &&
+          p.visibility === "public",
+      ),
+  );
   const stats = [
     [isEnglish ? "Ready photos" : "រូបថតរួចរាល់", counts.total],
     [isEnglish ? "Marked public" : "សម្គាល់ជាសាធារណៈ", counts.public],
@@ -57,12 +73,47 @@ export default function AdminDashboardContent({
           ))}
         </div>
 
+        <section className="mt-8 rounded-3xl border border-amber-100/20 bg-amber-100/5 p-6">
+          <h2 className="mb-4 font-serif text-3xl">
+            {isEnglish ? "Collection checklist" : "បញ្ជីពិនិត្យ"}
+          </h2>
+          <div className="grid gap-4 text-sm sm:grid-cols-3">
+            <Link href="/admin/photos#dates">
+              {isEnglish ? "Missing memory dates" : "រូបថតគ្មានថ្ងៃ"} ·{" "}
+              {missing} →
+            </Link>
+            <Link href="/admin/photos#upload">
+              {isEnglish
+                ? "Albums without public photos"
+                : "អាល់ប៊ុមគ្មានរូបសាធារណៈ"}{" "}
+              · {empty.length} →
+              <span className="mt-2 block text-slate-400">
+                {empty.map((a) => a.name).join(" · ")}
+              </span>
+            </Link>
+            <Link href="/admin/editor">
+              {calendarYear} ·{" "}
+              {festivalCalendarError
+                ? isEnglish
+                  ? "Calendar unavailable"
+                  : "ប្រតិទិនមិនដំណើរការ"
+                : (isEnglish
+                    ? "Enabled festival schedules"
+                    : "កាលវិភាគបានបើក") +
+                  " · " +
+                  festivalSchedules.filter((f) => f.enabled).length}{" "}
+              →
+            </Link>
+          </div>
+        </section>
         <div className="mt-8 grid gap-4 sm:grid-cols-2">
           <Link
             href="/admin/photos#upload"
             className="group rounded-2xl border border-[#d8a7b1]/25 bg-gradient-to-br from-[#d8a7b1]/[0.11] to-[#d8b576]/[0.06] p-7 transition hover:border-[#d8a7b1]/50"
           >
-            <span className="text-2xl text-[#edc5cb]" aria-hidden="true">＋</span>
+            <span className="text-2xl text-[#edc5cb]" aria-hidden="true">
+              ＋
+            </span>
             <h2 className="mt-4 font-serif text-2xl">
               {isEnglish ? "Upload photos" : "បង្ហោះរូបថត"}
             </h2>
@@ -76,7 +127,9 @@ export default function AdminDashboardContent({
             href="/admin/photos#manage"
             className="rounded-2xl border border-white/10 bg-white/[0.035] p-7 transition hover:border-white/25"
           >
-            <span className="text-2xl text-[#d8b576]" aria-hidden="true">↗</span>
+            <span className="text-2xl text-[#d8b576]" aria-hidden="true">
+              ↗
+            </span>
             <h2 className="mt-4 font-serif text-2xl">
               {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
             </h2>
@@ -87,9 +140,22 @@ export default function AdminDashboardContent({
             </p>
           </Link>
         </div>
-        <Link href="/admin/events" className="mt-8 flex flex-wrap justify-between gap-3 rounded-2xl border border-rose-200/30 bg-rose-200/5 p-6 text-rose-100">
-          <span>🎉 {isEnglish ? "Organize gallery events" : "រៀបចំព្រឹត្តិការណ៍វិចិត្រសាល"}</span>
-          <span>{isEnglish ? "Assign albums & change order" : "ជ្រើសអាល់ប៊ុម និងប្ដូរលំដាប់"} →</span>
+        <Link
+          href="/admin/events"
+          className="mt-8 flex flex-wrap justify-between gap-3 rounded-2xl border border-rose-200/30 bg-rose-200/5 p-6 text-rose-100"
+        >
+          <span>
+            🎉{" "}
+            {isEnglish
+              ? "Organize gallery events"
+              : "រៀបចំព្រឹត្តិការណ៍វិចិត្រសាល"}
+          </span>
+          <span>
+            {isEnglish
+              ? "Assign albums & change order"
+              : "ជ្រើសអាល់ប៊ុម និងប្ដូរលំដាប់"}{" "}
+            →
+          </span>
         </Link>
         <AlbumManagement albums={albums} photos={photos} />
         <FestivalCalendarManagement

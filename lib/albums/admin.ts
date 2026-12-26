@@ -16,6 +16,7 @@ export type AdminAlbumOption = Pick<
 export type AdminAlbumPhoto = {
   id: string;
   album_id: string;
+  memory_date?: string|null;
   title: string;
   visibility: PhotoVisibility;
   status: "pending" | "ready";
@@ -31,7 +32,7 @@ export async function listAdminAlbums() {
       .order("created_at", { ascending: true }),
     supabase
       .from("memory_photos")
-      .select("id, album_id, title, visibility, status"),
+      .select("id, album_id, title, visibility, status, memory_date"),
   ]);
 
   const error = albumResult.error ?? photoResult.error;

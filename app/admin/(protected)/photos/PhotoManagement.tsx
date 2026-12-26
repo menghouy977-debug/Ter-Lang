@@ -1,5 +1,7 @@
 "use client";
 
+import DateReview from "./DateReview";
+import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSuggestion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -36,6 +38,7 @@ type UploadDraft = {
   title: string;
   description: string;
   memoryDate: string;
+  suggestion?: Suggestion|null;
   category: PhotoCategory;
   albumId: string;
   visibility: PhotoVisibility;
@@ -279,6 +282,7 @@ export default function PhotoManagement({
 
     if (accepted.length) {
       setDrafts((current) => [...current, ...accepted]);
+      void (async()=>{for(const item of accepted){const suggestion=await photoSuggestion(item.file,item.file.name).catch(()=>null);if(suggestion)patchDraft(item.key,{suggestion})}})();
     }
     if (errors.length) setSelectionError(errors.join("\n"));
   }
@@ -465,6 +469,7 @@ export default function PhotoManagement({
                       className="w-full rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
                     />
                   </label>
+                  {draft.suggestion&&!draft.memoryDate&&<button type="button" disabled={uploading} className="account-pill" onClick={()=>patchDraft(draft.key,{memoryDate:draft.suggestion!.date})}>{isEnglish?"Use suggested date":"ប្រើកាលបរិច្ឆេទ"} · {draft.suggestion.date} ({draft.suggestion.source==="camera"?"EXIF":isEnglish?"file name":"ឈ្មោះឯកសារ"})</button>}
                   <label className="space-y-1.5 text-xs text-slate-400">
                     <span>{isEnglish ? "Category" : "ប្រភេទ"}</span>
                     <select
@@ -616,6 +621,7 @@ export default function PhotoManagement({
           </div>
           <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
  <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
+ <DateReview photos={filtered.filter(p=>p.status==="ready"&&!p.memory_date)} en={isEnglish} key={filtered.map(p=>p.id).join()}/>
  {filtered.length === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
               {photos.length === 0
@@ -630,7 +636,7 @@ export default function PhotoManagement({
             <div className="grid gap-5 md:grid-cols-2">
               {filtered
                 .map((photo) => (
-                <PhotoRecord key={photo.id} photo={photo} albums={albums} />
+                <PhotoRecord key={photo.id+(photo.memory_date??"")} photo={photo} albums={albums} />
               ))}
             </div>
           )}

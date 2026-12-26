@@ -171,6 +171,16 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                   className="group overflow-hidden rounded-[1.5rem] border border-[#d8a7b1]/15 bg-[#151218] transition duration-300 hover:-translate-y-1 hover:border-[#d8a7b1]/45"
                 >
                   <div className="festival-photo relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#d8a7b1]/20 via-[#211a22] to-[#d8b576]/10">
+                    {!album.cover && (
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-4 grid place-items-center rounded-[1.1rem] border border-amber-100/25 bg-[radial-gradient(ellipse_at_center,#714853,transparent_72%)]"
+                      >
+                        <span className="font-serif text-4xl tracking-widest text-amber-100">
+                          ✧ ♡ ✧
+                        </span>
+                      </div>
+                    )}
                     {album.cover && (
                       <Image
                         loading={

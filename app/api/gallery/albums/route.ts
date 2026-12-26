@@ -1,5 +1,5 @@
-import {readEvents} from "../../../../lib/albums/eventStore";
-import {restrictEvents} from "../../../../lib/albums/events";
+import { readEvents } from "../../../../lib/albums/eventStore";
+import { restrictEvents } from "../../../../lib/albums/events";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/service";
 
@@ -15,7 +15,9 @@ export async function GET() {
     const supabase = createSupabaseServiceClient();
     const { data: albums, error: albumError } = await supabase
       .from("memory_albums")
-      .select("id, name, slug, description, cover_photo_id, cover_upload_id, sort_order")
+      .select(
+        "id, name, slug, description, cover_photo_id, cover_upload_id, sort_order",
+      )
       .eq("visibility", "public")
       .order("sort_order", { ascending: true })
       .order("created_at", { ascending: true });
@@ -29,7 +31,10 @@ export async function GET() {
     }
 
     if (albums.length === 0) {
-      return NextResponse.json({ albums: [] }, { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json(
+        { albums: [] },
+        { headers: { "Cache-Control": "no-store" } },
+      );
     }
 
     const layout = readEvents().catch(() => []);
@@ -38,7 +43,12 @@ export async function GET() {
       .select("id, album_id, title")
       .eq("status", "ready")
       .eq("visibility", "public")
-      .in("album_id", albums.map((album) => album.id));
+      .in(
+        "album_id",
+        albums.map((album) => album.id),
+      )
+      .order("created_at", { ascending: false })
+      .order("id");
 
     if (photoError) {
       console.error("Public album photo counts query failed.", photoError);
@@ -66,19 +76,29 @@ export async function GET() {
 
     const photoById = new Map(photos.map((photo) => [photo.id, photo]));
     const coverById = new Map(uploadedCovers.map((cover) => [cover.id, cover]));
+    const newest = new Map<string, (typeof photos)[number]>();
     const photoCounts = new Map<string, number>();
     for (const photo of photos) {
-      photoCounts.set(photo.album_id, (photoCounts.get(photo.album_id) ?? 0) + 1);
+      if (!newest.has(photo.album_id)) newest.set(photo.album_id, photo);
+      photoCounts.set(
+        photo.album_id,
+        (photoCounts.get(photo.album_id) ?? 0) + 1,
+      );
     }
 
     return NextResponse.json(
       {
-        events: restrictEvents(await layout, albums).filter(e => e.albums.length > 0),
+        events: restrictEvents(await layout, albums).filter(
+          (e) => e.albums.length > 0,
+        ),
         albums: albums.map((album) => {
           const coverCandidate = album.cover_photo_id
             ? photoById.get(album.cover_photo_id)
             : undefined;
-          const cover = coverCandidate?.album_id === album.id ? coverCandidate : undefined;
+          const cover =
+            coverCandidate?.album_id === album.id
+              ? coverCandidate
+              : newest.get(album.id);
           const uploadedCover = album.cover_upload_id
             ? coverById.get(album.cover_upload_id)
             : undefined;
