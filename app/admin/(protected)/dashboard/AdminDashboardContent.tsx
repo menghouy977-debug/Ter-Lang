@@ -1,10 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import type {
-  AdminAlbumPhoto,
-  AdminAlbumView,
-} from "../../../../lib/albums/admin";
+import { useState } from "react";
+import type { AdminAlbumPhoto, AdminAlbumView } from "../../../../lib/albums/admin";
 import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
 import Monitor from "./Monitor";
 import JourneyEditor from "./JourneyEditor";
@@ -14,14 +12,9 @@ import AlbumManagement from "./AlbumManagement";
 import FestivalCalendarManagement from "./FestivalCalendarManagement";
 import { useLanguage } from "../../../components/LanguageContext";
 
-export default function AdminDashboardContent({
-  counts,
-  albums,
-  photos,
-  calendarYear,
-  festivalSchedules,
-  festivalCalendarError,
-}: {
+type Panel = "overview" | "albums" | "journey" | "calendar" | "library" | "activity";
+
+export default function AdminDashboardContent({ counts, albums, photos, calendarYear, festivalSchedules, festivalCalendarError }: {
   counts: { total: number; public: number; private: number };
   albums: AdminAlbumView[];
   photos: AdminAlbumPhoto[];
@@ -30,148 +23,70 @@ export default function AdminDashboardContent({
   festivalCalendarError: string | null;
 }) {
   const { language } = useLanguage();
-  const isEnglish = language === "en";
-  const missing = photos.filter(
-    (p) => p.status === "ready" && !p.memory_date,
-  ).length;
-  const empty = albums.filter(
-    (a) =>
-      a.visibility === "public" &&
-      !photos.some(
-        (p) =>
-          p.album_id === a.id &&
-          p.status === "ready" &&
-          p.visibility === "public",
-      ),
-  );
-  const stats = [
-    [isEnglish ? "Ready photos" : "រូបថតរួចរាល់", counts.total],
-    [isEnglish ? "Marked public" : "សម្គាល់ជាសាធារណៈ", counts.public],
-    [isEnglish ? "Private" : "ឯកជន", counts.private],
+  const en = language === "en";
+  const t = (english: string, khmer: string) => en ? english : khmer;
+  const [panel, setPanel] = useState<Panel>("overview");
+  const [visited, setVisited] = useState<Set<Panel>>(()=>new Set(["overview"]));
+  function selectPanel(id:Panel) { setPanel(id);setVisited(previous=>previous.has(id)?previous:new Set([...previous,id])); }
+  const panels: { id: Panel; icon: string; en: string; km: string }[] = [
+    { id:"overview", icon:"▦", en:"Overview", km:"ទិដ្ឋភាពទូទៅ" },
+    { id:"albums", icon:"▧", en:"Albums", km:"អាល់ប៊ុម" },
+    { id:"journey", icon:"♡", en:"Journey", km:"ដំណើរស្នេហា" },
+    { id:"calendar", icon:"▤", en:"Calendar", km:"ប្រតិទិន" },
+    { id:"library", icon:"⚙", en:"Library tools", km:"ឧបករណ៍បណ្ណាល័យ" },
+    { id:"activity", icon:"◷", en:"Activity & health", km:"សកម្មភាព និងស្ថានភាព" },
   ];
-
-  return (
-    <main className="px-5 py-12 sm:px-8">
-      <div className="mx-auto max-w-6xl">
-        <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
-          {isEnglish ? "Private collection" : "បណ្ដុំឯកជន"}
-        </p>
-        <h1 className="mt-3 font-serif text-4xl sm:text-5xl">
-          {isEnglish ? "Photo dashboard" : "ផ្ទាំងគ្រប់គ្រងរូបថត"}
-        </h1>
-        <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-400">
-          {isEnglish
-            ? "Upload and organize photos that will remain in your private Supabase storage. Only published, verified photos are shown in the public gallery."
-            : "បង្ហោះ និងរៀបចំរូបថតដែលរក្សាទុកក្នុង Supabase ឯកជន។ មានតែរូបថតដែលបានផ្ទៀងផ្ទាត់ និងដាក់ជាសាធារណៈប៉ុណ្ណោះដែលបង្ហាញក្នុងវិចិត្រសាល។"}
-        </p>
-
-        <Monitor en={isEnglish}/>
-        <div className="mt-9 grid gap-4 sm:grid-cols-3">
-          {stats.map(([label, count]) => (
-            <article
-              key={label}
-              className="rounded-2xl border border-white/10 bg-white/[0.035] p-6"
-            >
-              <p className="text-sm text-slate-400">{label}</p>
-              <p className="mt-3 font-serif text-4xl text-[#edc5cb]">{count}</p>
-            </article>
-          ))}
+  const missing = photos.filter(p=>p.status==="ready"&&!p.memory_date).length;
+  const empty = albums.filter(a=>a.visibility==="public"&&!photos.some(p=>p.album_id===a.id&&p.status==="ready"&&p.visibility==="public"));
+  const stats = [
+    {label:t("Ready photos","រូបថតរួចរាល់"), value:counts.total, accent:"text-[#f4d9aa]"},
+    {label:t("Public","សាធារណៈ"), value:counts.public, accent:"text-emerald-200"},
+    {label:t("Private","ឯកជន"), value:counts.private, accent:"text-slate-200"},
+    {label:t("Albums","អាល់ប៊ុម"), value:albums.length, accent:"text-rose-200"},
+  ];
+  function open(id:Panel) {
+    selectPanel(id);
+    requestAnimationFrame(()=>document.getElementById("admin-dashboard-views")?.scrollIntoView({block:"start",behavior:"instant"}));
+  }
+  return <main className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
+    <div className="mx-auto max-w-6xl">
+      <div className="mb-6">
+        <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#d8b576]">{t("Management workspace","កន្លែងគ្រប់គ្រង")}</p>
+        <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{t("Admin dashboard","ផ្ទាំងគ្រប់គ្រង")}</h1>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">{t("Choose one task at a time. Your photos and website settings are managed from here.","ជ្រើសមុខងារមួយម្តងៗ ដើម្បីគ្រប់គ្រងរូបថត និងការកំណត់គេហទំព័រ។")}</p>
+      </div>
+      <nav id="admin-dashboard-views" className="mb-6 grid scroll-mt-40 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#171319] p-2 sm:grid-cols-3 lg:grid-cols-6" aria-label={t("Dashboard sections","ផ្នែកគ្រប់គ្រង")}>
+        {panels.map(p=><button key={p.id} type="button" aria-pressed={panel===p.id} onClick={()=>selectPanel(p.id)} className={`min-h-12 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${panel===p.id?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"text-slate-300 hover:bg-white/5"}`}><span aria-hidden className="mr-2">{p.icon}</span>{t(p.en,p.km)}</button>)}
+      </nav>
+      <section hidden={panel!=="overview"} className="space-y-7" aria-label={t("Overview","ទិដ្ឋភាពទូទៅ")}>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {stats.map(s=><article key={s.label} className="rounded-2xl border border-white/10 bg-[#171319] p-4 sm:p-5"><p className="text-xs font-medium text-slate-400">{s.label}</p><p className={`mt-2 text-3xl font-bold tabular-nums ${s.accent}`}>{s.value}</p></article>)}
         </div>
-
-        <section className="mt-8 rounded-3xl border border-amber-100/20 bg-amber-100/5 p-6">
-          <h2 className="mb-4 font-serif text-3xl">
-            {isEnglish ? "Collection checklist" : "បញ្ជីពិនិត្យ"}
-          </h2>
-          <div className="grid gap-4 text-sm sm:grid-cols-3">
-            <Link href="/admin/photos#dates">
-              {isEnglish ? "Missing memory dates" : "រូបថតគ្មានថ្ងៃ"} ·{" "}
-              {missing} →
-            </Link>
-            <Link href="/admin/photos#upload">
-              {isEnglish
-                ? "Albums without public photos"
-                : "អាល់ប៊ុមគ្មានរូបសាធារណៈ"}{" "}
-              · {empty.length} →
-              <span className="mt-2 block text-slate-400">
-                {empty.map((a) => a.name).join(" · ")}
-              </span>
-            </Link>
-            <Link href="/admin/editor">
-              {calendarYear} ·{" "}
-              {festivalCalendarError
-                ? isEnglish
-                  ? "Calendar unavailable"
-                  : "ប្រតិទិនមិនដំណើរការ"
-                : (isEnglish
-                    ? "Enabled festival schedules"
-                    : "កាលវិភាគបានបើក") +
-                  " · " +
-                  festivalSchedules.filter((f) => f.enabled).length}{" "}
-              →
-            </Link>
+        <section>
+          <h2 className="mb-3 text-lg font-semibold">{t("Quick actions","មុខងាររហ័ស")}</h2>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Link href="/admin/photos#upload-album" className="group rounded-2xl border border-[#d8b576]/35 bg-[#d8b576]/10 p-5 transition hover:bg-[#d8b576]/15"><span aria-hidden className="text-xl text-[#d8b576]">▧</span><h3 className="mt-2 text-lg font-semibold text-[#f4d9aa]">{t("Upload to Photo Album","បង្ហោះទៅអាល់ប៊ុមរូបថត")}</h3><p className="mt-1 text-sm text-slate-300">{t("Choose an album for your photos.","ជ្រើសអាល់ប៊ុមសម្រាប់រូបថត។")}</p><span className="mt-3 inline-block text-sm font-semibold text-[#f4d9aa]">{t("Upload photos →","បង្ហោះរូបថត →")}</span></Link>
+            <Link href="/admin/photos#upload-more" className="group rounded-2xl border border-rose-200/30 bg-rose-200/[0.07] p-5 transition hover:bg-rose-200/10"><span aria-hidden className="text-xl text-rose-200">♡</span><h3 className="mt-2 text-lg font-semibold text-rose-100">{t("Upload to More memories","បង្ហោះទៅអនុស្សាវរីយ៍បន្ថែម")}</h3><p className="mt-1 text-sm text-slate-300">{t("Share standalone photos, separate from albums.","បង្ហោះរូបថតដោយឡែកពីអាល់ប៊ុម។")}</p><span className="mt-3 inline-block text-sm font-semibold text-rose-100">{t("Upload photos →","បង្ហោះរូបថត →")}</span></Link>
+            <Link href="/admin/photos#manage" className="rounded-2xl border border-white/10 bg-[#171319] p-5 transition hover:border-white/25"><h3 className="text-base font-semibold">{t("Manage photos","គ្រប់គ្រងរូបថត")} →</h3><p className="mt-1 text-sm text-slate-400">{t("Search, edit, publish or restore photos.","ស្វែងរក កែសម្រួល បង្ហោះ ឬស្ដាររូបថត។")}</p></Link>
+            <button type="button" onClick={()=>open("albums")} className="rounded-2xl border border-white/10 bg-[#171319] p-5 text-left transition hover:border-white/25"><h3 className="text-base font-semibold">{t("Manage albums","គ្រប់គ្រងអាល់ប៊ុម")} →</h3><p className="mt-1 text-sm text-slate-400">{t("Create albums, change covers and order.","បង្កើតអាល់ប៊ុម ប្ដូររូបគម្រប និងលំដាប់។")}</p></button>
+            <Link href="/admin/events" className="rounded-2xl border border-white/10 bg-[#171319] p-5 transition hover:border-white/25"><h3 className="text-base font-semibold">{t("Organize gallery events","រៀបចំព្រឹត្តិការណ៍")} →</h3><p className="mt-1 text-sm text-slate-400">{t("Assign albums to events and reorder them.","កំណត់អាល់ប៊ុមតាមព្រឹត្តិការណ៍ និងរៀបលំដាប់។")}</p></Link>
+            <Link href="/admin/editor" className="rounded-2xl border border-white/10 bg-[#171319] p-5 transition hover:border-white/25"><h3 className="text-base font-semibold">{t("Edit website","កែគេហទំព័រ")} →</h3><p className="mt-1 text-sm text-slate-400">{t("Update story, dates, appearance and music.","កែរឿងរ៉ាវ កាលបរិច្ឆេទ រូបរាង និងតន្ត្រី។")}</p></Link>
           </div>
         </section>
-        <div className="mt-8 grid gap-4 sm:grid-cols-2">
-          <Link
-            href="/admin/photos#upload"
-            className="group rounded-2xl border border-[#d8a7b1]/25 bg-gradient-to-br from-[#d8a7b1]/[0.11] to-[#d8b576]/[0.06] p-7 transition hover:border-[#d8a7b1]/50"
-          >
-            <span className="text-2xl text-[#edc5cb]" aria-hidden="true">
-              ＋
-            </span>
-            <h2 className="mt-4 font-serif text-2xl">
-              {isEnglish ? "Upload photos" : "បង្ហោះរូបថត"}
-            </h2>
-            <p className="mt-2 text-sm text-slate-400">
-              {isEnglish
-                ? "Add one or several images with memory details."
-                : "បន្ថែមរូបភាពមួយ ឬច្រើនជាមួយព័ត៌មានអនុស្សាវរីយ៍។"}
-            </p>
-          </Link>
-          <Link
-            href="/admin/photos#manage"
-            className="rounded-2xl border border-white/10 bg-white/[0.035] p-7 transition hover:border-white/25"
-          >
-            <span className="text-2xl text-[#d8b576]" aria-hidden="true">
-              ↗
-            </span>
-            <h2 className="mt-4 font-serif text-2xl">
-              {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
-            </h2>
-            <p className="mt-2 text-sm text-slate-400">
-              {isEnglish
-                ? "Edit details, change visibility, or remove an image."
-                : "កែព័ត៌មាន ប្ដូរភាពមើលឃើញ ឬលុបរូបភាព។"}
-            </p>
-          </Link>
-        </div>
-        <Link
-          href="/admin/events"
-          className="mt-8 flex flex-wrap justify-between gap-3 rounded-2xl border border-rose-200/30 bg-rose-200/5 p-6 text-rose-100"
-        >
-          <span>
-            🎉{" "}
-            {isEnglish
-              ? "Organize gallery events"
-              : "រៀបចំព្រឹត្តិការណ៍វិចិត្រសាល"}
-          </span>
-          <span>
-            {isEnglish
-              ? "Assign albums & change order"
-              : "ជ្រើសអាល់ប៊ុម និងប្ដូរលំដាប់"}{" "}
-            →
-          </span>
-        </Link>
-        <JourneyEditor en={isEnglish} photos={photos.filter(p=>p.status==="ready"&&p.visibility==="public"&&albums.some(a=>a.id===p.album_id&&a.visibility==="public"))}/>
-        <LibraryTools albums={albums} en={isEnglish}/>
-        <History en={isEnglish} />
-        <AlbumManagement albums={albums} photos={photos} />
-        <FestivalCalendarManagement
-          initialYear={calendarYear}
-          initialSchedules={festivalSchedules}
-          loadError={festivalCalendarError}
-        />
-      </div>
-    </main>
-  );
+        <details className="rounded-2xl border border-white/10 bg-[#171319] p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-semibold text-[#f4d9aa]">{t("Collection checklist","បញ្ជីត្រួតពិនិត្យ")} · {missing+empty.length} {t("items","ចំណុច")}</summary>
+          <div className="mt-4 grid gap-3 text-sm sm:grid-cols-3">
+            <Link href="/admin/photos#dates" className="rounded-xl border border-white/10 p-3 text-slate-300">{t("Missing memory dates","រូបថតគ្មានកាលបរិច្ឆេទ")}: <strong>{missing}</strong> →</Link>
+            <Link href="/admin/photos#upload" className="rounded-xl border border-white/10 p-3 text-slate-300">{t("Empty public albums","អាល់ប៊ុមទទេ")}: <strong>{empty.length}</strong> →<small className="mt-1 block text-slate-400">{empty.map(a=>a.name).join(" · ")}</small></Link>
+            <button type="button" onClick={()=>open("calendar")} className="rounded-xl border border-white/10 p-3 text-left text-slate-300">{festivalCalendarError?t("Calendar unavailable","ប្រតិទិនមិនអាចប្រើបាន"):`${t("Enabled festival schedules","កាលវិភាគបុណ្យ")}: ${festivalSchedules.filter(f=>f.enabled).length}`} →</button>
+          </div>
+        </details>
+      </section>
+      <div hidden={panel!=="albums"} aria-label={t("Album management","គ្រប់គ្រងអាល់ប៊ុម")} className="[&>section]:mt-0">{visited.has("albums")&&<AlbumManagement albums={albums} photos={photos}/>}</div>
+      <div hidden={panel!=="journey"} aria-label={t("Journey editor","កែដំណើរស្នេហា")} className="[&>section]:mt-0">{visited.has("journey")&&<JourneyEditor en={en} photos={photos.filter(p=>p.status==="ready"&&p.visibility==="public"&&albums.some(a=>a.id===p.album_id&&a.visibility==="public"))}/>}</div>
+      <div hidden={panel!=="calendar"} aria-label={t("Festival calendar","ប្រតិទិនពិធីបុណ្យ")} className="[&>section]:mt-0">{visited.has("calendar")&&<FestivalCalendarManagement initialYear={calendarYear} initialSchedules={festivalSchedules} loadError={festivalCalendarError}/>}</div>
+      <div hidden={panel!=="library"} aria-label={t("Library tools","ឧបករណ៍បណ្ណាល័យ")} className="[&>section]:mt-0">{visited.has("library")&&<LibraryTools albums={albums} en={en}/>}</div>
+      <div hidden={panel!=="activity"} aria-label={t("Activity and health","សកម្មភាព និងស្ថានភាព")} className="space-y-5 [&>section]:mt-0">{visited.has("activity")&&<><Monitor en={en}/><History en={en}/></>}</div>
+    </div>
+  </main>;
 }

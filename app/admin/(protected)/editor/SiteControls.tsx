@@ -194,6 +194,8 @@ export default function SiteControls({
           "អូស ឬជ្រើសទីតាំង។ ដកធីកដើម្បីលាក់។ រូបដើមនៅខាងលើ។",
         )}
       </p>
+      <details open className="rounded-xl border border-white/10 p-3">
+        <summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("Homepage sections","ផ្នែកទំព័រដើម")}</summary>
       <SortList
         label={t("Homepage sections", "ផ្នែកទំព័រដើម")}
         items={
@@ -206,7 +208,10 @@ export default function SiteControls({
           update({ ...draft, sections: v.map((i) => original.sections[i]) })
         }
       />
-      <section className="space-y-3 rounded-xl border border-amber-200/30 p-4">
+      </details>
+      <details className="rounded-xl border border-white/10 p-3">
+        <summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("Music & playlist","តន្ត្រី និងបញ្ជីចាក់")}</summary>
+      <section className="mt-3 space-y-3 rounded-xl border border-amber-200/30 p-4">
         <h3>{t("Add an MP3", "បន្ថែមបទចម្រៀង MP3")}</h3>
         <p className="text-sm">
           {t(
@@ -273,6 +278,7 @@ export default function SiteControls({
         preview={preview}
         change={(music) => update({ ...draft, music })}
       />
+      </details>
     </fieldset>
   );
 }

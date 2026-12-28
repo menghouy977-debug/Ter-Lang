@@ -75,7 +75,9 @@ export default function Editor({
     "មិនអាចរក្សាទុកបាន។ សូមពិនិត្យម្ដងទៀត។",
   );
   return (
-    <main className="editor mx-auto max-w-4xl space-y-8 px-5 py-12">
+    <main className="editor mx-auto max-w-5xl space-y-6 px-4 py-8 pb-24 sm:px-8">
+      <header><h1 className="font-serif text-4xl font-semibold">{t("Website editor","កែគេហទំព័រ")}</h1><p className="mt-2 text-sm text-slate-400">{t("Open a section to edit it. Preview your changes, then publish once.","បើកផ្នែកដែលត្រូវកែ។ មើលការផ្លាស់ប្ដូរ រួចបង្ហោះ។")}</p></header>
+      <details className="rounded-2xl border border-white/10 bg-[#171319] p-3"><summary className="cursor-pointer px-3 py-2 font-semibold">{t("My Admin profile","ប្រវត្តិរូបអ្នកគ្រប់គ្រង")} · {profile.name}</summary>
       <form
         id="profile"
         onSubmit={async (e) => {
@@ -112,7 +114,9 @@ export default function Editor({
         </button>
         <p role="status">{personal}</p>
       </form>
+      </details>
       <form
+        onInvalidCapture={(event)=>{const group=(event.target as HTMLElement).closest("details");if(group)group.open=true}}
         onSubmit={async (e) => {
           e.preventDefault();
           if (!loaded || busy) return;
@@ -138,7 +142,9 @@ export default function Editor({
         </p>
         {loaded && (
           <>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="sticky top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
+              <span className="mr-auto text-xs text-slate-400">{t("One publish saves all website sections.","ការបង្ហោះមួយរក្សាទុកគ្រប់ផ្នែក។")}</span>
+              <button disabled={busy} type="submit">{t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
               <button
                 type="button"
                 className="account-pill"
@@ -146,6 +152,9 @@ export default function Editor({
               >
                 {t("Preview homepage", "មើលទំព័រដើម")}
               </button>
+            </div>
+            <details open className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("1. Story and names","១. រឿងរ៉ាវ និងឈ្មោះ")}</summary>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
               {(["km", "en"] as const).map((l) => (
                 <button
                   type="button"
@@ -188,12 +197,16 @@ export default function Editor({
                 />
               </label>
             ))}
+            </details>
+            <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("2. Homepage photo","២. រូបថតទំព័រដើម")}</summary>
             <h3>{t("Homepage portrait", "រូបថតទំព័រដើម")}</h3>
             <Picker
               value={draft.portrait}
               update={(portrait) => setDraft({ ...draft, portrait })}
             />
-            <fieldset className="grid gap-3">
+            </details>
+            <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("3. Special dates","៣. កាលបរិច្ឆេទពិសេស")}</summary>
+            <fieldset className="mt-3 grid gap-3">
               <legend>
                 {t(
                   "Public celebrations · repeat every year",
@@ -219,6 +232,21 @@ export default function Editor({
                 </label>
               ))}
             </fieldset>
+            <Dates
+              names={[draft[lang].first, draft[lang].second]}
+              birthdays={draft.birthdays}
+              update={(birthdays) => setDraft({ ...draft, birthdays })}
+            />
+            </details>
+            <details className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("4. Homepage layout and music","៤. ទំព័រដើម និងតន្ត្រី")}</summary>
+            <div className="mt-4"><SiteControls
+              draft={draft}
+              update={setDraft}
+              en={en}
+              busy={busy}
+              lock={setBusy}
+            />
+            </div></details>
             <DecorPreview
               open={preview}
               close={() => setPreview(false)}
@@ -226,28 +254,6 @@ export default function Editor({
               draft={draft}
               update={(decor) => setDraft({ ...draft, decor })}
             />
-            <Dates
-              names={[draft[lang].first, draft[lang].second]}
-              birthdays={draft.birthdays}
-              update={(birthdays) => setDraft({ ...draft, birthdays })}
-            />
-            <SiteControls
-              draft={draft}
-              update={setDraft}
-              en={en}
-              busy={busy}
-              lock={setBusy}
-            />
-            <button
-              type="button"
-              className="account-pill justify-self-start"
-              onClick={() => setPreview(true)}
-            >
-              {t("Preview homepage", "មើលទំព័រដើម")}
-            </button>
-            <button disabled={busy} type="submit">
-              {t("Publish to website", "ផ្សាយលើគេហទំព័រ")}
-            </button>
           </>
         )}
         <p role="status">

@@ -1,9 +1,12 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
 export default function LanguageSwitcher() {
   const { language, setLanguage } = useLanguage();
+  const pathname = usePathname();
+  if (pathname.startsWith("/admin") && pathname !== "/admin/login" || pathname === "/preview-admin") return null;
 
   return (
     <div

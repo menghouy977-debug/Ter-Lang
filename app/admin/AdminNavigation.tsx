@@ -1,44 +1,48 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useLanguage } from "../components/LanguageContext";
 import { signOutAdmin } from "./actions";
 
-export default function AdminNavigation({ email }: { email: string }) {
-  const { language } = useLanguage();
-  const isEnglish = language === "en";
-
+export default function AdminNavigation({ email, preview = false }: { email: string; preview?: boolean }) {
+  const { language, setLanguage } = useLanguage();
+  const pathname = usePathname();
+  const en = language === "en";
+  const links = [
+    { href: "/admin/dashboard", en: "Overview", km: "ផ្ទាំងគ្រប់គ្រង", icon: "▦" },
+    { href: "/admin/photos", en: "Photos & uploads", km: "រូបថត និងការបង្ហោះ", icon: "▧" },
+    { href: "/admin/events", en: "Gallery events", km: "ព្រឹត្តិការណ៍", icon: "▤" },
+    { href: "/admin/editor", en: "Website editor", km: "កែគេហទំព័រ", icon: "✎" },
+  ];
+  const entries = preview ? [
+    { ...links[0], href: "/preview-admin" },
+    { ...links[1], href: "/preview-admin?photos=1" }
+  ] : links;
   return (
-    <header className="border-b border-white/10 bg-[#120f15]/90 px-5 py-4 backdrop-blur-xl sm:px-8">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link href="/admin/dashboard" className="font-serif text-xl text-[#f8f5f0]">
-            Our Memories <span className="text-[#d8b576]">· Admin</span>
+    <header className="sticky top-0 z-40 border-b border-[#d8b576]/15 bg-[#120f15]/95 px-4 py-3 shadow-lg shadow-black/15 backdrop-blur-xl sm:px-8">
+      <div className="mx-auto max-w-6xl space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link href={preview ? "/preview-admin" : "/admin/dashboard"} className="flex min-w-0 items-center gap-3">
+            <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#d8b576]/30 bg-[#d8b576]/10 text-xl text-[#d8b576]">♡</span>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-[#f8f5f0]">Our Memories <span className="text-[#d8b576]">· Admin</span></p>
+              <p className="truncate text-xs text-slate-400">{preview ? (en ? "Read-only preview" : "សាកល្បង") : email}</p>
+            </div>
           </Link>
-          <p className="mt-1 text-xs text-slate-400">{email}</p>
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="flex rounded-lg border border-white/10 bg-white/5 p-0.5" role="group" aria-label={en ? "Language" : "ភាសា"}>
+              {(["km","en"] as const).map(lang=><button key={lang} type="button" onClick={()=>setLanguage(lang)} aria-pressed={language===lang} className={`rounded-md px-2.5 py-1.5 font-semibold ${language===lang?"bg-[#d8b576] text-[#20171a]":"text-slate-300 hover:text-white"}`}>{lang.toUpperCase()}</button>)}
+            </div>
+            <Link href="/" className="rounded-lg border border-white/15 px-3 py-2 text-slate-200 hover:bg-white/10">{en ? "View website ↗" : "មើលគេហទំព័រ ↗"}</Link>
+            {!preview && <form action={signOutAdmin}><button type="submit" className="rounded-lg border border-rose-300/25 px-3 py-2 text-rose-200 hover:bg-rose-200/10">{en ? "Sign out" : "ចាកចេញ"}</button></form>}
+          </div>
         </div>
-        <nav className="flex flex-wrap items-center gap-2 text-sm">
-          <Link
-            href="/admin/dashboard"
-            className="rounded-full px-4 py-2 text-slate-300 transition hover:bg-white/[0.07] hover:text-white"
-          >
-            {isEnglish ? "Dashboard" : "ផ្ទាំងគ្រប់គ្រង"}
-          </Link>
-          <Link
-            href="/admin/photos"
-            className="rounded-full px-4 py-2 text-slate-300 transition hover:bg-white/[0.07] hover:text-white"
-          >
-            {isEnglish ? "Manage photos" : "គ្រប់គ្រងរូបថត"}
-          </Link>
-          <Link className="rounded-full px-4 py-2" href="/admin/editor">{isEnglish ? "Website editor" : "កែសម្រួលគេហទំព័រ"}</Link>
-          <form action={signOutAdmin}>
-            <button
-              type="submit"
-              className="rounded-full border border-[#d8a7b1]/30 px-4 py-2 text-[#edc5cb] transition hover:bg-rose-200/10"
-            >
-              {isEnglish ? "Sign out" : "ចាកចេញ"}
-            </button>
-          </form>
+        <nav className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" aria-label={en ? "Admin navigation" : "មុខងារអ្នកគ្រប់គ្រង"}>
+          {entries.map(link=>{
+            const active = preview ? false : pathname === link.href;
+            return <Link key={link.href} href={link.href} aria-current={active?"page":undefined} className={`flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${active?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/25":"text-slate-300 hover:bg-white/5 hover:text-white"}`}><span aria-hidden="true" className="text-base">{link.icon}</span>{en?link.en:link.km}</Link>;
+          })}
         </nav>
       </div>
     </header>

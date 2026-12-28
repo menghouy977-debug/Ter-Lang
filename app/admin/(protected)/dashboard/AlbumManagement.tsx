@@ -103,6 +103,8 @@ export default function AlbumManagement({
         </p>
       </div>
 
+      <details className="rounded-2xl border border-[#d8b576]/25 bg-[#d8b576]/5 p-3">
+        <summary className="cursor-pointer rounded-xl px-3 py-2 text-sm font-semibold text-[#f4d9aa]">{isEnglish?"+ Create new album":"+ បង្កើតអាល់ប៊ុមថ្មី"}</summary>
       <form
         onSubmit={addAlbum}
         className="grid gap-4 rounded-2xl border border-[#d8a7b1]/20 bg-black/15 p-4 sm:grid-cols-2 sm:p-5"
@@ -157,6 +159,7 @@ export default function AlbumManagement({
           </button>
         </div>
       </form>
+      </details>
 
       {error && (
         <p role="alert" className="mt-4 rounded-xl border border-rose-200/20 bg-rose-200/[0.05] p-3 text-sm text-rose-100">
@@ -169,7 +172,7 @@ export default function AlbumManagement({
           {isEnglish ? "No albums yet. Create one to start organizing photos." : "មិនទាន់មានអាល់ប៊ុមទេ។ បង្កើតអាល់ប៊ុមដើម្បីរៀបចំរូបថត។"}
         </p>
       ) : (
-        <div className="mt-6 grid gap-5 lg:grid-cols-2">
+        <div className="mt-6 grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {albums.map((album, index) => (
             <div key={album.id} onDragOver={e=>{if(e.dataTransfer.types.includes("application/x-memory-album"))e.preventDefault()}} onDrop={e=>{
  const id=e.dataTransfer.getData("application/x-memory-album");
@@ -525,8 +528,36 @@ function AlbumEditor({
           </span>
         </div>
       )}
+      <div className="flex items-start justify-between gap-3 border-b border-white/10 px-4 py-3">
+        <div className="min-w-0">
+          <h3 className="break-words font-semibold">{album.name}</h3>
+          <p className="mt-1 text-xs text-slate-400">{album.photoCount} {isEnglish?"photos":"រូបថត"} · {album.visibility==="public"?(isEnglish?"Public":"សាធារណៈ"):(isEnglish?"Private":"ឯកជន")}</p>
+        </div>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => void onReorder(position, -1)}
+              disabled={busy || position === 0}
+              aria-label={isEnglish ? `Move ${album.name} up` : `ផ្លាស់ទី ${album.name} ឡើងលើ`}
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:border-[#d8b576]/40 disabled:opacity-30"
+            >
+              ↑
+            </button>
+            <button
+              type="button"
+              onClick={() => void onReorder(position, 1)}
+              disabled={busy || position === total - 1}
+              aria-label={isEnglish ? `Move ${album.name} down` : `ផ្លាស់ទី ${album.name} ចុះក្រោម`}
+              className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:border-[#d8b576]/40 disabled:opacity-30"
+            >
+              ↓
+            </button>
+          </div>
+      </div>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-sm font-semibold text-[#f4d9aa] hover:bg-white/5"><span>{isEnglish?"Edit album & cover":"កែអាល់ប៊ុម និងរូបគម្រប"}</span><span aria-hidden className="transition group-open:rotate-180">⌄</span></summary>
       <div className="space-y-4 p-4 sm:p-5">{readyPhotos.length>1&&<PhotoOrder key={readyPhotos.map(p=>p.id).join()} album={album.id} photos={readyPhotos} en={isEnglish}/>}
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-3 sm:grid-cols-1">
           <label className="space-y-1.5 text-xs text-slate-400">
             <span>{isEnglish ? "Album name" : "ឈ្មោះអាល់ប៊ុម"}</span>
             <input
@@ -651,26 +682,6 @@ function AlbumEditor({
         {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
         {message && <p role="status" className="text-sm text-[#edc5cb]">{message}</p>}
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => void onReorder(position, -1)}
-              disabled={busy || position === 0}
-              aria-label={isEnglish ? `Move ${album.name} up` : `ផ្លាស់ទី ${album.name} ឡើងលើ`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:border-[#d8b576]/40 disabled:opacity-30"
-            >
-              ↑
-            </button>
-            <button
-              type="button"
-              onClick={() => void onReorder(position, 1)}
-              disabled={busy || position === total - 1}
-              aria-label={isEnglish ? `Move ${album.name} down` : `ផ្លាស់ទី ${album.name} ចុះក្រោម`}
-              className="grid h-9 w-9 place-items-center rounded-full border border-white/10 text-slate-300 transition hover:border-[#d8b576]/40 disabled:opacity-30"
-            >
-              ↓
-            </button>
-          </div>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -702,6 +713,7 @@ function AlbumEditor({
           </div>
         </div>
       </div>
+      </details>
     </article>
   );
 }

@@ -24,6 +24,7 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
   const path = usePathname();
   const pathname=preview?'/':path;
   const { scrollYProgress } = useScroll();
+  if (!preview && (pathname.startsWith("/admin") && pathname !== "/admin/login" || pathname === "/preview-admin")) return null;
 
   return (
     <header

@@ -1,4 +1,5 @@
 import DraftDemo from "./DraftDemo";
+import AdminNavigation from "../admin/AdminNavigation";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Link from "next/link";
@@ -30,7 +31,8 @@ async function Fixture({ searchParams }: Props) {
     visibility: i ? "private" as const : "public" as const, content_type: "image/jpeg" as const,
     file_size: 2048, status: "ready" as const, created_at: time, updated_at: time,
   }));
-  return <div className="pt-36">
+  return <div className="min-h-screen bg-[#100d12] text-[#f8f5f0]">
+    <AdminNavigation email="Local preview" preview/>
     <nav className="flex flex-wrap justify-center gap-5 px-4 text-sm">
       <DraftDemo/><strong>Read-only demo · សាកល្បង</strong>
       <Link href="/preview-admin">Dashboard</Link>

@@ -233,6 +233,22 @@ export default function PhotoManagement({
   const isEnglish = language === "en";
   const router = useRouter();
   const [drafts, setDrafts] = useState<UploadDraft[]>([]);
+  const [photoView,setPhotoView]=useState<"upload"|"manage">("upload");
+  useEffect(()=>{
+    let frame=0;
+    const applyHash=()=>{
+      frame=requestAnimationFrame(()=>{
+        const target=window.location.hash.slice(1);
+        setPhotoView(target==="manage"||target==="dates"?"manage":"upload");
+        if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:"start",behavior:"instant"}));
+      });
+    };
+    applyHash();window.addEventListener("hashchange",applyHash);
+    return()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",applyHash)};
+  },[]);
+  function chooseView(view:"upload"|"manage"){
+    setPhotoView(view); window.history.replaceState(window.history.state,"","#"+view);
+  }
   const albumPicker = useRef<HTMLInputElement>(null);
   const moreMemoriesPicker = useRef<HTMLInputElement>(null);
   const normalAlbums = albums.filter((album) =>
@@ -249,7 +265,8 @@ export default function PhotoManagement({
   const [filterAlbumId, setFilterAlbumId] = useState("");
   const [term,setTerm]=useState("");
   const [scope,setScope]=useState("");
-  const filtered=photos.filter(p=>(scope==='bin'?inBin(p):!inBin(p))&&(!filterAlbumId||p.album_id===filterAlbumId)&&(!scope||scope==='bin'||(scope==="pending"?p.status==="pending":p.status==="ready"&&p.visibility===scope))&&[p.title,p.description,p.memory_date].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
+  const [destinationFilter,setDestinationFilter]=useState<"all"|"albums"|"more">("all");
+  const filtered=photos.filter(p=>(destinationFilter==="all"||(destinationFilter==="more"?p.album_id===MORE_MEMORIES_ALBUM_ID:p.album_id!==MORE_MEMORIES_ALBUM_ID))&&(scope==='bin'?inBin(p):!inBin(p))&&(!filterAlbumId||p.album_id===filterAlbumId)&&(!scope||scope==='bin'||(scope==="pending"?p.status==="pending":p.status==="ready"&&p.visibility===scope))&&[p.title,p.description,p.memory_date].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
   const draftsRef = useRef(drafts);
 
   useEffect(() => {
@@ -425,7 +442,7 @@ export default function PhotoManagement({
   }
 
   return (
-    <main className="px-5 py-10 sm:px-8">
+    <main className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
       <div className="mx-auto max-w-6xl">
         <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
           {isEnglish ? "Your private collection" : "បណ្ដុំរូបថតឯកជនរបស់អ្នក"}
@@ -434,9 +451,13 @@ export default function PhotoManagement({
           {isEnglish ? "Photo management" : "ការគ្រប់គ្រងរូបថត"}
         </h1>
 
+        <nav className="mt-5 flex flex-wrap items-center gap-2" aria-label={isEnglish ? "Photo tasks" : "មុខងាររូបថត"}>
+          {(["upload","manage"] as const).map(view=><button key={view} type="button" aria-pressed={photoView===view} onClick={()=>chooseView(view)} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${photoView===view?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"border border-white/15 text-slate-200 hover:bg-white/5"}`}>{view==="upload"?(isEnglish?"Upload photos":"បង្ហោះរូបថត"):(isEnglish?"Manage existing photos":"គ្រប់គ្រងរូបថត")}</button>)}
+          {uploading&&<span role="status" className="text-sm text-[#d8b576]">{isEnglish?"Upload in progress…":"កំពុងបង្ហោះ..."}</span>}
+        </nav>
         <section
-          id="upload"
-          className="mt-9 scroll-mt-8 rounded-[1.75rem] border border-white/10 bg-[#171319]/90 p-5 sm:p-8"
+          id="upload" hidden={photoView!=="upload"}
+          className="mt-6 scroll-mt-40 rounded-[1.75rem] border border-white/10 bg-[#171319]/90 p-5 sm:p-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -455,8 +476,9 @@ export default function PhotoManagement({
             <button
               type="button"
               disabled={uploading || normalAlbums.length === 0}
+              id="upload-album"
               onClick={() => albumPicker.current?.click()}
-              className="group rounded-2xl border border-[#d8b576]/45 bg-[#d8b576]/10 p-5 text-left transition hover:bg-[#d8b576]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group scroll-mt-40 rounded-2xl border border-[#d8b576]/45 bg-[#d8b576]/10 p-5 text-left transition hover:bg-[#d8b576]/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="block font-serif text-xl font-semibold text-[#f2d6a0]">
                 {isEnglish ? "Upload to Photo Album" : "បង្ហោះទៅអាល់ប៊ុមរូបថត (Photo Album)"}
@@ -489,8 +511,9 @@ export default function PhotoManagement({
             <button
               type="button"
               disabled={uploading}
+              id="upload-more"
               onClick={() => moreMemoriesPicker.current?.click()}
-              className="group rounded-2xl border border-[#d8a7b1]/50 bg-[#d8a7b1]/10 p-5 text-left transition hover:bg-[#d8a7b1]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group scroll-mt-40 rounded-2xl border border-[#d8a7b1]/50 bg-[#d8a7b1]/10 p-5 text-left transition hover:bg-[#d8a7b1]/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="block font-serif text-xl font-semibold text-[#f3cbd1]">
                 {isEnglish ? "Upload to More memories" : "បង្ហោះទៅអនុស្សាវរីយ៍បន្ថែម (More memories)"}
@@ -708,7 +731,7 @@ export default function PhotoManagement({
           )}
         </section>
 
-        <section id="manage" className="mt-14 scroll-mt-8">
+        <section id="manage" hidden={photoView!=="manage"} className="mt-12 scroll-mt-40">
           <div className="mb-6">
             <p className="text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
               {isEnglish ? "Library" : "បណ្ណាល័យ"}
@@ -724,11 +747,16 @@ export default function PhotoManagement({
                 className="w-full rounded-xl border border-white/10 bg-[#171319] px-4 py-3 text-sm text-white outline-none focus:border-[#d8b576]/60"
               >
                 <option value="">{isEnglish ? "All albums" : "អាល់ប៊ុមទាំងអស់"}</option>
-                {managementAlbums.map((album) => (
+                {managementAlbums.filter(album=>destinationFilter==="all"||(destinationFilter==="more"?album.id===MORE_MEMORIES_ALBUM_ID:album.id!==MORE_MEMORIES_ALBUM_ID)).map((album) => (
                   <option key={album.id} value={album.id}>{album.name}</option>
                 ))}
               </select>
             </label>
+          </div>
+          <div className="mb-4 flex flex-wrap gap-2" role="group" aria-label={isEnglish?"Filter by destination":"ត្រងតាមទីតាំង"}>
+            {(["all","albums","more"] as const).map(choice=><button key={choice} type="button" aria-pressed={destinationFilter===choice} onClick={()=>{setDestinationFilter(choice);setFilterAlbumId("")}} className={`rounded-lg border px-3 py-2 text-sm font-medium transition ${destinationFilter===choice?"border-[#d8b576]/40 bg-[#d8b576]/15 text-[#f4d9aa]":"border-white/10 text-slate-300 hover:bg-white/5"}`}>
+              {choice==="all"?(isEnglish?"All destinations":"ទីតាំងទាំងអស់"):choice==="albums"?(isEnglish?"Photo albums":"អាល់ប៊ុមរូបថត"):(isEnglish?"More memories":"អនុស្សាវរីយ៍បន្ថែម")}
+            </button>)}
           </div>
           <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="bin">{isEnglish?"Recycle bin":"ធុងសំរាម"} ({photos.filter(inBin).length})</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
  <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
@@ -745,7 +773,7 @@ export default function PhotoManagement({
                   : "មិនមានរូបថតក្នុងអាល់ប៊ុមនេះទេ។"}
             </p>
           ) : (
-            <div className="grid gap-5 md:grid-cols-2">
+            <div className="grid items-start gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {filtered
                 .map((photo) => (
                 <PhotoRecord key={photo.id+photo.updated_at} photo={photo} albums={managementAlbums} />
@@ -847,7 +875,18 @@ return <article className="rounded-2xl border border-white/15 p-5"><h3>{photo.ti
           {isEnglish ? "Pending upload" : "កំពុងរង់ចាំការបង្ហោះ"}
         </div>
       )}
-      <div className="space-y-4 p-5">
+      <div className="border-b border-white/10 px-4 py-4">
+        <div className="flex items-start justify-between gap-3">
+          <h3 className="min-w-0 break-words text-base font-semibold">{photo.title}</h3>
+          <span className={`shrink-0 rounded-md px-2 py-1 text-[11px] font-semibold ${photo.visibility==="public"?"bg-emerald-400/10 text-emerald-200":"bg-slate-400/10 text-slate-300"}`}>{photo.visibility==="public"?(isEnglish?"Public":"សាធារណៈ"):(isEnglish?"Private":"ឯកជន")}</span>
+        </div>
+        <p className="mt-1 text-xs text-slate-400">{albums.find(a=>a.id===photo.album_id)?.name || (isEnglish?"Album":"អាល់ប៊ុម")}{photo.memory_date ? " · "+photo.memory_date : ""}</p>
+      </div>
+      <details className="group">
+        <summary className="flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-[#f4d9aa] hover:bg-white/5">
+          <span>{isEnglish?"Edit photo details":"កែព័ត៌មានរូបថត"}</span><span aria-hidden className="transition group-open:rotate-180">⌄</span>
+        </summary>
+        <div className="space-y-4 border-t border-white/10 p-4">
 <details><summary className="cursor-pointer">{isEnglish?"Photo framing":"កំណត់ទីតាំងរូបថត"}</summary>{point.map((v,i)=><label key={i} className="my-3 flex gap-3">{i?"↕":"↔"} <input type="range" min="0" max="100" value={v} onChange={e=>move(i?[point[0],+e.target.value]:[+e.target.value,point[1]])}/>{v}%</label>)}<button type="button" className="account-pill" disabled={busy} onClick={async()=>{setBusy(true);try{await setFocus(photo.id,...point);setMessage(isEnglish?"Framing saved":"បានរក្សាទុក")}catch{setMessage(isEnglish?"Save failed":"មិនជោគជ័យ")}finally{setBusy(false)}}}>{isEnglish?"Save framing":"រក្សាទុកទីតាំង"}</button></details>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="text-xs text-slate-400">
@@ -888,7 +927,7 @@ return <article className="rounded-2xl border border-white/15 p-5"><h3>{photo.ti
             className="w-full resize-y rounded-lg border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
           />
         </label>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1.5 text-xs text-slate-400">
             <span>{isEnglish ? "Album" : "អាល់ប៊ុម"}</span>
             <select
@@ -968,7 +1007,8 @@ return <article className="rounded-2xl border border-white/15 p-5"><h3>{photo.ti
             {isEnglish ? "Move to recycle bin" : "ផ្លាស់ទីទៅធុងសំរាម"}
           </button>
         </div>
-      </div>
+        </div>
+      </details>
     </article>
   );
 }
