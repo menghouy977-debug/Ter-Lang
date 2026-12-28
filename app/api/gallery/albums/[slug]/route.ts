@@ -1,3 +1,4 @@
+import { MORE_MEMORIES_ALBUM_SLUG } from "../../../../../lib/photos/destinations";
 import {focusPoints} from "../../../../../lib/focus";
 import {readFileData} from "../../../../../lib/privateData";
 import { NextResponse } from "next/server";
@@ -8,7 +9,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> },
 ) {
   const { slug } = await params;
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
+  if (slug === MORE_MEMORIES_ALBUM_SLUG || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     return NextResponse.json({ error: "Album not found." }, { status: 404 });
   }
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {

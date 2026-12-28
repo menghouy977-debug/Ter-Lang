@@ -2,6 +2,7 @@
 
 import {setFocus} from '../../library-actions';
 import {duplicateTitle} from "../../../../lib/photos/duplicate";
+import { MORE_MEMORIES_ALBUM_ID, MORE_MEMORIES_ALBUM_SLUG } from "../../../../lib/photos/destinations";
 import Bulk from "./Bulk";
 import DateReview from "./DateReview";
 import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSuggestion";
@@ -232,6 +233,16 @@ export default function PhotoManagement({
   const isEnglish = language === "en";
   const router = useRouter();
   const [drafts, setDrafts] = useState<UploadDraft[]>([]);
+  const albumPicker = useRef<HTMLInputElement>(null);
+  const moreMemoriesPicker = useRef<HTMLInputElement>(null);
+  const normalAlbums = albums.filter((album) =>
+    album.id !== MORE_MEMORIES_ALBUM_ID && album.slug !== MORE_MEMORIES_ALBUM_SLUG,
+  );
+  const managementAlbums = albums.map((album) =>
+    album.id === MORE_MEMORIES_ALBUM_ID || album.slug === MORE_MEMORIES_ALBUM_SLUG
+      ? { ...album, name: isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម (More memories)" }
+      : album,
+  );
   const [selectionError, setSelectionError] = useState("");
   const pause=useRef(false);const [paused,setPaused]=useState(false);
   const [uploading, setUploading] = useState(false);
@@ -251,8 +262,14 @@ export default function PhotoManagement({
     [],
   );
 
-  function addFiles(files: FileList | null) {
-    if (!files) return;
+  function addFiles(files: FileList | null, destination: "album" | "more") {
+    if (!files || uploading) return;
+    if (destination === "album" && !normalAlbums.length) {
+      setSelectionError(isEnglish
+        ? "Create a photo album first, or use Upload to More memories."
+        : "សូមបង្កើតអាល់ប៊ុមរូបថតជាមុន ឬប្រើ Upload to More memories។");
+      return;
+    }
     setSelectionError("");
     const accepted: UploadDraft[] = [];
     const errors: string[] = [];
@@ -277,7 +294,7 @@ export default function PhotoManagement({
         description: "",
         memoryDate: "",
         category: "other",
-        albumId: albums[0]?.id ?? "",
+        albumId: destination === "more" ? MORE_MEMORIES_ALBUM_ID : normalAlbums[0]?.id ?? "",
         visibility: "private",
         progress: 0,
         status: "queued",
@@ -315,6 +332,13 @@ export default function PhotoManagement({
     let completed = 0;
     for (const draft of queued) {
       if(pause.current)break;
+      if (draft.albumId !== MORE_MEMORIES_ALBUM_ID && !normalAlbums.some((album) => album.id === draft.albumId)) {
+        patchDraft(draft.key, {
+          status: "error",
+          error: isEnglish ? "Choose a photo album or More memories before uploading." : "សូមជ្រើសអាល់ប៊ុមរូបថត ឬអនុស្សាវរីយ៍បន្ថែម មុនពេលបង្ហោះ។",
+        });
+        continue;
+      }
       patchDraft(draft.key, { status: "uploading", progress: 0, error: undefined });
       let photoId: string | undefined;
       let failureStage: UploadStage = "metadata";
@@ -424,28 +448,77 @@ export default function PhotoManagement({
                   ? "JPG, PNG, or WebP · up to 10 MB each. New photos are private by default."
                   : "JPG, PNG ឬ WebP · មិនលើស ១០ MB ក្នុងមួយរូប។ រូបថតថ្មីចាប់ផ្ដើមជាឯកជន។"}
               </p>
-              {albums.length === 0 && (
-                <p className="mt-2 text-sm text-rose-200/90">
-                  {isEnglish
-                    ? "Create an album on the dashboard before uploading photos."
-                    : "សូមបង្កើតអាល់ប៊ុមនៅផ្ទាំងគ្រប់គ្រង មុនពេលបង្ហោះរូបថត។"}
-                </p>
-              )}
             </div>
-            <label className="cursor-pointer rounded-full border border-[#d8a7b1]/40 px-5 py-2.5 text-sm text-[#edc5cb] transition hover:bg-rose-200/10">
-              {isEnglish ? "Choose photos" : "ជ្រើសរើសរូបថត"}
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
-                multiple
-                className="sr-only"
-                onChange={(event) => {
-                  addFiles(event.currentTarget.files);
-                  event.currentTarget.value = "";
-                }}
-              />
-            </label>
           </div>
+
+          <div className="mt-6 grid gap-4 sm:grid-cols-2" role="group" aria-label={isEnglish ? "Choose an upload destination" : "ជ្រើសទីតាំងបង្ហោះរូបថត"}>
+            <button
+              type="button"
+              disabled={uploading || normalAlbums.length === 0}
+              onClick={() => albumPicker.current?.click()}
+              className="group rounded-2xl border border-[#d8b576]/45 bg-[#d8b576]/10 p-5 text-left transition hover:bg-[#d8b576]/20 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className="block font-serif text-xl font-semibold text-[#f2d6a0]">
+                {isEnglish ? "Upload to Photo Album" : "បង្ហោះទៅអាល់ប៊ុមរូបថត (Photo Album)"}
+              </span>
+              <span className="mt-2 block text-sm text-slate-300">
+                {isEnglish ? "Add photos to a selected album. They will stay inside that album." : "បន្ថែមរូបថតទៅអាល់ប៊ុមដែលបានជ្រើស។ រូបថតនឹងស្ថិតក្នុងអាល់ប៊ុមនោះ។"}
+              </span>
+              <span className="mt-4 inline-block rounded-full border border-current/30 px-4 py-2 text-sm text-[#f2d6a0]">
+                {isEnglish ? "Choose photos" : "ជ្រើសរូបថត"} →
+              </span>
+              {normalAlbums.length === 0 && (
+                <span className="mt-3 block text-xs text-rose-200">
+                  {isEnglish ? "Create a photo album on the dashboard first." : "សូមបង្កើតអាល់ប៊ុមរូបថតនៅផ្ទាំងគ្រប់គ្រងជាមុន។"}
+                </span>
+              )}
+            </button>
+            <input
+              ref={albumPicker}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              multiple
+              hidden
+              disabled={uploading || normalAlbums.length === 0}
+              aria-label={isEnglish ? "Choose album photos" : "ជ្រើសរូបថតអាល់ប៊ុម"}
+              onChange={(event) => {
+                addFiles(event.currentTarget.files, "album");
+                event.currentTarget.value = "";
+              }}
+            />
+            <button
+              type="button"
+              disabled={uploading}
+              onClick={() => moreMemoriesPicker.current?.click()}
+              className="group rounded-2xl border border-[#d8a7b1]/50 bg-[#d8a7b1]/10 p-5 text-left transition hover:bg-[#d8a7b1]/20 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              <span className="block font-serif text-xl font-semibold text-[#f3cbd1]">
+                {isEnglish ? "Upload to More memories" : "បង្ហោះទៅអនុស្សាវរីយ៍បន្ថែម (More memories)"}
+              </span>
+              <span className="mt-2 block text-sm text-slate-300">
+                {isEnglish ? "Add standalone photos to the lower More memories section, without choosing an album." : "បន្ថែមរូបថតដោយឡែកទៅផ្នែកអនុស្សាវរីយ៍បន្ថែមខាងក្រោម ដោយមិនបាច់ជ្រើសអាល់ប៊ុម។"}
+              </span>
+              <span className="mt-4 inline-block rounded-full border border-current/30 px-4 py-2 text-sm text-[#f3cbd1]">
+                {isEnglish ? "Choose photos" : "ជ្រើសរូបថត"} →
+              </span>
+            </button>
+            <input
+              ref={moreMemoriesPicker}
+              type="file"
+              accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+              multiple
+              hidden
+              disabled={uploading}
+              aria-label={isEnglish ? "Choose More memories photos" : "ជ្រើសរូបថតអនុស្សាវរីយ៍បន្ថែម"}
+              onChange={(event) => {
+                addFiles(event.currentTarget.files, "more");
+                event.currentTarget.value = "";
+              }}
+            />
+          </div>
+          <p className="mt-3 text-sm text-slate-400">
+            {isEnglish ? "Choose Public for photos you want displayed on your website. Private photos remain for admin only." : "ជ្រើសសាធារណៈ (Public) សម្រាប់រូបថតដែលចង់បង្ហាញលើគេហទំព័រ។ រូបថតឯកជនសម្រាប់អ្នកគ្រប់គ្រងតែប៉ុណ្ណោះ។"}
+          </p>
 
           {selectionError && (
             <p role="alert" className="mt-5 whitespace-pre-line rounded-xl border border-rose-200/20 bg-rose-200/[0.05] p-4 text-sm text-rose-100">
@@ -501,27 +574,47 @@ export default function PhotoManagement({
                     </select>
                   </label>
                   <label className="space-y-1.5 text-xs text-slate-400">
-                    <span>{isEnglish ? "Album" : "អាល់ប៊ុម"}</span>
+                    <span>{isEnglish ? "Upload destination" : "ទីតាំងបង្ហោះ"}</span>
                     <select
-                      value={draft.albumId}
-                      required
-                      disabled={albums.length === 0}
-                      onChange={(event) =>
-                        patchDraft(draft.key, { albumId: event.target.value })
-                      }
+                      value={draft.albumId === MORE_MEMORIES_ALBUM_ID ? "more" : "album"}
+                      disabled={uploading || draft.status === "complete"}
+                      onChange={(event) => patchDraft(draft.key, {
+                        albumId: event.target.value === "more" ? MORE_MEMORIES_ALBUM_ID : normalAlbums[0]?.id ?? "",
+                      })}
                       className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60 disabled:opacity-50"
                     >
-                      {albums.map((album) => (
-                        <option key={album.id} value={album.id}>
-                          {album.name}
-                        </option>
-                      ))}
+                      <option value="album" disabled={normalAlbums.length === 0}>{isEnglish ? "Photo Album" : "អាល់ប៊ុមរូបថត (Photo Album)"}</option>
+                      <option value="more">{isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម (More memories)"}</option>
                     </select>
                   </label>
+                  {draft.albumId !== MORE_MEMORIES_ALBUM_ID ? (
+                    <label className="space-y-1.5 text-xs text-slate-400">
+                      <span>{isEnglish ? "Choose photo album" : "ជ្រើសអាល់ប៊ុមរូបថត"}</span>
+                      <select
+                        value={normalAlbums.some((album) => album.id === draft.albumId) ? draft.albumId : ""}
+                        required
+                        disabled={uploading || draft.status === "complete" || normalAlbums.length === 0}
+                        onChange={(event) => patchDraft(draft.key, { albumId: event.target.value })}
+                        className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60 disabled:opacity-50"
+                      >
+                        {!normalAlbums.some((album) => album.id === draft.albumId) && <option value="" disabled>{isEnglish ? "Select an album" : "ជ្រើសអាល់ប៊ុម"}</option>}
+                        {normalAlbums.map((album) => (
+                          <option key={album.id} value={album.id}>
+                            {album.name}{album.visibility === "private" ? (isEnglish ? " (Private album)" : " (អាល់ប៊ុមឯកជន)") : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : (
+                    <p className="self-end rounded-lg border border-[#d8a7b1]/25 bg-[#d8a7b1]/10 px-3 py-2.5 text-sm text-[#f3cbd1]">
+                      {isEnglish ? "Standalone photo • No album required" : "រូបថតដោយឡែក • មិនត្រូវការអាល់ប៊ុម"}
+                    </p>
+                  )}
                   <label className="space-y-1.5 text-xs text-slate-400">
                     <span>{isEnglish ? "Visibility" : "ភាពមើលឃើញ"}</span>
                     <select
                       value={draft.visibility}
+                      disabled={uploading || draft.status === "complete"}
                       onChange={(event) =>
                         patchDraft(draft.key, {
                           visibility: event.target.value as PhotoVisibility,
@@ -529,9 +622,14 @@ export default function PhotoManagement({
                       }
                       className="w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2.5 text-sm text-white outline-none focus:border-[#d8b576]/60"
                     >
-                      <option value="private">{isEnglish ? "Private" : "ឯកជន"}</option>
-                      <option value="public">{isEnglish ? "Public" : "សាធារណៈ"}</option>
+                      <option value="private">{isEnglish ? "Private — Admin only" : "ឯកជន — អ្នកគ្រប់គ្រងតែប៉ុណ្ណោះ"}</option>
+                      <option value="public">{isEnglish ? "Public — Show on website" : "សាធារណៈ — បង្ហាញលើគេហទំព័រ"}</option>
                     </select>
+                    {draft.visibility === "public" && normalAlbums.some((album) => album.id === draft.albumId && album.visibility === "private") && (
+                      <span className="block text-amber-200/90">
+                        {isEnglish ? "This album is private. Make the album public before the photo can appear on the website." : "អាល់ប៊ុមនេះឯកជន។ សូមកំណត់អាល់ប៊ុមជាសាធារណៈ មុនពេលរូបថតអាចបង្ហាញលើគេហទំព័រ។"}
+                      </span>
+                    )}
                   </label>
                   <label className="space-y-1.5 text-xs text-slate-400 sm:col-span-2">
                     <span>{isEnglish ? "Description" : "ការពិពណ៌នា"}</span>
@@ -596,7 +694,7 @@ export default function PhotoManagement({
             <button
               type="button"
               onClick={() => void uploadQueued()}
-              disabled={uploading || albums.length === 0}
+              disabled={uploading}
               className="mt-6 rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] px-6 py-3 text-sm font-medium text-[#1b1317] transition hover:brightness-110 disabled:cursor-wait disabled:opacity-60"
             >
               {paused&&!uploading?(isEnglish?"Resume queue":"បន្តការបង្ហោះ"):uploading
@@ -626,7 +724,7 @@ export default function PhotoManagement({
                 className="w-full rounded-xl border border-white/10 bg-[#171319] px-4 py-3 text-sm text-white outline-none focus:border-[#d8b576]/60"
               >
                 <option value="">{isEnglish ? "All albums" : "អាល់ប៊ុមទាំងអស់"}</option>
-                {albums.map((album) => (
+                {managementAlbums.map((album) => (
                   <option key={album.id} value={album.id}>{album.name}</option>
                 ))}
               </select>
@@ -634,7 +732,7 @@ export default function PhotoManagement({
           </div>
           <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="bin">{isEnglish?"Recycle bin":"ធុងសំរាម"} ({photos.filter(inBin).length})</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
  <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
- <Bulk photos={filtered.filter(p=>p.status==="ready")} albums={albums} en={isEnglish}/>
+ <Bulk photos={filtered.filter(p=>p.status==="ready")} albums={managementAlbums} en={isEnglish}/>
  <DateReview photos={filtered.filter(p=>p.status==="ready"&&!p.memory_date)} en={isEnglish} key={filtered.map(p=>p.id).join()}/>
  {filtered.length === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
@@ -650,7 +748,7 @@ export default function PhotoManagement({
             <div className="grid gap-5 md:grid-cols-2">
               {filtered
                 .map((photo) => (
-                <PhotoRecord key={photo.id+photo.updated_at} photo={photo} albums={albums} />
+                <PhotoRecord key={photo.id+photo.updated_at} photo={photo} albums={managementAlbums} />
               ))}
             </div>
           )}

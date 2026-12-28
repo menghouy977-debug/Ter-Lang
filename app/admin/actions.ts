@@ -1,6 +1,7 @@
 "use server";
 
 import {canPurge} from "../../lib/library";
+import { MORE_MEMORIES_ALBUM_ID, MORE_MEMORIES_ALBUM_SLUG, MORE_MEMORIES_ALBUM_NAME, ensureStandaloneDestination } from "../../lib/photos/destinations";
 import {writeFileData,readFileData} from "../../lib/privateData";
 import {version,logChange} from "../../lib/activity";
 import { revalidatePath } from "next/cache";
@@ -108,6 +109,16 @@ function albumSlug(name: string, fallbackId: string) {
   return slug || `album-${fallbackId.slice(0, 8)}`;
 }
 
+async function ensureMoreMemoriesAlbum(supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>) {
+  return ensureStandaloneDestination(
+    () => supabase.from("memory_albums").select("slug, visibility").eq("id", MORE_MEMORIES_ALBUM_ID).maybeSingle(),
+    () => supabase.from("memory_albums").insert({
+      id: MORE_MEMORIES_ALBUM_ID, slug: MORE_MEMORIES_ALBUM_SLUG, name: MORE_MEMORIES_ALBUM_NAME,
+      description: "Standalone photos shared to More memories", visibility: "public",
+      cover_photo_id: null, cover_upload_id: null, sort_order: 0,
+    }),
+  );
+}
 async function validateAlbumCover(
   supabase: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   albumId: string,
@@ -275,6 +286,7 @@ export async function createAlbum(
   if (!validated.ok) return failure(validated.error, "album");
 
   const id = crypto.randomUUID();
+  if (albumSlug(validated.value.name, id) === MORE_MEMORIES_ALBUM_SLUG) return failure("This album name is reserved for More memories.", "album");
   const { data: lastAlbum, error: orderError } = await supabase
     .from("memory_albums")
     .select("sort_order")
@@ -321,6 +333,7 @@ export async function updateAlbum(
   if (!isPhotoId(albumId)) return failure("Invalid album reference.", "album");
   const validated = validateAlbumInput(input);
   if (!validated.ok) return failure(validated.error, "album");
+  if (albumId === MORE_MEMORIES_ALBUM_ID || albumSlug(validated.value.name, albumId) === MORE_MEMORIES_ALBUM_SLUG) return failure("More memories is a separate upload destination, not an editable album.", "album");
   if (
     !(await validateAlbumCover(
       supabase,
@@ -404,6 +417,7 @@ export async function beginAlbumCoverUpload(
   input: { contentType: string; fileSize: number },
 ): Promise<ActionResult<{ id: string; storagePath: string; userId: string }>> {
   const admin = await requireAdmin();
+  if (albumId === MORE_MEMORIES_ALBUM_ID) return failure("More memories does not have an album cover.", "cover");
   if (!isPhotoId(albumId)) return failure("Invalid album reference.", "cover");
   if (
     !Object.prototype.hasOwnProperty.call(MIME_EXTENSION, input.contentType) ||
@@ -586,6 +600,7 @@ export async function completeAlbumCoverUpload(
 
 export async function removeAlbumCover(albumId: string): Promise<ActionResult> {
   const admin = await requireAdmin();
+  if (albumId === MORE_MEMORIES_ALBUM_ID) return failure("More memories does not have an album cover.", "cover");
   if (!isPhotoId(albumId)) return failure("Invalid album reference.", "cover");
 
   const { data: album, error } = await admin.supabase
@@ -629,6 +644,7 @@ export async function removeAlbumCover(albumId: string): Promise<ActionResult> {
 export async function deleteAlbum(albumId: string): Promise<ActionResult> {
   const { supabase } = await requireAdmin();
   if (!isPhotoId(albumId)) return failure("Invalid album reference.", "album");
+  if (albumId === MORE_MEMORIES_ALBUM_ID) return failure("More memories is a protected upload destination.", "album");
 
   const { count, error: countError } = await supabase
     .from("memory_photos")
@@ -680,8 +696,10 @@ export async function reorderAlbums(albumIds: string[]): Promise<ActionResult> {
 
   const {data:prior}=await supabase.from("memory_albums").select("id").order("sort_order").order("created_at")
   if(!prior)return failure("Cannot read previous album order.","album")
+  const fullOrder = albumIds.filter(id => id !== MORE_MEMORIES_ALBUM_ID);
+  if (prior.some(a=>a.id===MORE_MEMORIES_ALBUM_ID)) fullOrder.push(MORE_MEMORIES_ALBUM_ID);
   const { error } = await supabase.rpc("admin_reorder_memory_albums", {
-    album_ids: albumIds,
+    album_ids: fullOrder,
   });
   if (error) {
     console.error("Could not reorder photo albums.", error);
@@ -690,7 +708,7 @@ export async function reorderAlbums(albumIds: string[]): Promise<ActionResult> {
 
   revalidatePath("/admin/dashboard");
   revalidatePath("/gallery");
-  await logChange("Albums reordered",{albumOrder:prior.map(a=>a.id),version:version(albumIds)});
+  await logChange("Albums reordered",{albumOrder:prior.map(a=>a.id),version:version(fullOrder)});
   return { ok: true };
 }
 
@@ -716,6 +734,9 @@ export async function beginPhotoUpload(
   }
   if (!isPhotoId(input.albumId)) {
     return failure("Choose a valid album.", "metadata");
+  }
+  if (input.albumId === MORE_MEMORIES_ALBUM_ID && !(await ensureMoreMemoriesAlbum(admin.supabase))) {
+    return failure("Unable to prepare More memories for upload.", "metadata");
   }
   const { data: album, error: albumError } = await admin.supabase
     .from("memory_albums")
@@ -853,6 +874,9 @@ export async function updatePhoto(
     return failure("Choose a valid album.", "metadata");
   }
 
+  if (input.albumId === MORE_MEMORIES_ALBUM_ID && !(await ensureMoreMemoriesAlbum(admin.supabase))) {
+    return failure("Unable to prepare More memories.", "metadata");
+  }
   const { data: targetAlbum, error: albumError } = await admin.supabase
     .from("memory_albums")
     .select("id")

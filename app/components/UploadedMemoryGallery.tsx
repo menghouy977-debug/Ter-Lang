@@ -41,7 +41,6 @@ export default function UploadedMemoryGallery({
   const [favorites, setFavorites] = useState(false);
   const [month, setMonth] = useState("");
   const [year, setYear] = useState("");
-  const [album, setAlbum] = useState("");
   const [date, setDate] = useState("");
   const [limit, setLimit] = useState(12);
   const years = Array.from(
@@ -49,15 +48,13 @@ export default function UploadedMemoryGallery({
   )
     .sort()
     .reverse();
-  const albums = new Map(photos.map((p) => [p.albumSlug, p.albumName]));
   const visiblePhotos = photos.filter(
     (photo) =>
       (!favorites || saved.has(photo.src)) &&
       (!month || photo.memoryDate?.slice(5, 7) === month) &&
       (!year || photo.memoryDate?.startsWith(year)) &&
       (!date || photo.memoryDate === date) &&
-      (!album || album === photo.albumSlug) &&
-      `${photo.title} ${photo.description} ${photo.category} ${photo.albumName} ${photo.memoryDate ?? ""}`
+      `${photo.title} ${photo.description} ${photo.category} ${photo.memoryDate ?? ""}`
         .toLocaleLowerCase()
         .includes(normalizedQuery),
   );
@@ -82,8 +79,8 @@ export default function UploadedMemoryGallery({
         </h2>
         <p className="mt-2 text-sm text-slate-400">
           {isEnglish
-            ? "Photos shared from our private memory collection."
-            : "រូបថតដែលបានចែករំលែកពីបណ្ដុំអនុស្សាវរីយ៍ឯកជនរបស់យើង។"}
+            ? "Standalone memories shared separately from the photo albums."
+            : "រូបថតអនុស្សាវរីយ៍ដែលបានបង្ហោះដោយឡែកពីអាល់ប៊ុម។"}
         </p>
       </header>
       {period && !normalizedQuery && (
@@ -160,7 +157,6 @@ export default function UploadedMemoryGallery({
                       setYear("");
                       setMonth("");
                       setFavorites(false);
-                      setAlbum("");
                       setDate(date === key ? "" : key);
                       setLimit(12);
                     }}
@@ -215,23 +211,6 @@ export default function UploadedMemoryGallery({
           >
             {favorites ? "♥" : "♡"} {isEnglish ? "Favorites" : "ចំណូលចិត្ត"}
           </button>
-          <select
-            aria-label={isEnglish ? "Album" : "អាល់ប៊ុម"}
-            value={album}
-            onChange={(e) => {
-              setAlbum(e.target.value);
-              setLimit(12);
-            }}
-          >
-            <option value="">
-              {isEnglish ? "All albums" : "គ្រប់អាល់ប៊ុម"}
-            </option>
-            {Array.from(albums).map(([slug, name]) => (
-              <option key={slug} value={slug}>
-                {name}
-              </option>
-            ))}
-          </select>
           <input
             aria-label={isEnglish ? "Date" : "កាលបរិច្ឆេទ"}
             type="date"
@@ -243,14 +222,13 @@ export default function UploadedMemoryGallery({
               setLimit(12);
             }}
           />
-          {(date || year || album || favorites || month) && (
+          {(date || year || favorites || month) && (
             <button
               onClick={() => {
                 setDate("");
                 setYear("");
                 setFavorites(false);
                 setMonth("");
-                setAlbum("");
               }}
             >
               {isEnglish ? "Clear filters" : "សម្អាត"}
@@ -281,8 +259,8 @@ export default function UploadedMemoryGallery({
         <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-300">
           {photos.length === 0
             ? isEnglish
-              ? "No additional photos have been shared yet."
-              : "មិនទាន់មានរូបថតបន្ថែមដែលបានចែករំលែកទេ។"
+              ? "No standalone memories yet. New photos shared here will appear in this section."
+              : "មិនទាន់មានអនុស្សាវរីយ៍ថ្មីដោយឡែកនៅឡើយទេ។ រូបថតថ្មីនឹងបង្ហាញនៅទីនេះ។"
             : isEnglish
               ? "No uploaded memories match your search."
               : "រកមិនឃើញអនុស្សាវរីយ៍ដែលបានបង្ហោះតាមពាក្យស្វែងរកទេ។"}

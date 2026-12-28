@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { galleryJson } from "./galleryPrefetch";
+import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
 import type { PhotoCategory } from "../../lib/supabase/database.types";
 
 export type PublicMemoryPhoto = {
@@ -9,6 +10,7 @@ export type PublicMemoryPhoto = {
   focus?:[number,number];title: string;
   description: string;
   memoryDate: string | null;
+  albumId?: string;
   albumName: string;
   albumSlug: string;
   category: PhotoCategory;
@@ -70,7 +72,7 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
   return {
     ...state,
     photos: category
-      ? state.photos.filter((photo) => photo.category === category)
+      ? state.photos.filter((photo) => photo.category === category && !isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug }))
       : state.photos,
   };
 }

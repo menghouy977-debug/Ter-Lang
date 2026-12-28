@@ -1,3 +1,4 @@
+import { isMoreMemoriesAlbum } from "../../../../lib/photos/destinations";
 import { requireAdmin } from "../../../../lib/supabase/admin";
 import { listAlbumOptions } from "../../../../lib/albums/admin";
 import { readEvents } from "../../../../lib/albums/eventStore";
@@ -16,5 +17,6 @@ export default async function GalleryOrganizer() {
         Could not load events. Please refresh. · មិនអាចផ្ទុកព្រឹត្តិការណ៍បានទេ។
       </p>
     );
-  return <Organizer initial={restrictEvents(events, albums)} albums={albums} />;
+  const photoAlbums=albums.filter(album=>!isMoreMemoriesAlbum(album));
+  return <Organizer initial={restrictEvents(events, photoAlbums)} albums={photoAlbums} />;
 }

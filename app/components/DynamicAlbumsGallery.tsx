@@ -1,6 +1,7 @@
 "use client";
 
 import type { GalleryEvent } from "../../lib/albums/events";
+import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
 import dynamic from "next/dynamic";const Atlas=dynamic(()=>import("./Atlas"));
 import EventBanner from "./EventBanner";
 import Image from "next/image";
@@ -37,8 +38,11 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
         if (!Array.isArray(data.albums))
           throw new Error("Invalid album response.");
         if (active) {
-          setAlbums(data.albums);
-          setEvents(data.events ?? []);
+          // The feed is not a public album card, event assignment, or map pin.
+          const displayed = data.albums.filter((a) => !isMoreMemoriesAlbum(a));
+          const allowed = new Set(displayed.map((a) => a.id));
+          setAlbums(displayed);
+          setEvents((data.events ?? []).map((e) => ({ ...e, albums: e.albums.filter((id) => allowed.has(id)) })).filter((e) => e.albums.length > 0));
           setError(false);
           setLoading(false);
         }
@@ -83,7 +87,8 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
       if (cards.length) list.push({ event, cards });
     }
     const other = Array.from(remaining.values()).filter(matches);
-    if (other.length) list.push({ event: null, cards: other });
+    // Keep unassigned albums searchable and saved, but omit their default section.
+    if (other.length && (events.length === 0 || q)) list.push({ event: null, cards: other });
     return list;
   }, [albums, events, query]);
 
@@ -156,10 +161,6 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                   </p>
                 )}
               </>
-            ) : events.length > 0 ? (
-              <h3 className="font-serif text-3xl">
-                {isEnglish ? "Other albums" : "អាល់ប៊ុមផ្សេងទៀត"}
-              </h3>
             ) : null}
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map((album, index) => (

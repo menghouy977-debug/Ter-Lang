@@ -1,5 +1,6 @@
 import { connection, NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/service";
+import { isMoreMemoriesAlbum } from "../../../../lib/photos/destinations";
 
 export async function GET() {
   await connection();
@@ -15,7 +16,7 @@ export async function GET() {
     const supabase = createSupabaseServiceClient();
     const { data: albums, count: albumCount, error: albumError } = await supabase
       .from("memory_albums")
-      .select("id", { count: "exact" })
+      .select("id, slug", { count: "exact" })
       .eq("visibility", "public");
 
     if (albumError) {
@@ -26,6 +27,7 @@ export async function GET() {
       );
     }
 
+    const feedCount = albums.filter((album) => isMoreMemoriesAlbum(album)).length;
     let photoCount = 0;
     if (albums.length > 0) {
       const { count, error: photoError } = await supabase
@@ -46,7 +48,7 @@ export async function GET() {
     }
 
     return NextResponse.json(
-      { albums: albumCount ?? 0, photos: photoCount },
+      { albums: Math.max(0, (albumCount ?? 0) - feedCount), photos: photoCount },
       { headers },
     );
   } catch (error) {

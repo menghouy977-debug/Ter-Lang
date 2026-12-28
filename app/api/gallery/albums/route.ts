@@ -3,6 +3,7 @@ import { readEvents } from "../../../../lib/albums/eventStore";
 import { restrictEvents } from "../../../../lib/albums/events";
 import { NextResponse } from "next/server";
 import { createSupabaseServiceClient } from "../../../../lib/supabase/service";
+import { isMoreMemoriesAlbum } from "../../../../lib/photos/destinations";
 
 export async function GET() {
   if (!process.env.SUPABASE_SERVICE_ROLE_KEY) {
@@ -14,7 +15,7 @@ export async function GET() {
 
   try {
     const supabase = createSupabaseServiceClient();
-    const { data: albums, error: albumError } = await supabase
+    const { data: publicAlbums, error: albumError } = await supabase
       .from("memory_albums")
       .select(
         "id, name, slug, description, cover_photo_id, cover_upload_id, sort_order",
@@ -31,6 +32,7 @@ export async function GET() {
       );
     }
 
+    const albums = publicAlbums.filter((album) => !isMoreMemoriesAlbum(album));
     if (albums.length === 0) {
       return NextResponse.json(
         { albums: [] },

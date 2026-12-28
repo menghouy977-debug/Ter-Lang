@@ -1,4 +1,5 @@
 import "server-only";
+import { isMoreMemoriesAlbum } from "../photos/destinations";
 
 import { requireAdmin } from "../supabase/admin";
 import type { MemoryAlbum, PhotoVisibility } from "../supabase/database.types";
@@ -50,7 +51,7 @@ export async function listAdminAlbums() {
   }
 
   return {
-    albums: albumResult.data.map((album) => ({
+    albums: albumResult.data.filter(album=>!isMoreMemoriesAlbum(album)).map((album) => ({
       ...album,
       photoCount: counts.get(album.id) ?? 0,
       coverPhotoTitle: album.cover_photo_id

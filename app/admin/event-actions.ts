@@ -1,4 +1,5 @@
 "use server";
+import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
 import { requireAdmin } from "../../lib/supabase/admin";
 import { listAlbumOptions } from "../../lib/albums/admin";
 import { writeEvents } from "../../lib/albums/eventStore";
@@ -9,7 +10,7 @@ export async function saveEvents(input: GalleryEvent[]) {
   await requireAdmin();
   try {
     const events = validateEvents(input);
-    const ids = new Set((await listAlbumOptions()).map((album) => album.id));
+    const ids = new Set((await listAlbumOptions()).filter(album=>!isMoreMemoriesAlbum(album)).map((album) => album.id));
     if (events.some((e) => e.albums.some((id) => !ids.has(id)))) return false;
     await writeEvents(events);
   } catch {

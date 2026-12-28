@@ -7,11 +7,13 @@ import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
 import MemoryBook from "../components/MemoryBook";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
+import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
 
 export default function GalleryPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const library=usePublicMemoryPhotos();
+  const standaloneLibrary = { ...library, photos: library.photos.filter((photo) => isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug })) };
   const [query, setQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
 
@@ -117,7 +119,7 @@ export default function GalleryPage() {
 
         {!query.trim() && <MemoryBook photos={library.photos}/>}
         <DynamicAlbumsGallery query={query} />
-        <UploadedMemoryGallery library={library} query={query} />
+        <UploadedMemoryGallery library={standaloneLibrary} query={query} />
       </div>
     </main>
   );
