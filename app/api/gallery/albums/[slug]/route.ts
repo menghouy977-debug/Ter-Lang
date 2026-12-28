@@ -41,7 +41,7 @@ export async function GET(
       );
     }
 
-    const { data: photos, error: photoError } = await supabase
+    const photoQuery = supabase
       .from("memory_photos")
       .select("id, title, description, memory_date")
       .eq("album_id", album.id)
@@ -50,6 +50,12 @@ export async function GET(
       .order("memory_date", { ascending: false, nullsFirst: false })
       .order("created_at", { ascending: false });
 
+    const [{data:photos,error:photoError},look,order,focus] = await Promise.all([
+      photoQuery,
+      readFileData("look-"+album.id+".json",null).catch(()=>null),
+      readFileData<string[]>("order-"+album.id+".json",[]).catch(()=>[]),
+      focusPoints(),
+    ]);
     if (photoError) {
       console.error("Public album photos lookup failed.", photoError);
       return NextResponse.json(
@@ -58,10 +64,8 @@ export async function GET(
       );
     }
 
-    const [look,order]=await Promise.all([readFileData("look-"+album.id+".json",null).catch(()=>null),readFileData<string[]>("order-"+album.id+".json",[]).catch(()=>[])])
     const rank=new Map(order.map((id,i)=>[id,i]))
     photos.sort((a,b)=>(rank.get(a.id)??Infinity)-(rank.get(b.id)??Infinity))
-    const focus=await focusPoints();
     return NextResponse.json(
       {
         album: {

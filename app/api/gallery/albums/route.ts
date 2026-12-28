@@ -39,7 +39,7 @@ export async function GET() {
     }
 
     const layout = readEvents().catch(() => []);
-    const { data: photos, error: photoError } = await supabase
+    const photoQuery = supabase
       .from("memory_photos")
       .select("id, album_id, title")
       .eq("status", "ready")
@@ -51,6 +51,19 @@ export async function GET() {
       .order("created_at", { ascending: false })
       .order("id");
 
+    const coverIds = albums.flatMap((album) =>
+      album.cover_upload_id ? [album.cover_upload_id] : [],
+    );
+    const coverQuery = supabase
+      .from("memory_album_covers")
+      .select("id, album_id, status")
+      .in("id", coverIds)
+      .eq("status", "ready");
+    const [{data:photos,error:photoError},{data:uploadedCovers,error:coverError},places,points] = await Promise.all([
+      photoQuery, coverQuery,
+      readFileData<Record<string,[number,number]>>("places.json",{}).catch(()=>null),
+      focusPoints(),
+    ]);
     if (photoError) {
       console.error("Public album photo counts query failed.", photoError);
       return NextResponse.json(
@@ -59,14 +72,6 @@ export async function GET() {
       );
     }
 
-    const coverIds = albums.flatMap((album) =>
-      album.cover_upload_id ? [album.cover_upload_id] : [],
-    );
-    const { data: uploadedCovers, error: coverError } = await supabase
-      .from("memory_album_covers")
-      .select("id, album_id, status")
-      .in("id", coverIds)
-      .eq("status", "ready");
     if (coverError) {
       console.error("Public album covers query failed.", coverError);
       return NextResponse.json(
@@ -87,7 +92,6 @@ export async function GET() {
       );
     }
 
-    const [places,points]=await Promise.all([readFileData<Record<string,[number,number]>>("places.json",{}).catch(()=>null),focusPoints()])
     return NextResponse.json(
       {
         events: restrictEvents(await layout, albums).filter(

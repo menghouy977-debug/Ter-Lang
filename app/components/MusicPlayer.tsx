@@ -3,6 +3,7 @@
 import {
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -11,6 +12,7 @@ import {
 import {StoryReady} from "./StoryProvider";
 import {useContext} from "react";
 import {visitStart,advance} from "../../lib/playOrder";
+import { parsePlaybackCheckpoint, type PlaybackCheckpoint } from "../../lib/playbackSession";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "./LanguageContext";
 
@@ -38,6 +40,10 @@ type DragState = {
 };
 
 const PREFERENCES_KEY = "our-memories-music-player-preferences";
+const PLAYBACK_KEY = "our-memories-music-playback-session";
+function writePlaybackCheckpoint(value: Omit<PlaybackCheckpoint, "savedAt">) {
+  try { window.sessionStorage.setItem(PLAYBACK_KEY, JSON.stringify({ ...value, savedAt: Date.now() })); } catch {}
+}
 const defaultPreferences: Preferences = {
   mode: "mini",
   position: null,
@@ -117,9 +123,10 @@ function shuffledTrackIndex(currentIndex: number,count:number) {
 }
 
 export default function MusicPlayer() {
- const {music,uploads}=useStory();const tracks=catalog(uploads);
- const ready=useContext(StoryReady);if(!ready||!music.length)return null;
- return <Player key={music.map(i=>tracks[i].src).join("|")} playlist={music.map(i=>tracks[i])}/>;
+ const {music,uploads}=useStory();
+ const playlist=useMemo(()=>{const tracks=catalog(uploads);return music.map(i=>tracks[i]);},[music,uploads]);
+ const ready=useContext(StoryReady);if(!ready||!playlist.length)return null;
+ return <Player key={playlist.map(song=>song.src).join("|")} playlist={playlist}/>;
 }
 function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
   const { language } = useLanguage();
@@ -130,7 +137,10 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
   const pendingTrackChange = useRef(false);
   const positionRef = useRef<Point | null>(null);
   const autoplayAttempted = useRef(false);
+  const initialized = useRef(false);
   const requestedPlayback = useRef(false);
+  const pendingResume = useRef<PlaybackCheckpoint | null>(null);
+  const lastCheckpoint = useRef(0);
   const suppressClick = useRef(false);
   const pendingBottom = useRef<number | null>(null);
   const [preferencesLoaded, setPreferencesLoaded] = useState(false);
@@ -149,6 +159,32 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
 
   const currentSong = playlist[currentIndex];
   const isEnglish = language === "en";
+
+  const savePlayback = useCallback((force = false) => {
+    const audio = audioRef.current;
+    if (!preferencesLoaded || !audio || pendingTrackChange.current) return;
+    const now = Date.now();
+    if (!force && now - lastCheckpoint.current < 1000) return;
+    lastCheckpoint.current = now;
+    const resume = pendingResume.current;
+    const time = resume?.src === currentSong.src ? resume.time : audio.currentTime;
+    if (!Number.isFinite(time) || time < 0) return;
+    writePlaybackCheckpoint({
+      src: currentSong.src,
+      time,
+      playing: requestedPlayback.current,
+    });
+  }, [currentSong.src, preferencesLoaded]);
+
+  useEffect(() => {
+    const save = () => savePlayback(true);
+    window.addEventListener("pagehide", save);
+    document.addEventListener("visibilitychange", save);
+    return () => {
+      window.removeEventListener("pagehide", save);
+      document.removeEventListener("visibilitychange", save);
+    };
+  }, [savePlayback]);
 
   const playAudio = useCallback(async () => {
     const audio = audioRef.current;
@@ -377,23 +413,33 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
 
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
+      if (initialized.current) return;
+      initialized.current = true;
       let saved=defaultPreferences
 let last=-1
 try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREFERENCES_KEY+"-start")??-1)}catch{}
-const first=visitStart(playlist.length,last,Math.random())
-try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
+      let checkpoint: PlaybackCheckpoint | null = null;
+      try { checkpoint = parsePlaybackCheckpoint(sessionStorage.getItem(PLAYBACK_KEY)); } catch {}
+      const resumeIndex = checkpoint ? playlist.findIndex((song) => song.src === checkpoint?.src) : -1;
+      const first = resumeIndex >= 0 ? resumeIndex : visitStart(playlist.length, last, Math.random());
+      pendingResume.current = resumeIndex >= 0 ? checkpoint : null;
+      requestedPlayback.current = pendingResume.current?.playing ?? true;
+      if (resumeIndex >= 0) setCurrentTime(checkpoint!.time);
+      else {
+        try { localStorage.setItem(PREFERENCES_KEY + "-start", String(first)); } catch {}
+      }
       positionRef.current = saved.position;
       setMode(saved.mode);
       setPosition(saved.position);
       setCurrentIndex(first);
       setVolume(saved.volume);
       setIsMuted(saved.muted);
-      setShuffle(false);
-      setRepeat("all");
+      setShuffle(resumeIndex >= 0 ? saved.shuffle : false);
+      setRepeat(resumeIndex >= 0 ? saved.repeat : "all");
       setPreferencesLoaded(true);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [playlist.length]);
+  }, [playlist]);
 
   useEffect(() => {
     if (!preferencesLoaded) return;
@@ -402,6 +448,12 @@ try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
       autoplayAttempted.current = true;
       const audio = audioRef.current;
       if (!audio) return;
+      const resume = pendingResume.current;
+      if (resume) {
+        try { audio.currentTime = resume.time; } catch {}
+        // A manually paused track stays paused through a full reload.
+        if (!resume.playing) return;
+      }
 
       void audio.play().then(() => {
         requestedPlayback.current = true;
@@ -544,7 +596,9 @@ try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
   function changeTrack(nextIndex: number, shouldPlay: boolean) {
     const index = (nextIndex + playlist.length) % playlist.length;
     requestedPlayback.current = shouldPlay;
+    pendingResume.current = null;
     pendingTrackChange.current = true;
+    writePlaybackCheckpoint({ src: playlist[index].src, time: 0, playing: shouldPlay });
     setCurrentIndex(index);
     setCurrentTime(0);
     setDuration(0);
@@ -571,6 +625,7 @@ try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
     if (repeat === "off" && (!shuffle || playlist.length === 1) && currentIndex === playlist.length - 1) {
       requestedPlayback.current = false;
       setIsPlaying(false);
+      savePlayback(true);
       return;
     }
 
@@ -582,7 +637,9 @@ try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
     if (!audio) return;
     if (isPlaying) {
       requestedPlayback.current = false;
+      if (pendingResume.current) pendingResume.current.playing = false;
       audio.pause();
+      savePlayback(true);
       setIsPlaying(false);
     } else {
       void playAudio();
@@ -724,11 +781,27 @@ try{localStorage.setItem(PREFERENCES_KEY+"-start",String(first))}catch{}
           requestedPlayback.current = true;
           setIsPlaying(true);
           setAutoplayBlocked(false);
+          if (pendingResume.current) pendingResume.current.playing = true;
+          savePlayback(true);
         }}
-        onPause={() => setIsPlaying(false)}
-        onTimeUpdate={mode === "full" ? (event) => setCurrentTime(event.currentTarget.currentTime) : undefined}
+        onPause={() => { setIsPlaying(false); savePlayback(true); }}
+        onTimeUpdate={(event) => {
+          if (mode === "full") setCurrentTime(event.currentTarget.currentTime);
+          savePlayback();
+        }}
+        onSeeked={() => savePlayback(true)}
         onLoadedMetadata={(event) => {
-          const nextDuration = event.currentTarget.duration;
+          const audio = event.currentTarget;
+          const resume = pendingResume.current;
+          if (resume?.src === currentSong.src) {
+            try {
+              const end = Number.isFinite(audio.duration) ? Math.max(0, audio.duration - 0.1) : resume.time;
+              audio.currentTime = Math.min(end, resume.time);
+              setCurrentTime(audio.currentTime);
+            } catch {}
+            pendingResume.current = null;
+          }
+          const nextDuration = audio.duration;
           setDuration(Number.isFinite(nextDuration) ? nextDuration : 0);
         }}
         onDurationChange={(event) => {

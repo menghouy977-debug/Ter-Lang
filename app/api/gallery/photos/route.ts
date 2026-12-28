@@ -23,6 +23,7 @@ export async function GET(request: Request) {
 
   try {
     const supabase = createSupabaseServiceClient();
+    const focusPromise = focusPoints();
     const { data: albums, error: albumError } = await supabase
       .from("memory_albums")
       .select("id, name, slug")
@@ -87,7 +88,7 @@ export async function GET(request: Request) {
       );
     }
 
-    const focus=await focusPoints();
+    const focus=await focusPromise;
     return NextResponse.json(
       {
         more: data.length === (day ? 20 : 100),

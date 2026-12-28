@@ -3,7 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { galleryJson, prefetchPhotoDetail } from "../../components/galleryPrefetch";
+import { markGalleryReturn } from "../../components/galleryScroll";
 import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "../../components/PhotoLightbox";
 const Share=dynamic(()=>import("../../components/Share"));
@@ -36,7 +38,7 @@ export default function AlbumViewer() {
   const [cinema, start] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
-
+  const closePhoto = useCallback(() => setLightboxOpen(false), []);
   useEffect(() => {
     let active = true;
     async function loadAlbum() {
@@ -49,12 +51,9 @@ export default function AlbumViewer() {
       setLoading(true);
       setError(false);
       try {
-        const response = await fetch(
+        const data = await galleryJson<{ album?: AlbumDetail }>(
           `/api/gallery/albums/${encodeURIComponent(slug)}`,
-          { cache: "no-store" },
         );
-        if (!response.ok) throw new Error("Unable to load this album.");
-        const data = (await response.json()) as { album?: AlbumDetail };
         if (!data.album || !Array.isArray(data.album.photos)) {
           throw new Error("Invalid album response.");
         }
@@ -79,6 +78,7 @@ export default function AlbumViewer() {
   const lightboxPhotos: LightboxPhoto[] =
     album?.photos.map((photo) => ({
       src: photo.src,
+      previewSrc: photo.src + (album.look?.layout === "compact" ? "?thumb=1&w=480" : "?thumb=1"),
       alt: photo.title,
       caption: photo.description || photo.title,
       unoptimized: true,
@@ -89,6 +89,7 @@ export default function AlbumViewer() {
       <div className="mx-auto max-w-7xl">
         <Link
           href="/gallery"
+          onClick={markGalleryReturn}
           className="text-sm text-[#cbbdc3] transition-colors hover:text-[#edc5cb]"
         >
           ← {isEnglish ? "Back to gallery" : "ត្រឡប់ទៅវិចិត្រសាល"}
@@ -179,6 +180,9 @@ export default function AlbumViewer() {
                   >
                     <button
                       type="button"
+                      onPointerEnter={() => prefetchPhotoDetail(photo.src)}
+                      onFocus={() => prefetchPhotoDetail(photo.src)}
+                      onPointerDown={() => prefetchPhotoDetail(photo.src)}
                       onClick={() => {
                         start(false);
                         setLightboxIndex(index);
@@ -231,7 +235,7 @@ export default function AlbumViewer() {
           autoStart={cinema}
           initialIndex={lightboxIndex}
           open={lightboxOpen}
-          onClose={() => setLightboxOpen(false)}
+          onClose={closePhoto}
         />
       )}
     </main>

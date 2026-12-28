@@ -11,8 +11,23 @@ export type LightboxPhoto = {
   alt: string;
   caption?: string;
   unoptimized?: boolean;
+  previewSrc?: string;
 };
 
+function ProgressivePhoto({photo,zoom,playing}: {photo:LightboxPhoto;zoom:boolean;playing:boolean}) {
+  const [loaded,setLoaded] = useState(false);
+  const publicPhoto = /^\/api\/gallery\/photos\/[a-f0-9-]{36}\/image$/.test(photo.src);
+  const detailSrc = publicPhoto && !zoom ? photo.src + "?thumb=1&w=1600" : photo.src;
+  const previewSrc = publicPhoto ? (photo.previewSrc ?? photo.src + "?thumb=1") : null;
+  const style = zoom ? {width:"180vw",maxWidth:"none",maxHeight:"none",height:"auto"} : undefined;
+  const className = "max-h-[78vh] max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl";
+  const sizes = "(max-width: 768px) calc(100vw - 2rem), 80vw";
+  if (!previewSrc) return <Image src={detailSrc} alt={photo.alt} width={1600} height={1200} unoptimized={photo.unoptimized} loading="eager" sizes={sizes} style={style} data-cinema={playing?"yes":undefined} className={className}/>;
+  return <div className="relative w-fit" data-cinema={playing?"yes":undefined}>
+    <Image src={previewSrc} alt={photo.alt} width={1600} height={1200} unoptimized loading="eager" sizes={sizes} style={style} className={className}/>
+    <Image src={detailSrc} alt="" aria-hidden width={1600} height={1200} unoptimized loading="eager" sizes={sizes} className={className+" absolute inset-0 h-full w-full transition-opacity duration-200"} style={{maxHeight:"none",maxWidth:"none",opacity:loaded?1:0}} onLoad={()=>setLoaded(true)} />
+  </div>;
+}
 export default function PhotoLightbox({
   photos,
   initialIndex = 0,
@@ -63,6 +78,8 @@ export default function PhotoLightbox({
     if (!open || photos.length === 0) return;
 
     const trigger = document.activeElement;
+    const originalUrl = window.location.href;
+    const originalScroll = {left: window.scrollX, top: window.scrollY};
     const controls = dialog.current?.querySelectorAll("button");
     controls?.[0]?.focus({ preventScroll: true });
     const previousOverflow = document.body.style.overflow;
@@ -91,6 +108,7 @@ export default function PhotoLightbox({
       document.body.style.overflow = previousOverflow;
       if (trigger instanceof HTMLElement)
         trigger.focus({ preventScroll: true });
+      if (window.location.href === originalUrl) window.scrollTo({...originalScroll, behavior: "instant"});
     };
   }, [open, onClose, photos.length]);
 
@@ -216,28 +234,7 @@ export default function PhotoLightbox({
               />
             </div>
           )}
-          <Image
-            key={photo.src}
-            data-cinema={playing ? "yes" : undefined}
-            style={
-              zoom
-                ? {
-                    width: "180vw",
-                    maxWidth: "none",
-                    maxHeight: "none",
-                    height: "auto",
-                  }
-                : undefined
-            }
-            loading="eager"
-            src={!zoom&&photo.src.startsWith("/api/gallery/photos/")&&!photo.src.includes("?")?photo.src+"?thumb=1&w=1600":photo.src}
-            alt={photo.alt}
-            width={1600}
-            height={1200}
-            unoptimized={photo.unoptimized}
-            sizes="(max-width: 768px) calc(100vw - 2rem), 80vw"
-            className="max-h-[78vh] max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl"
-          />
+          <ProgressivePhoto key={photo.src + (zoom ? "-zoom" : "")} photo={photo} zoom={zoom} playing={playing} />
           {photo.caption && (
             <p className="mt-4 text-center text-sm text-slate-300">
               {photo.caption}

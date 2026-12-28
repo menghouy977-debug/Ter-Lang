@@ -4,6 +4,7 @@ import { useStory } from "./components/StoryProvider";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { prefetchGallery } from "./components/galleryPrefetch";
 import { useLanguage } from "./components/LanguageContext";
 import OurDates from "./components/OurDates";
 import RomanticSections from "./components/RomanticSections";
@@ -16,6 +17,11 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
   const story = useStory();
   const [daysTogether, setDaysTogether] = useState(0);
   const isEnglish = language === "en";
+  useEffect(() => {
+    if (previewDay) return;
+    const timeout = window.setTimeout(prefetchGallery, 1000);
+    return () => window.clearTimeout(timeout);
+  }, [previewDay]);
   useEffect(() => {
     const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
 

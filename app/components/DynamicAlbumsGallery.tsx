@@ -7,6 +7,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import { galleryJson, prefetchAlbum } from "./galleryPrefetch";
 
 type PublicAlbumCard = {point?:[number,number];
   id: string;
@@ -29,14 +30,10 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
     let active = true;
     async function loadAlbums() {
       try {
-        const response = await fetch("/api/gallery/albums", {
-          cache: "no-store",
-        });
-        if (!response.ok) throw new Error("Unable to load public albums.");
-        const data = (await response.json()) as {
+        const data = await galleryJson<{
           albums?: PublicAlbumCard[];
           events?: GalleryEvent[];
-        };
+        }>("/api/gallery/albums");
         if (!Array.isArray(data.albums))
           throw new Error("Invalid album response.");
         if (active) {
@@ -169,6 +166,8 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                 <Link
                   key={album.id}
                   href={`/gallery/albums?slug=${encodeURIComponent(album.slug)}`}
+                  onPointerEnter={() => prefetchAlbum(album.slug)}
+                  onFocus={() => prefetchAlbum(album.slug)}
                   className="group overflow-hidden rounded-[1.5rem] border border-[#d8a7b1]/15 bg-[#151218] transition duration-300 hover:-translate-y-1 hover:border-[#d8a7b1]/45"
                 >
                   <div className="festival-photo relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-[#d8a7b1]/20 via-[#211a22] to-[#d8b576]/10">

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { findGalleryReturnY, finishGalleryReturn, getGalleryReturn, rememberGalleryDeparture } from "../components/galleryScroll";
 import { useLanguage } from "../components/LanguageContext";
 import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
 import MemoryBook from "../components/MemoryBook";
@@ -11,10 +12,73 @@ export default function GalleryPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const library=usePublicMemoryPhotos();
- const [query, setQuery] = useState("");
+  const [query, setQuery] = useState("");
+  const mainRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const position = getGalleryReturn();
+    if (!position) return;
+    const started = performance.now();
+    let frame = 0;
+    let stopped = false;
+    let stableAt = 0;
+    let previousTarget: number | null = null;
+    const finish = () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      finishGalleryReturn(position);
+      window.removeEventListener("wheel", finish);
+      window.removeEventListener("touchstart", finish);
+      window.removeEventListener("pointerdown", finish);
+      window.removeEventListener("keydown", finish);
+    };
+    // Stop automatic movement as soon as the visitor starts interacting.
+    window.addEventListener("wheel", finish, { passive: true });
+    window.addEventListener("touchstart", finish, { passive: true });
+    window.addEventListener("pointerdown", finish, { passive: true });
+    window.addEventListener("keydown", finish);
+    const restore = () => {
+      if (stopped) return;
+      const now = performance.now();
+      const main = mainRef.current;
+      const target = main && findGalleryReturnY(main, position);
+      const timedOut = now - started > 12_000;
+      const wanted = target ?? (timedOut ? position.y : null);
+      const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      if (wanted !== null && (max >= wanted - 2 || timedOut)) {
+        window.scrollTo({ top: Math.min(wanted, max), behavior: "instant" });
+        if (previousTarget !== null && Math.abs(wanted - previousTarget) < 2) {
+          if (!stableAt) stableAt = now;
+          if (now - stableAt > 180 || timedOut) {
+            finish();
+            return;
+          }
+        } else stableAt = 0;
+        previousTarget = wanted;
+      }
+      if (timedOut) {
+        finish();
+        return;
+      }
+      frame = requestAnimationFrame(restore);
+    };
+    frame = requestAnimationFrame(() => {
+      setQuery(position.query);
+      // Wait for React to apply the restored query; API results may arrive later.
+      frame = requestAnimationFrame(restore);
+    });
+    return () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      window.removeEventListener("wheel", finish);
+      window.removeEventListener("touchstart", finish);
+      window.removeEventListener("pointerdown", finish);
+      window.removeEventListener("keydown", finish);
+    };
+  }, []);
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
+    <main ref={mainRef} onClickCapture={(event) => rememberGalleryDeparture(event, query)} className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 top-24 h-96 w-96 rounded-full bg-rose-400/[0.08] blur-[120px]"

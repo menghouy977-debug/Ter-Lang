@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { galleryJson } from "./galleryPrefetch";
 import type { PhotoCategory } from "../../lib/supabase/database.types";
 
 export type PublicMemoryPhoto = {
@@ -34,28 +35,17 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
       try {
         const photos = new Map<string, PublicMemoryPhoto>();
         for (let offset = 0; active; offset += 100) {
-          const response = await fetch(
-            "/api/gallery/photos?offset=" +
-              offset +
-              (category ? "&category=" + category : ""),
-            {
-              cache: "no-store",
-            },
-          );
-          if (!response.ok) {
-            throw new Error("Unable to load published photos.");
-          }
-
-          const payload = (await response.json()) as {
+          const payload = await galleryJson<{
             photos?: PublicMemoryPhoto[];
             more?: boolean;
-          };
+          }>("/api/gallery/photos?offset=" + offset + (category ? "&category=" + category : ""));
           if (!Array.isArray(payload.photos)) {
             throw new Error("The published photo response was invalid.");
           }
 
           for (const p of payload.photos) photos.set(p.id, p);
-          if (!payload.more) break;
+          if (active) setState({ photos: Array.from(photos.values()), loading: !!payload.more, error: false });
+          if (!payload.more || payload.photos.length === 0) break;
         }
         if (active) {
           setState({
@@ -66,7 +56,7 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
         }
       } catch {
         if (active) {
-          setState({ photos: [], loading: false, error: true });
+          setState((previous) => ({ ...previous, loading: false, error: true }));
         }
       }
     }

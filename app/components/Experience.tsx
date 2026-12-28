@@ -81,8 +81,9 @@ export default function Experience({ children }: { children: ReactNode }) {
       save();
     };
   }, [path, admin]);
-  if (admin) return children;
-  if (settings.maintenance)
+  // Keep the provider and child slots mounted across admin navigation.
+  // Switching to bare children here used to restart the persistent music player.
+  if (!admin && settings.maintenance)
     return (
       <main className="grid min-h-dvh place-content-center bg-[radial-gradient(ellipse_at_top,#67394b,#15101a)] px-6 text-center text-rose-50">
         <p className="text-5xl text-amber-200">♡</p>
@@ -104,7 +105,7 @@ export default function Experience({ children }: { children: ReactNode }) {
     );
   return (
     <ExperienceContext.Provider value={settings}>
-      {settings.background && (
+      {!admin && settings.background && (
         <div className="story-dust" aria-hidden>
           {Array.from({ length: 15 }, (_, i) => (
             <i
@@ -120,7 +121,7 @@ export default function Experience({ children }: { children: ReactNode }) {
           ))}
         </div>
       )}
-      {settings.surprise && !closed && path === "/" && (
+      {!admin && settings.surprise && !closed && path === "/" && (
         <aside className="fixed inset-x-4 bottom-24 z-[90] mx-auto max-h-[55dvh] max-w-md overflow-auto rounded-3xl border border-amber-100/40 bg-[#341d2ef5] p-6 text-center text-rose-50 shadow-xl">
           <button
             className="float-right px-2"
