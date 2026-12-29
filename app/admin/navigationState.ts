@@ -12,3 +12,10 @@ export function pushAdminHash(hash: string) {
   if (window.location.hash !== hash) window.history.pushState(null, "", hash);
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
+
+export const editorSections = ["editor-sections", "editor-profile", "website-features", "visitor-copy", "editor-story", "editor-portrait", "editor-dates", "editor-layout"] as const;
+export type EditorSection = typeof editorSections[number];
+export function editorSectionFromHash(hash: string): EditorSection | null {
+  const section = hash.replace(/^#/, "");
+  return editorSections.includes(section as EditorSection) ? section as EditorSection : null;
+}
