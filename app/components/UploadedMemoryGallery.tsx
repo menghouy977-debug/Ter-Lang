@@ -14,8 +14,10 @@ import { formatMemoryCalendarDate, memoryCalendarDates, memoryMonthGrid, memoryW
 export default function UploadedMemoryGallery({
   query,
   library,
+  calendarEnabled,
 }: {
   query: string;
+  calendarEnabled: boolean;
   library: ReturnType<typeof usePublicMemoryPhotos>;
 }) {
   const { language } = useLanguage();
@@ -77,7 +79,7 @@ export default function UploadedMemoryGallery({
             ? "Individual photos, separate from albums. Filter by date or favorites." : "រូបថតដាច់ដោយឡែកពីអាល់ប៊ុម។ ចម្រាញ់តាមកាលបរិច្ឆេទ ឬរូបដែលចូលចិត្ត។"}
         </p>
       </header>
-      {period && monthGrid && !normalizedQuery && (
+      {calendarEnabled && period && monthGrid && !normalizedQuery && (
         <details data-memory-calendar className="mb-6 overflow-hidden rounded-3xl border border-[#d8b576]/20 bg-gradient-to-br from-[#211820] to-[#100d12] p-4 sm:p-6">
           <summary className="cursor-pointer font-serif text-xl sm:text-2xl">
 ✦{" "}
@@ -300,7 +302,7 @@ export default function UploadedMemoryGallery({
           {isEnglish ? "Load more" : "មើលបន្ថែម"}
         </button>
       )}
-      {open && (
+      {open && (!recap || calendarEnabled) && (
         <PhotoLightbox
           key={`${open}-${index}-${lightboxPhotos.length}`}
           autoStart={recap}

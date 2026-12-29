@@ -35,6 +35,7 @@ export const defaultWebsiteFeatures = {
   galleryShortcuts: true,
   photoFilmstrip: true,
   favoritesShelf: true,
+  memoryCalendar: true,
   dailyMemoryPhotoId: "",
 };
 export type WebsiteFeatures = typeof defaultWebsiteFeatures;
@@ -44,7 +45,7 @@ export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
   if (input === undefined) return result;
   if (!input || typeof input !== "object" || Array.isArray(input)) throw Error("Invalid website features");
   const data = input as Partial<WebsiteFeatures>;
-  for (const key of ["dailyMemory", "galleryShortcuts", "photoFilmstrip", "favoritesShelf"] as const) {
+  for (const key of ["dailyMemory", "galleryShortcuts", "photoFilmstrip", "favoritesShelf", "memoryCalendar"] as const) {
     if (data[key] === undefined) continue;
     if (typeof data[key] !== "boolean") throw Error("Invalid feature switch");
     result[key] = data[key];

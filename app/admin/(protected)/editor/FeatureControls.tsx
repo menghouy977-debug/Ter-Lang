@@ -7,6 +7,7 @@ import { loadDailyMemoryLedger } from "../../../components/dailyMemoryFeed";
 const switches = [
   { id:"favoritesShelf", en:"My Favorites collection", km:"បណ្តុំរូបថតដែលចូលចិត្ត", noteEn:"Show the browser-only favorites collection, plus album heart buttons and the Favorites filter.", noteKm:"បង្ហាញបណ្តុំរូបថតដែលចូលចិត្តក្នុងកម្មវិធីរុករក ប៊ូតុងបេះដូង និងតម្រងក្នុងអាល់ប៊ុម។" },
   { id:"dailyMemory", en:"Memory of the Day", km:"អនុស្សាវរីយ៍ប្រចាំថ្ងៃ", noteEn:"Show or hide the homepage memory postcard.", noteKm:"បង្ហាញ ឬលាក់រូបអនុស្សាវរីយ៍នៅទំព័រដើម។" },
+  { id:"memoryCalendar", en:"Memory calendar & year in review", km:"ប្រតិទិនអនុស្សាវរីយ៍ និងការរំលឹកប្រចាំឆ្នាំ", noteEn:"Show or hide the calendar and yearly slideshow in More memories. Photos and date filters stay unchanged.", noteKm:"បង្ហាញ ឬលាក់ប្រតិទិន និងការបញ្ចាំងរូបថតប្រចាំឆ្នាំ។ រូបថត និងតម្រងកាលបរិច្ឆេទនៅតែដដែល។" },
   { id:"galleryShortcuts", en:"Gallery shortcuts", km:"ផ្លូវកាត់សាលរូបថត", noteEn:"Photo albums, photobook and More memories navigation.", noteKm:"ផ្លូវកាត់ទៅអាល់ប៊ុម សៀវភៅរូបថត និងអនុស្សាវរីយ៍បន្ថែម។" },
   { id:"photoFilmstrip", en:"Photo thumbnail strip", km:"ជួររូបថតតូចៗ", noteEn:"Show clickable thumbnails in the photo viewer. Arrows, counter and zoom always remain.", noteKm:"បង្ហាញរូបតូចៗក្នុងកម្មវិធីមើលរូបថត។ ព្រួញ លេខរូប និងពង្រីកនៅតែដំណើរការ។" },
 ] as const;

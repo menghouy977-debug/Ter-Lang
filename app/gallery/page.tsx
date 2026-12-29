@@ -147,7 +147,7 @@ export default function GalleryPage() {
           <DynamicAlbumsGallery query={query} photoMatches={albumPhotoMatches} photoSearchLoading={library.loading} photoSearchError={library.error} />
         </div>
         <div id="gallery-memories" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម"}>
-          <UploadedMemoryGallery library={standaloneLibrary} query={query} />
+          <UploadedMemoryGallery library={standaloneLibrary} query={query} calendarEnabled={storyReady && features.memoryCalendar} />
         </div>
         {storyReady && features.galleryShortcuts && <div className="mt-12 text-center">
           <button type="button" data-gallery-jump="gallery-menu" className="gallery-back-button" onClick={() => jumpToGallerySection("gallery-menu")}>

@@ -130,15 +130,17 @@ test("stale undo is refused and an undo creates a new restore point", async () =
 
 test("website feature defaults preserve old published content, switches and pins round-trip", () => {
   const old = {...original};delete old.features;
-  assert.deepEqual(parseContent(old).features, {galleryLayout:"choice",dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,favoritesShelf:true,dailyMemoryPhotoId:""});
+  assert.deepEqual(parseContent(old).features, {galleryLayout:"choice",dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,favoritesShelf:true,memoryCalendar:true,dailyMemoryPhotoId:""});
   const pinned=crypto.randomUUID();
-  const features={galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,favoritesShelf:false,dailyMemoryPhotoId:pinned};
+  const features={galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,favoritesShelf:false,memoryCalendar:false,dailyMemoryPhotoId:pinned};
   const content=parseContent({...original,features});
   assert.deepEqual(parseContent(publicContent(content)).features,features);
   assert.deepEqual(content.music,original.music);
   assert.deepEqual(content.sections,original.sections);
   assert.deepEqual(parseContent({...original,features:{dailyMemory:false}}).features,{...original.features,dailyMemory:false});
   assert.throws(()=>parseContent({...original,features:{dailyMemory:"false"}}));
+  assert.throws(()=>parseContent({...original,features:{memoryCalendar:"false"}}));
+  assert.equal(parseWebsiteFeatures({favoritesShelf:false}).memoryCalendar,true);
   assert.throws(()=>parseContent({...original,features:{dailyMemoryPhotoId:"private/path.jpg"}}));
   assert.throws(()=>parseContent({...original,features:null}));
   assert.throws(()=>parseContent({...original,features:{galleryLayout:"unknown"}}));
@@ -160,7 +162,7 @@ test("publishing feature controls requires admin and leaves existing site conten
     "../../lib/privateData":{readFileData:async(name,fallback)=>{assert.equal(name,"published.json");return structuredClone(stored??fallback)}},
     "../../lib/site":{original,parseContent,parseWebsiteFeatures,portraits:[original.portrait]},
   });
-  const features={...original.features,galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,favoritesShelf:false,dailyMemoryPhotoId:crypto.randomUUID()};
+  const features={...original.features,galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,favoritesShelf:false,memoryCalendar:false,dailyMemoryPhotoId:crypto.randomUUID()};
   const draft={...original,features};
   await assert.rejects(()=>action.publishStory(draft),/Not admin/);
   assert.equal(stored,null);
@@ -173,7 +175,7 @@ test("publishing feature controls requires admin and leaves existing site conten
   assert.deepEqual((await action.loadEditor()).features,features);
   assert.equal(await action.publishWebsiteFeatures({...features,dailyMemory:"no"}),false);
   assert.equal(await action.publishWebsiteFeatures({dailyMemory:true}),false);
-  const oldFeatures={...features};delete oldFeatures.galleryLayout;delete oldFeatures.favoritesShelf;assert.equal(await action.publishWebsiteFeatures(oldFeatures),true);assert.equal(stored.features.galleryLayout,"compact");assert.equal(stored.features.favoritesShelf,false);
+  const oldFeatures={...features};delete oldFeatures.galleryLayout;delete oldFeatures.favoritesShelf;delete oldFeatures.memoryCalendar;assert.equal(await action.publishWebsiteFeatures(oldFeatures),true);assert.equal(stored.features.galleryLayout,"compact");assert.equal(stored.features.favoritesShelf,false);assert.equal(stored.features.memoryCalendar,false);
   const changedStory={...original,en:{...original.en,description:"New story text"},visitorCopy:{...defaultVisitorCopy,en:{...defaultVisitorCopy.en,gallery:"Custom gallery intro"}}};
   assert.equal(await action.publishStory(changedStory),true);
   assert.equal(stored.en.description,"New story text");
@@ -185,4 +187,8 @@ test("publishing feature controls requires admin and leaves existing site conten
   const legacyDraft={...original};delete legacyDraft.visitorCopy;assert.equal(await action.publishStory(legacyDraft),true);assert.equal(stored.visitorCopy.en.gallery,"Custom gallery intro");
   assert.equal(await action.publishWebsiteFeatures(features),true);
   assert.deepEqual(stored.features,features);
+  assert.equal(await action.publishWebsiteFeatures({...features,memoryCalendar:true}),true);
+  assert.equal(stored.features.memoryCalendar,true);
+  assert.equal(await action.publishWebsiteFeatures({...features,memoryCalendar:"no"}),false);
+  assert.equal(stored.features.memoryCalendar,true);
 });
