@@ -1021,3 +1021,58 @@ body:has([data-stage-art]) :is(.story-frame,.festival-photo)::after{content:"✿
 html:lang(km) .gallery-quick-copy strong { font-family:var(--font-khmer),sans-serif; font-size:.92rem; line-height:1.45; }
 html:lang(km) .gallery-quick-copy small { font-family:var(--font-khmer),sans-serif; }
 @media(max-width:380px) { html:lang(km) .gallery-quick-copy strong { font-size:.8rem; } }
+
+/* An editorial postcard that uses the existing public gallery, never private images. */
+.daily-memory-section { padding:1.5rem clamp(1.25rem,4vw,3.25rem) 3rem; }
+.daily-memory-card {
+  max-width:72rem; margin:0 auto; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr);
+  align-items:center; gap:clamp(1rem,4vw,4rem); padding:clamp(1.25rem,4vw,3.25rem);
+  position:relative; border:1px solid var(--rule); border-radius:1.65rem;
+  background:radial-gradient(ellipse at 95% 6%,var(--aura),transparent 58%),var(--paper);
+  color:var(--ink); overflow:hidden;
+}
+.daily-memory-card::before { content:""; position:absolute; top:0; left:clamp(1.5rem,4vw,3rem); width:6.5rem; height:2px; background:linear-gradient(90deg,var(--rose),transparent); }
+.daily-memory-copy { min-width:0; }
+.daily-memory-kicker { font-size:.7rem; text-transform:uppercase; letter-spacing:.19em; font-weight:600; color:var(--rose); }
+.daily-memory-kicker span { font-size:1rem; margin-right:.35rem; }
+.daily-memory-copy h2 { font:600 clamp(2.2rem,4vw,3.45rem)/1.05 var(--font-cormorant),Georgia,serif; color:var(--ink); margin:.75rem 0 .55rem; }
+.daily-memory-today { font-size:.76rem; color:var(--quiet); }
+.daily-memory-content { margin-top:1.9rem; }
+.daily-memory-album { font-size:.75rem; color:var(--rose); }
+.daily-memory-album span,.daily-memory-today span { margin:0 .3rem; }
+.daily-memory-content h3 { font:600 clamp(1.75rem,3vw,2.3rem)/1.14 var(--font-cormorant),Georgia,serif; color:var(--ink); margin:.45rem 0; overflow-wrap:anywhere; }
+.daily-memory-description { color:var(--quiet); font-size:.94rem; line-height:1.72; margin:.5rem 0 1.15rem; display:-webkit-box; -webkit-box-orient:vertical; -webkit-line-clamp:3; overflow:hidden; }
+.daily-memory-actions { display:flex; flex-wrap:wrap; gap:1rem; align-items:center; }
+.daily-memory-primary { display:inline-flex; align-items:center; gap:.6rem; border:1px solid var(--rule); border-radius:999px; padding:.8rem 1.1rem; background:color-mix(in srgb,var(--paper) 70%,var(--rose)); color:var(--ink); font-size:.83rem; font-weight:600; cursor:pointer; }
+.daily-memory-link { color:var(--rose); font-size:.83rem; font-weight:600; text-underline-offset:4px; }
+.daily-memory-link:hover { text-decoration:underline; }
+.daily-memory-frame { min-width:0; position:relative; padding:clamp(.65rem,1.2vw,1rem); background:color-mix(in srgb,var(--paper) 92%,var(--rose)); border:1px solid var(--rule); border-radius:1rem; box-shadow:0 1.2rem 3rem #05040524; }
+.daily-memory-photo { position:relative; display:block; width:100%; aspect-ratio:4/3; border-radius:.65rem; overflow:hidden; background:var(--paper); }
+button.daily-memory-photo { cursor:zoom-in; }
+.daily-memory-photo img { object-fit:cover; }
+.daily-memory-frame-label { display:block; padding:.75rem .05rem .1rem; font-size:.62rem; letter-spacing:.2em; color:var(--quiet); text-align:center; }
+.daily-memory-frame-label span { margin:0 .35rem; color:var(--rose); }
+.daily-memory-corner { position:absolute; z-index:1; right:.25rem; top:.25rem; width:2.2rem; height:2.2rem; display:grid; place-items:center; border:1px solid var(--rule); border-radius:50%; background:var(--paper); color:var(--rose); pointer-events:none; }
+.daily-memory-placeholder { display:grid; place-items:center; border:1px dashed var(--rule); background:radial-gradient(ellipse,var(--aura),transparent 68%); color:var(--rose); }
+.daily-memory-placeholder span { font:4rem Georgia,serif; opacity:.65; }
+.daily-memory-card :is(button,a):focus-visible { outline:2px solid var(--rose); outline-offset:4px; }
+@media (hover:hover) {
+  .daily-memory-primary:hover { border-color:var(--rose); }
+  button.daily-memory-photo:hover img { transform:scale(1.025); }
+}
+@media(prefers-reduced-motion:no-preference) {
+  .daily-memory-photo img { transition:transform .65s cubic-bezier(.2,.7,.25,1); }
+  .daily-memory-primary { transition:background .2s,border-color .2s; }
+  .daily-memory-section[data-state="ready"] .daily-memory-content { animation:daily-memory-arrive .4s ease-out both; }
+  @keyframes daily-memory-arrive { from { opacity:.45; transform:translateY(5px); } to { opacity:1; transform:none; } }
+}
+@media(max-width:759px) {
+  .daily-memory-section { padding:1rem 1.25rem 2rem; }
+  .daily-memory-card { grid-template-columns:minmax(0,1fr); gap:1.1rem; padding:1.15rem; }
+  .daily-memory-frame { grid-row:1; max-width:34rem; }
+  .daily-memory-content { margin-top:1.2rem; }
+  .daily-memory-copy h2 { font-size:2.2rem; }
+  .daily-memory-description { font-size:.85rem; }
+}
+html:lang(km) .daily-memory-copy :is(h2,h3) { font-family:var(--font-khmer),sans-serif; line-height:1.55; font-size:clamp(1.4rem,3vw,2.5rem); }
+html:lang(km) .daily-memory-frame-label { letter-spacing:normal; }

@@ -9,6 +9,7 @@ import { useLanguage } from "./components/LanguageContext";
 import OurDates from "./components/OurDates";
 import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
+import DailyMemory from "./components/DailyMemory";
 import WelcomeExperience from "./components/WelcomeExperience";
 import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
 
@@ -100,6 +101,7 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
       </section>
 
       <div id="home-sections" className="scroll-mt-24">
+        {!previewDay && <DailyMemory />}
         {story.sections.map((k) =>
           k === "dates" ? (
             <OurDates key={k} previewDay={previewDay} />
