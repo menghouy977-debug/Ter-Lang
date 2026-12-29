@@ -16,6 +16,7 @@ export function useStory() {
   const { language } = useLanguage();
   return {
     ...data[language],
+    features: data.features,
     decor: data.decor,
     portrait: data.portrait,
     music: data.music,

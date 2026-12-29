@@ -24,3 +24,14 @@ test("only visible, matching public album photos qualify; never use unknown or f
  assert.equal(selectDailyMemory([third],albums,[],"2026-12-29").album.slug,"future");
  assert.equal(selectDailyMemory([],albums,[],"2026-12-29"),null);
 });
+test("admin pins only an eligible public photo and safely falls back if hidden", () => {
+  const photos=[first,second,third,unassigned],events=[{albums:["a","b"]}];
+  for(const day of ["2026-12-29","2026-12-30"]){
+    const selected=selectDailyMemory(photos,albums,events,day,third.id);
+    assert.equal(selected.photo.id,third.id);
+    assert.equal(selected.pinned,true);
+  }
+  const fallback=selectDailyMemory(photos,albums,events,"2026-12-29",unassigned.id);
+  assert.equal(fallback.pinned,false);assert.notEqual(fallback.photo.id,unassigned.id);
+  assert.equal(selectDailyMemory([],albums,events,"2026-12-29",third.id),null);
+});

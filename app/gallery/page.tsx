@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { useStory, StoryReady } from "../components/StoryProvider";
 import { findGalleryReturnY, finishGalleryReturn, getGalleryReturn, rememberGalleryDeparture } from "../components/galleryScroll";
 import { useLanguage } from "../components/LanguageContext";
 import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
@@ -14,12 +15,15 @@ import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
 export default function GalleryPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const storyReady = useContext(StoryReady);
+  const { features } = useStory();
   const library=usePublicMemoryPhotos();
   const standaloneLibrary = { ...library, photos: library.photos.filter((photo) => isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug })) };
   const [query, setQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    if (!storyReady) return;
     const position = getGalleryReturn();
     if (!position) return;
     const started = performance.now();
@@ -79,7 +83,7 @@ export default function GalleryPage() {
       window.removeEventListener("pointerdown", finish);
       window.removeEventListener("keydown", finish);
     };
-  }, []);
+  }, [storyReady]);
 
   return (
     <main ref={mainRef} onClickCapture={(event) => rememberGalleryDeparture(event, query)} className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
@@ -119,7 +123,7 @@ export default function GalleryPage() {
           />
         </div>
 
-        <GalleryQuickNav searching={!!query.trim()} />
+        {storyReady && features.galleryShortcuts && <GalleryQuickNav searching={!!query.trim()} />}
 
         {!query.trim() && (
           <div id="gallery-photobook" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "Photobook" : "សៀវភៅរូបថត"}>
@@ -132,11 +136,11 @@ export default function GalleryPage() {
         <div id="gallery-memories" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម"}>
           <UploadedMemoryGallery library={standaloneLibrary} query={query} />
         </div>
-        <div className="mt-12 text-center">
+        {storyReady && features.galleryShortcuts && <div className="mt-12 text-center">
           <button type="button" data-gallery-jump="gallery-menu" className="gallery-back-button" onClick={() => jumpToGallerySection("gallery-menu")}>
             <span aria-hidden="true">↑</span> {isEnglish ? "Back to gallery choices" : "ត្រឡប់ទៅជម្រើសរូបថត"}
           </button>
-        </div>
+        </div>}
       </div>
     </main>
   );

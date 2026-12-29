@@ -127,3 +127,40 @@ test("stale undo is refused and an undo creates a new restore point", async () =
   assert.equal(await api.undoChange((await api.recentChanges())[0].id), true);
   assert.deepEqual(files.get("published.json"), { v: 2 });
 });
+
+test("website feature defaults preserve old published content, switches and pins round-trip", () => {
+  const old = {...original};delete old.features;
+  assert.deepEqual(parseContent(old).features, {dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,dailyMemoryPhotoId:""});
+  const pinned=crypto.randomUUID();
+  const features={dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,dailyMemoryPhotoId:pinned};
+  const content=parseContent({...original,features});
+  assert.deepEqual(parseContent(publicContent(content)).features,features);
+  assert.deepEqual(content.music,original.music);
+  assert.deepEqual(content.sections,original.sections);
+  assert.deepEqual(parseContent({...original,features:{dailyMemory:false}}).features,{...original.features,dailyMemory:false});
+  assert.throws(()=>parseContent({...original,features:{dailyMemory:"false"}}));
+  assert.throws(()=>parseContent({...original,features:{dailyMemoryPhotoId:"private/path.jpg"}}));
+  assert.throws(()=>parseContent({...original,features:null}));
+});
+test("publishing feature controls requires admin and leaves existing site content intact", async () => {
+  let authorized=false;let stored=null;
+  const action=load("app/admin/editor-actions.ts",{
+    "../../lib/supabase/admin":{requireAdmin:async()=>{if(!authorized)throw Error("Not admin");return {}}},
+    "../../lib/audioStorage":{audioFiles:async()=>{throw Error("Unexpected audio access")},validateMp3:async()=>false},
+    "../../lib/activity":{logChange:async()=>{},publishFile:async(name,value)=>{assert.equal(name,"published.json");stored=structuredClone(value)}},
+    "../../lib/privateData":{readFileData:async(name,fallback)=>{assert.equal(name,"published.json");return structuredClone(stored??fallback)}},
+    "../../lib/site":{original,parseContent,portraits:[original.portrait]},
+  });
+  const features={...original.features,dailyMemory:false,galleryShortcuts:false,dailyMemoryPhotoId:crypto.randomUUID()};
+  const draft={...original,features};
+  await assert.rejects(()=>action.publishStory(draft),/Not admin/);
+  assert.equal(stored,null);
+  authorized=true;
+  assert.equal(await action.publishStory(draft),true);
+  assert.deepEqual(stored.features,features);
+  assert.deepEqual(stored.music,original.music);
+  assert.deepEqual(stored.en,original.en);
+  assert.deepEqual((await action.loadEditor()).features,features);
+  assert.equal(await action.publishStory({...draft,features:{dailyMemory:"no"}}),false);
+  assert.deepEqual(stored.features,features);
+});

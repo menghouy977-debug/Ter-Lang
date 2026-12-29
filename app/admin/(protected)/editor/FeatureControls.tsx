@@ -1,0 +1,68 @@
+"use client";
+import { useEffect, useState } from "react";
+import type { WebsiteFeatures } from "../../../../lib/site";
+import { eligibleDailyMemories, type DailyPhoto, type DailyAlbum } from "../../../../lib/dailyMemory";
+import { loadDailyMemoryLedger } from "../../../components/dailyMemoryFeed";
+
+const switches = [
+  { id:"dailyMemory", en:"Memory of the Day", km:"អនុស្សាវរីយ៍ប្រចាំថ្ងៃ", noteEn:"Show or hide the homepage memory postcard.", noteKm:"បង្ហាញ ឬលាក់រូបអនុស្សាវរីយ៍នៅទំព័រដើម។" },
+  { id:"galleryShortcuts", en:"Gallery shortcuts", km:"ផ្លូវកាត់សាលរូបថត", noteEn:"Photo albums, photobook and More memories navigation.", noteKm:"ផ្លូវកាត់ទៅអាល់ប៊ុម សៀវភៅរូបថត និងអនុស្សាវរីយ៍បន្ថែម។" },
+  { id:"photoFilmstrip", en:"Photo thumbnail strip", km:"ជួររូបថតតូចៗ", noteEn:"Show clickable thumbnails in the photo viewer. Arrows, counter and zoom always remain.", noteKm:"បង្ហាញរូបតូចៗក្នុងកម្មវិធីមើលរូបថត។ ព្រួញ លេខរូប និងពង្រីកនៅតែដំណើរការ។" },
+] as const;
+
+export default function FeatureControls({ value, update, en, busy = false }: {
+  value: WebsiteFeatures; update: (next: WebsiteFeatures) => void; en: boolean; busy?: boolean;
+}) {
+  const [options, setOptions] = useState<{ photo: DailyPhoto; album: DailyAlbum }[]>([]);
+  const [state, setState] = useState<"loading"|"ready"|"error">("loading");
+  useEffect(() => {
+    let active = true;
+    loadDailyMemoryLedger().then(data => {
+      if (active) { setOptions(eligibleDailyMemories(data.photos, data.albums, data.events)); setState("ready"); }
+    }).catch(() => { if (active) setState("error"); });
+    return () => { active = false; };
+  }, []);
+  const missingPin = !!value.dailyMemoryPhotoId && !options.some(item => item.photo.id === value.dailyMemoryPhotoId);
+  return (
+    <section id="website-features" className="admin-feature-controls" aria-labelledby="website-features-heading">
+      <div>
+        <p className="admin-feature-kicker">{en ? "Quick control" : "ការគ្រប់គ្រងរហ័ស"}</p>
+        <h2 id="website-features-heading">{en ? "Website features" : "មុខងារគេហទំព័រ"}</h2>
+        <p className="text-sm text-slate-300">{en ? "Choose what visitors see. Changes take effect when you publish the website. Nothing is deleted." : "ជ្រើសរើសអ្វីដែលអ្នកទស្សនាអាចមើលឃើញ។ ការផ្លាស់ប្តូរមានប្រសិទ្ធភាពបន្ទាប់ពីផ្សព្វផ្សាយ។ មិនលុបទិន្នន័យទេ។"}</p>
+      </div>
+      <div className="admin-feature-list">
+        {switches.map(item => (
+          <div key={item.id} className="admin-feature-row">
+            <div className="admin-feature-row-head">
+              <div>
+                <strong id={"feature-"+item.id}>{en ? item.en : item.km}</strong>
+                <p className="text-sm text-slate-400" id={"feature-note-"+item.id}>{en ? item.noteEn : item.noteKm}</p>
+              </div>
+              <button type="button" role="switch" aria-checked={value[item.id]} aria-labelledby={"feature-"+item.id} aria-describedby={"feature-note-"+item.id}
+                data-feature-key={item.id} disabled={busy} className="admin-feature-switch" onClick={() => update({...value,[item.id]:!value[item.id]})}>
+                <span className="admin-feature-track" aria-hidden="true"><span/></span>
+                <span aria-hidden="true">{value[item.id] ? (en?"On":"បើក") : (en?"Off":"បិទ")}</span>
+              </button>
+            </div>
+            {item.id === "dailyMemory" && value.dailyMemory && (
+              <div className="admin-feature-select">
+                <label htmlFor="daily-memory-photo-choice">{en ? "Choose the photo" : "ជ្រើសរើសរូបថត"}</label>
+                <select id="daily-memory-photo-choice" disabled={busy} value={value.dailyMemoryPhotoId} onChange={event => update({...value,dailyMemoryPhotoId:event.target.value})}>
+                  <option value="">{en ? "Automatic — a different memory each day" : "ស្វ័យប្រវត្តិ — រូបថតផ្សេងគ្នារៀងរាល់ថ្ងៃ"}</option>
+                  {missingPin && <option value={value.dailyMemoryPhotoId}>{en ? "Previously chosen photo" : "រូបថតដែលបានជ្រើសរើសពីមុន"}</option>}
+                  {options.map(({photo,album})=><option key={photo.id} value={photo.id}>{album.name} — {photo.title}</option>)}
+                </select>
+                <p className="text-xs text-slate-400" role="status">
+                  {state==="loading" ? (en ? "Loading published album photos…" : "កំពុងផ្ទុករូបថតសាធារណៈ…") :
+                   state==="error" ? (en ? "Unable to load photos; your saved choice is unchanged." : "មិនអាចផ្ទុករូបថតបានទេ។ ជម្រើសដែលបានរក្សាទុកមិនផ្លាស់ប្តូរ។") :
+                   missingPin ? (en ? "That photo is no longer in the visible album list. Visitors will see an automatic memory instead." : "រូបថតនេះលែងមានក្នុងអាល់ប៊ុមដែលបង្ហាញទៀតហើយ។ ប្រើការជ្រើសរើសស្វ័យប្រវត្តិវិញ។") :
+                   en ? "Automatic rotates at Cambodian midnight. A selected public photo stays featured until you change it." : "ស្វ័យប្រវត្តិប្តូរនៅពាក់កណ្តាលអធ្រាត្រ។ រូបថតសាធារណៈដែលបានជ្រើសរើសនឹងបង្ហាញរហូតដល់អ្នកផ្លាស់ប្តូរ។"}
+                </p>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}

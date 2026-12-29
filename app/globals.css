@@ -1076,3 +1076,30 @@ button.daily-memory-photo { cursor:zoom-in; }
 }
 html:lang(km) .daily-memory-copy :is(h2,h3) { font-family:var(--font-khmer),sans-serif; line-height:1.55; font-size:clamp(1.4rem,3vw,2.5rem); }
 html:lang(km) .daily-memory-frame-label { letter-spacing:normal; }
+
+/* Website Editor: grouped, honest on/off controls. */
+.admin-feature-controls { scroll-margin-top:10rem; background:#171319; border:1px solid #d8b57650; border-radius:1.2rem; padding:clamp(.9rem,3vw,1.5rem); color:#fff7f4; }
+.admin-feature-kicker { font-size:.67rem; font-weight:700; color:#d8b576; letter-spacing:.16em; text-transform:uppercase; }
+.admin-feature-controls h2 { margin:.4rem 0 .45rem; font:600 2rem/1.2 var(--font-cormorant),var(--font-khmer),serif; }
+.admin-feature-list { display:grid; gap:.7rem; margin-top:1rem; }
+.admin-feature-row { border:1px solid #d8b57624; background:#201a21; border-radius:.8rem; padding:.85rem; }
+.admin-feature-row-head { display:flex; justify-content:space-between; align-items:center; gap:.65rem; }
+.admin-feature-row-head>div { min-width:0; flex:1; }
+.admin-feature-row-head strong { font-size:.95rem; font-weight:600; color:#fff7f4; }
+.admin-feature-row-head p { margin-top:.35rem; font-size:.78rem; line-height:1.45; }
+.admin-feature-switch { display:inline-flex; flex-shrink:0; min-width:5.2rem; min-height:44px; align-items:center; justify-content:flex-start; gap:.4rem; padding:.4rem .55rem; border:1px solid #d8b57635; border-radius:999px; background:#120f15; color:#d8bfbf; font-size:.72rem; cursor:pointer; }
+.admin-feature-switch[aria-checked="true"] { border-color:#d8b57680; color:#f4d9aa; }
+.admin-feature-track { display:flex; align-items:center; width:1.85rem; height:1rem; padding:.12rem; border-radius:999px; background:#5c5055; }
+.admin-feature-track>span { display:block; width:.76rem; height:.76rem; border-radius:50%; background:#f0e8e2; }
+.admin-feature-switch[aria-checked="true"] .admin-feature-track { background:#9b7d4b; justify-content:flex-end; }
+.admin-feature-switch:focus-visible,.admin-feature-select select:focus-visible { outline:2px solid #f4d9aa; outline-offset:2px; }
+.admin-feature-select { margin-top:1rem; padding-top:.85rem; border-top:1px solid #edc5cb20; display:grid; gap:.45rem; }
+.admin-feature-select label { font-size:.82rem; font-weight:600; color:#f4d9aa; }
+.admin-feature-select select { width:100%; min-width:0; color:#fff7f4; background:#100d12; border:1px solid #edc5cb50; border-radius:.6rem; padding:.65rem; }
+.admin-feature-select select:disabled { opacity:.55; }
+.admin-feature-select p { line-height:1.5; }
+html:lang(km) .admin-feature-controls h2 { font-family:var(--font-khmer),sans-serif; font-size:1.5rem; }
+/* When the optional thumbnails are off, keep essential viewing controls. */
+.photo-lightbox[data-filmstrip="off"] { padding-bottom:3.1rem; }
+.photo-lightbox[data-filmstrip="off"] .lightbox-stage { max-height:max(80px,calc(100dvh - 8.1rem)); }
+.photo-lightbox[data-filmstrip="off"] .lightbox-photo-image { max-height:max(60px,calc(100dvh - 10.7rem)); }

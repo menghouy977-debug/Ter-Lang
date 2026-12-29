@@ -19,8 +19,8 @@ export function isMemoryDate(date: unknown): date is string {
   const parsed = new Date(date + "T00:00:00Z");
   return Number.isFinite(parsed.valueOf()) && parsed.toISOString().slice(0, 10) === date;
 }
-export function selectDailyMemory(photos: readonly DailyPhoto[], albums: readonly DailyAlbum[], events: readonly DailyEvent[], day: string) {
-  if (!isMemoryDate(day)) return null;
+export function eligibleDailyMemories(photos: readonly DailyPhoto[], albums: readonly DailyAlbum[], events: readonly DailyEvent[]) {
+
   // Mirror the default gallery: when curated events exist, only their assigned
   // albums are shown. Never use a private, unassigned or unknown album here.
   const assigned = new Set(events.flatMap(event => Array.isArray(event.albums) ? event.albums : []));
@@ -38,8 +38,15 @@ export function selectDailyMemory(photos: readonly DailyPhoto[], albums: readonl
     if (!album || album.slug !== photo.albumSlug) continue;
     candidates.set(photo.id, { photo, album });
   }
-  const ordered = [...candidates.values()].sort((a,b) => a.photo.id.localeCompare(b.photo.id));
+  return [...candidates.values()].sort((a,b) => a.photo.id.localeCompare(b.photo.id));
+}
+export function selectDailyMemory(photos: readonly DailyPhoto[], albums: readonly DailyAlbum[], events: readonly DailyEvent[], day: string, pinnedId = "") {
+  if (!isMemoryDate(day)) return null;
+  const ordered = eligibleDailyMemories(photos, albums, events);
+  // A pinned image is still allowed only while it belongs to a visible public album.
+  const pinned = ordered.find(item => item.photo.id === pinnedId);
+  if (pinned) return { ...pinned, pinned: true };
   if (!ordered.length) return null;
   const index = Math.floor(new Date(day + "T00:00:00Z").getTime() / 86400000);
-  return ordered[((index % ordered.length) + ordered.length) % ordered.length];
+  return { ...ordered[((index % ordered.length) + ordered.length) % ordered.length], pinned: false };
 }

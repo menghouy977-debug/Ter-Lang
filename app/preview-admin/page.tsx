@@ -1,4 +1,5 @@
 import DraftDemo from "./DraftDemo";
+import FeatureDemo from "./FeatureDemo";
 import AdminNavigation from "../admin/AdminNavigation";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
@@ -7,7 +8,7 @@ import { Suspense } from "react";
 import Dashboard from "../admin/(protected)/dashboard/AdminDashboardContent";
 import Photos from "../admin/(protected)/photos/PhotoManagement";
 
-type Props = { searchParams: Promise<{ photos?: string }> };
+type Props = { searchParams: Promise<{ photos?: string; features?: string }> };
 
 export default function Preview(props: Props) {
   if (process.env.NODE_ENV !== "development" ||
@@ -18,7 +19,9 @@ export default function Preview(props: Props) {
 
 async function Fixture({ searchParams }: Props) {
   await connection();
-  const showPhotos = (await searchParams).photos === "1";
+  const params = await searchParams;
+  const showPhotos = params.photos === "1";
+  const showFeatures = params.features === "1";
   const time = "2026-01-01T00:00:00Z";
   const album = {
     id: "demo", name: "Trips · ដំណើរកម្សាន្ត", slug: "trips", description: "Local preview",
@@ -37,8 +40,9 @@ async function Fixture({ searchParams }: Props) {
       <DraftDemo/><strong>Read-only demo · សាកល្បង</strong>
       <Link href="/preview-admin">Dashboard</Link>
       <Link href="/preview-admin?photos=1">Photos</Link>
+      <Link href="/preview-admin?features=1">Features</Link>
     </nav>
-    {showPhotos ? <Photos photos={photos} albums={[album]} /> :
+    {showFeatures ? <FeatureDemo/> : showPhotos ? <Photos photos={photos} albums={[album]} /> :
       <Dashboard albums={[album]} photos={photos} counts={{ total: 2, public: 1, private: 1 }}
         calendarYear={2026} festivalSchedules={[]} festivalCalendarError={null} />}
   </div>;

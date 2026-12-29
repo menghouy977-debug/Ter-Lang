@@ -4,23 +4,25 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cambodiaMemoryDay, isMemoryDate, selectDailyMemory, type DailyPhoto, type DailyAlbum } from "../../lib/dailyMemory";
-import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
+import { cambodiaMemoryDay, isMemoryDate, selectDailyMemory } from "../../lib/dailyMemory";
+import { loadDailyMemoryLedger, type DailyMemoryLedger } from "./dailyMemoryFeed";
+import { useStory } from "./StoryProvider";
 import { useLanguage } from "./LanguageContext";
 import { formatStoryDate } from "../data/story";
-import { galleryJson, prefetchPhotoDetail } from "./galleryPrefetch";
+import { prefetchPhotoDetail } from "./galleryPrefetch";
 import type { LightboxPhoto } from "./PhotoLightbox";
 
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
-type Ledger = { photos: DailyPhoto[]; albums: DailyAlbum[]; events: { albums: string[] }[] };
+
 
 export default function DailyMemory() {
   const { language } = useLanguage();
   const en = language === "en";
+  const { features } = useStory();
   const section = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
   const [day, setDay] = useState("");
-  const [ledger, setLedger] = useState<Ledger | null>(null);
+  const [ledger, setLedger] = useState<DailyMemoryLedger | null>(null);
   const [unavailable, setUnavailable] = useState(false);
   const [failedPhoto, setFailedPhoto] = useState("");
   const [opened, setOpened] = useState<LightboxPhoto | null>(null);
@@ -56,14 +58,9 @@ export default function DailyMemory() {
     let active = true;
     async function load() {
       try {
-        const [photos, albums] = await Promise.all([
-          galleryJson<{ photos?: DailyPhoto[] }>("/api/gallery/photos?offset=0"),
-          galleryJson<{ albums?: DailyAlbum[]; events?: { albums: string[] }[] }>("/api/gallery/albums"),
-        ]);
-        if (!Array.isArray(photos.photos) || !Array.isArray(albums.albums)) throw Error("Public gallery unavailable");
-        const visible = albums.albums.filter(a => a && !isMoreMemoriesAlbum(a));
+        const nextLedger = await loadDailyMemoryLedger();
         if (active) {
-          setLedger({ photos: photos.photos, albums: visible, events: Array.isArray(albums.events) ? albums.events : [] });
+          setLedger(nextLedger);
           setUnavailable(false);
         }
       } catch {
@@ -74,7 +71,7 @@ export default function DailyMemory() {
     return () => { active = false; };
   }, [day]);
 
-  const chosen = ledger ? selectDailyMemory(ledger.photos, ledger.albums, ledger.events, day) : null;
+  const chosen = ledger ? selectDailyMemory(ledger.photos, ledger.albums, ledger.events, day, features.dailyMemoryPhotoId) : null;
   const photo = chosen?.photo;
   const valid = !!photo && failedPhoto !== photo.id;
   const caption = photo?.description?.trim() || "";
@@ -90,12 +87,12 @@ export default function DailyMemory() {
   };
 
   return (
-    <section ref={section} id="daily-memory" className="daily-memory-section" aria-labelledby="daily-memory-heading" data-memory-day={day} data-memory-id={valid ? photo?.id : undefined} data-state={valid ? "ready" : unavailable || ledger ? "empty" : "loading"}>
+    <section ref={section} id="daily-memory" className="daily-memory-section" aria-labelledby="daily-memory-heading" data-memory-day={day} data-memory-mode={chosen?.pinned ? "fixed" : "automatic"} data-memory-id={valid ? photo?.id : undefined} data-state={valid ? "ready" : unavailable || ledger ? "empty" : "loading"}>
       <div className="daily-memory-card">
         <div className="daily-memory-copy">
           <p className="daily-memory-kicker"><span aria-hidden="true">✧</span> {en ? "A little moment for today" : "ពេលវេលាតូចមួយសម្រាប់ថ្ងៃនេះ"}</p>
           <h2 id="daily-memory-heading">{en ? "Memory of the Day" : "អនុស្សាវរីយ៍ប្រចាំថ្ងៃ"}</h2>
-          {today && <p className="daily-memory-today"><time dateTime={day}>{today}</time> <span aria-hidden="true">·</span> {en ? "One memory, every day" : "អនុស្សាវរីយ៍មួយរៀងរាល់ថ្ងៃ"}</p>}
+          {today && <p className="daily-memory-today"><time dateTime={day}>{today}</time> <span aria-hidden="true">·</span> {chosen?.pinned ? (en ? "Chosen by us" : "ជ្រើសរើសដោយយើង") : (en ? "One memory, every day" : "អនុស្សាវរីយ៍មួយរៀងរាល់ថ្ងៃ")}</p>}
           {valid && chosen && photo ? (
             <div className="daily-memory-content">
               <p className="daily-memory-album">{chosen.album.name}{date && <> <span aria-hidden="true">·</span> <time dateTime={photo.memoryDate ?? undefined}>{date}</time></>}</p>

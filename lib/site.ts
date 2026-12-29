@@ -28,7 +28,33 @@ export function catalog(uploads: Upload[]) {
     })),
   ];
 }
+export const defaultWebsiteFeatures = {
+  dailyMemory: true,
+  galleryShortcuts: true,
+  photoFilmstrip: true,
+  dailyMemoryPhotoId: "",
+};
+export type WebsiteFeatures = typeof defaultWebsiteFeatures;
+
+export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
+  const result = { ...defaultWebsiteFeatures };
+  if (input === undefined) return result;
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw Error("Invalid website features");
+  const data = input as Partial<WebsiteFeatures>;
+  for (const key of ["dailyMemory", "galleryShortcuts", "photoFilmstrip"] as const) {
+    if (data[key] === undefined) continue;
+    if (typeof data[key] !== "boolean") throw Error("Invalid feature switch");
+    result[key] = data[key];
+  }
+  if (data.dailyMemoryPhotoId !== undefined) {
+    if (typeof data.dailyMemoryPhotoId !== "string" || (data.dailyMemoryPhotoId !== "" &&
+      !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.dailyMemoryPhotoId))) throw Error("Invalid daily memory photo");
+    result.dailyMemoryPhotoId = data.dailyMemoryPhotoId;
+  }
+  return result;
+}
 export const original = {
+  features: { ...defaultWebsiteFeatures },
   sections: ["dates", "counter", "letter"],
   uploads: [] as Upload[],
   en: defaults("en"),
@@ -54,6 +80,7 @@ export function parseContent(input: unknown): Content {
       : original.music;
   }
   const result = structuredClone(original);
+  result.features = parseWebsiteFeatures(data.features);
   const sections = data.sections ?? original.sections;
   if (
     !Array.isArray(sections) ||

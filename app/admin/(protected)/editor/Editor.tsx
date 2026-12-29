@@ -5,6 +5,7 @@ import Dates from "./Dates";
 import Image from "next/image";
 import { useLanguage } from "../../../components/LanguageContext";
 import SiteControls from "./SiteControls";
+import FeatureControls from "./FeatureControls";
 import { original, parseContent, portraits } from "../../../../lib/site";
 import { loadEditor, publishStory, saveProfile } from "../../editor-actions";
 
@@ -153,6 +154,7 @@ export default function Editor({
                 {t("Preview homepage", "មើលទំព័រដើម")}
               </button>
             </div>
+            <FeatureControls value={draft.features} update={features => setDraft(previous => ({...previous, features}))} en={en} busy={busy} />
             <details open className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("1. Story and names","១. រឿងរ៉ាវ និងឈ្មោះ")}</summary>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {(["km", "en"] as const).map((l) => (

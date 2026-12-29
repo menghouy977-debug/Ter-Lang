@@ -6,6 +6,7 @@ import { useFavorites } from "./favorites";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
+import { useStory } from "./StoryProvider";
 
 export type LightboxPhoto = {
   src: string;
@@ -44,6 +45,7 @@ export default function PhotoLightbox({
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const { features } = useStory();
   const reducedMotion = useReducedMotion();
   const { saved, toggle } = useFavorites();
   const [index, setIndex] = useState(initialIndex);
@@ -139,6 +141,7 @@ export default function PhotoLightbox({
         role="dialog"
         aria-modal="true"
         aria-label={isEnglish ? "Photo viewer" : "កម្មវិធីមើលរូបថត"}
+        data-filmstrip={features.photoFilmstrip && photos.length > 1 ? "on" : "off"}
         className="photo-lightbox fixed inset-0 z-[200] grid place-items-center bg-[#07080b] px-4 backdrop-blur-xl"
         onClick={onClose}
       >
@@ -286,7 +289,7 @@ export default function PhotoLightbox({
           <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#f4d5bd]" role="status" aria-live={playing ? "off" : "polite"} data-photo-position>
             {isEnglish ? "PHOTO" : "រូបថត"} {currentIndex + 1} / {photos.length}
           </p>
-          {photos.length > 1 && (
+          {features.photoFilmstrip && photos.length > 1 && (
             <div className="lightbox-filmstrip-tiles flex items-center justify-center gap-1.5 sm:gap-2" role="group" aria-label={isEnglish ? "Photo thumbnails" : "រូបថតតូចៗ"}>
               {strip.map((photoIndex) => {
                 const item = photos[photoIndex];
