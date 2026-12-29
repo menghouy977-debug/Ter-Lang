@@ -8,6 +8,7 @@ import { nextDate, celebrationDate } from "../../lib/celebrationDates";
 import Celebration from "./Celebration";
 import { RELATIONSHIP_START_DATE, formatStoryDate } from "../data/story";
 import { cambodiaMemoryDay } from "../../lib/dailyMemory";
+import { memoryGalleryHref } from "../../lib/photos/destinations";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -112,9 +113,7 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
           <div>
             <Link
               className="flex items-center gap-4"
-              href={
-                "/gallery/albums?slug=" + encodeURIComponent(memory.albumSlug)
-              }
+              href={memoryGalleryHref(memory)}
             >
               <Image
                 src={memory.src + "?thumb=1&w=240"}

@@ -23,3 +23,9 @@ export async function ensureStandaloneDestination(
   const concurrent = await lookup();
   return !concurrent.error && valid(concurrent.data);
 }
+// Standalone photos have no public album-detail page.
+export function memoryGalleryHref(photo: { albumId?: string; albumSlug: string }): string {
+  return !photo.albumSlug || isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug })
+    ? "/gallery#gallery-memories"
+    : "/gallery/albums?slug=" + encodeURIComponent(photo.albumSlug);
+}

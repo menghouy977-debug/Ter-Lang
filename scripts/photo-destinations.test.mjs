@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { MORE_MEMORIES_ALBUM_ID, MORE_MEMORIES_ALBUM_SLUG, isMoreMemoriesAlbum, ensureStandaloneDestination } from "../lib/photos/destinations.ts";
+import { MORE_MEMORIES_ALBUM_ID, MORE_MEMORIES_ALBUM_SLUG, isMoreMemoriesAlbum, ensureStandaloneDestination, memoryGalleryHref } from "../lib/photos/destinations.ts";
 const publicFeed = { data: {slug:MORE_MEMORIES_ALBUM_SLUG,visibility:"public"},error:null };
 const absent={data:null,error:null};
 test("standalone destination stays separate from existing albums",()=>{
@@ -26,4 +26,10 @@ test("first concurrent uploads safely reuse only the verified reserved row",asyn
  assert.equal(await ensureStandaloneDestination(async()=>++reads===1?absent:publicFeed,async()=>({error:{code:"23505"}})),true);
  assert.equal(await ensureStandaloneDestination(async()=>absent,async()=>({error:{code:"23505"}})),false);
  assert.equal(await ensureStandaloneDestination(async()=>({data:null,error:"unavailable"}),async()=>{throw Error("must not write")}),false);
+});
+test("on-this-day memories never link to the reserved or missing album",()=>{
+ assert.equal(memoryGalleryHref({albumSlug:"more-memories-feed"}),"/gallery#gallery-memories");
+ assert.equal(memoryGalleryHref({albumId:"1dc8d7b6-8d50-4c3a-92ad-79f6b0ce69c5",albumSlug:"renamed"}),"/gallery#gallery-memories");
+ assert.equal(memoryGalleryHref({albumSlug:""}),"/gallery#gallery-memories");
+ assert.equal(memoryGalleryHref({albumSlug:"trips"}),"/gallery/albums?slug=trips");
 });

@@ -135,24 +135,36 @@ export default function AlbumViewer() {
           </section>
         ) : album ? (
           <>
-            <header className="mb-9 mt-8">
-              <p className="mb-3 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
-                {album.photos.length}{" "}
-                {isEnglish ? "shared photos" : "រូបថតដែលបានចែករំលែក"}
-              </p>
-              <h1 className="font-serif text-4xl font-semibold sm:text-6xl">
-                {album.look?.icon} {album.name}
-              </h1>
-              <button className="account-pill m-3" onClick={()=>show(!share)} aria-expanded={share}>↗ {isEnglish?"Share · QR":"ចែករំលែក · QR"}</button>{share&&<Share en={isEnglish} url={location.origin+"/gallery/albums?slug="+encodeURIComponent(album.slug)}/>}
-              {album.look && (
-                <div
-                  className="mx-auto mt-4 h-1 w-24 rounded-full"
-                  style={{ backgroundColor: album.look.color }}
-                />
-              )}
-              {visiblePhotos.length > 1 && (
+            <header data-album-header className="relative mb-7 mt-7 overflow-hidden rounded-3xl border border-[#d8b576]/20 bg-gradient-to-br from-[#211820] via-[#171319] to-[#100d12] p-5 sm:p-8">
+              <div className="flex flex-col gap-5 sm:gap-7 lg:flex-row lg:items-end lg:justify-between">
+                <div className="min-w-0 flex-1">
+                  {album.look && (
+                    <div
+                      className="mb-4 h-1 w-12 rounded-full"
+                      style={{ backgroundColor: album.look.color }}
+                    />
+                  )}
+
+                  <p className="mb-2 text-xs uppercase tracking-[0.3em] text-[#d8b576]">
+                    <span className="tabular-nums">{album.photos.length}</span>{" "}
+                    {isEnglish ? "shared photos" : "រូបថតដែលបានចែករំលែក"}
+                  </p>
+                  <h1 className="font-serif break-words font-semibold text-4xl sm:text-5xl lg:text-6xl">
+                    {album.look?.icon} {album.name}
+                  </h1>
+
+                  {album.description && (
+                    <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
+                      {album.description}
+                    </p>
+                  )}
+
+                </div>
+                <div data-album-actions className="flex flex-wrap items-center gap-2 sm:gap-3 lg:shrink-0">
+                  <button type="button" data-album-share className="account-pill min-h-11 flex-1 px-4 sm:flex-none" aria-controls="album-share-panel" onClick={()=>show(!share)} aria-expanded={share}>↗ {isEnglish?"Share · QR":"ចែករំលែក · QR"}</button>
+                  {visiblePhotos.length > 1 && (
                 <button
-                  className="account-pill mt-5"
+                  type="button" data-album-play className="account-pill min-h-11 flex-1 px-4 sm:flex-none"
                   onClick={() => {
                     start(true);
                     setViewerPhotos(lightboxPhotos);
@@ -167,11 +179,11 @@ export default function AlbumViewer() {
                   ▶ {isEnglish ? "Play with music" : "បញ្ចាំងជាមួយតន្ត្រី"}
                 </button>
               )}
-              {album.description && (
-                <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-400 sm:text-base">
-                  {album.description}
-                </p>
-              )}
+                </div>
+              </div>
+              <div id="album-share-panel" hidden={!share} className="mt-5 rounded-2xl border border-white/10 bg-black/15 px-4 py-2">
+                {share && <Share en={isEnglish} url={location.origin+"/gallery/albums?slug="+encodeURIComponent(album.slug)}/>}
+              </div>
             </header>
 
             {album.photos.length > 1 || query || favoritesEnabled ? <section data-album-search className="mb-7 flex flex-wrap items-center gap-3 rounded-2xl border border-[#d8b576]/25 bg-[#151218] p-3 sm:p-4">
