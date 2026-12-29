@@ -5,6 +5,8 @@ import { findGalleryReturnY, finishGalleryReturn, getGalleryReturn, rememberGall
 import { useLanguage } from "../components/LanguageContext";
 import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
 import MemoryBook from "../components/MemoryBook";
+import GalleryQuickNav from "../components/GalleryQuickNav";
+import { jumpToGallerySection } from "../components/galleryNavigation";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
 import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
@@ -117,9 +119,24 @@ export default function GalleryPage() {
           />
         </div>
 
-        {!query.trim() && <MemoryBook photos={library.photos}/>}
-        <DynamicAlbumsGallery query={query} />
-        <UploadedMemoryGallery library={standaloneLibrary} query={query} />
+        <GalleryQuickNav searching={!!query.trim()} />
+
+        {!query.trim() && (
+          <div id="gallery-photobook" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "Photobook" : "សៀវភៅរូបថត"}>
+            <MemoryBook photos={library.photos}/>
+          </div>
+        )}
+        <div id="gallery-albums" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "Photo albums" : "អាល់ប៊ុមរូបថត"}>
+          <DynamicAlbumsGallery query={query} />
+        </div>
+        <div id="gallery-memories" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម"}>
+          <UploadedMemoryGallery library={standaloneLibrary} query={query} />
+        </div>
+        <div className="mt-12 text-center">
+          <button type="button" data-gallery-jump="gallery-menu" className="gallery-back-button" onClick={() => jumpToGallerySection("gallery-menu")}>
+            <span aria-hidden="true">↑</span> {isEnglish ? "Back to gallery choices" : "ត្រឡប់ទៅជម្រើសរូបថត"}
+          </button>
+        </div>
       </div>
     </main>
   );
