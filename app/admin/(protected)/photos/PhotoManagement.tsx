@@ -34,6 +34,8 @@ import {
   updatePhoto,
 } from "../../actions";
 import { useLanguage } from "../../../components/LanguageContext";
+import { libraryScopes, matchesLibraryScope, isInPhotoBin as inBin, type LibraryScope } from "../../../../lib/photos/libraryScope";
+import { matchesGalleryText } from "../../../../lib/gallerySearch";
 
 type UploadDraft = {
   key: string;
@@ -242,7 +244,8 @@ export default function PhotoManagement({
       frame=requestAnimationFrame(()=>{
         const target=window.location.hash.slice(1);
         setPhotoView(photoViewFromHash(window.location.hash));
-        if(target)scrollFrame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:"start",behavior:"instant"}));
+        if(target==="dates") {setScope("missing");setTerm("");setFilterAlbumId("");setDestinationFilter("all");}
+        if(target)scrollFrame=requestAnimationFrame(()=>{const section=document.getElementById(target);if(section instanceof HTMLDetailsElement) section.open=true;section?.scrollIntoView({block:"start",behavior:"instant"});});
       });
     };
     applyHash();window.addEventListener("hashchange",applyHash);window.addEventListener("popstate",applyHash);
@@ -266,9 +269,16 @@ export default function PhotoManagement({
   const [uploading, setUploading] = useState(false);
   const [filterAlbumId, setFilterAlbumId] = useState("");
   const [term,setTerm]=useState("");
-  const [scope,setScope]=useState("");
+  const [scope,setScope]=useState<LibraryScope>("");
   const [destinationFilter,setDestinationFilter]=useState<"all"|"albums"|"more">("all");
-  const filtered=photos.filter(p=>(destinationFilter==="all"||(destinationFilter==="more"?p.album_id===MORE_MEMORIES_ALBUM_ID:p.album_id!==MORE_MEMORIES_ALBUM_ID))&&(scope==='bin'?inBin(p):!inBin(p))&&(!filterAlbumId||p.album_id===filterAlbumId)&&(!scope||scope==='bin'||(scope==="pending"?p.status==="pending":p.status==="ready"&&p.visibility===scope))&&[p.title,p.description,p.memory_date].join(" ").toLowerCase().includes(term.trim().toLowerCase()));
+  const matchingPhotos=photos.filter(p=>(destinationFilter==="all"||(destinationFilter==="more"?p.album_id===MORE_MEMORIES_ALBUM_ID:p.album_id!==MORE_MEMORIES_ALBUM_ID))&&(!filterAlbumId||p.album_id===filterAlbumId)&&matchesGalleryText(term,p.title,p.description,p.memory_date));
+  const filtered=matchingPhotos.filter(p=>matchesLibraryScope(p,scope));
+  const counts=Object.fromEntries(libraryScopes.map(key=>[key,matchingPhotos.filter(photo=>matchesLibraryScope(photo,key)).length])) as Record<LibraryScope,number>;
+  const scopeLabels:Record<LibraryScope,[string,string]>={"":["All photos","រូបថតទាំងអស់"],public:["Public","សាធារណៈ"],private:["Private","ឯកជន"],missing:["Missing dates","ខ្វះកាលបរិច្ឆេទ"],pending:["Pending","រង់ចាំ"],bin:["Recycle bin","ធុងសំរាម"]};
+  const filtersActive=!!(term||scope||filterAlbumId||destinationFilter!=="all");
+  function chooseScope(key:LibraryScope){setScope(key);if(key!=="missing"&&window.location.hash==="#dates")pushAdminHash("#manage");}
+  function clearFilters(){setTerm("");chooseScope("");setFilterAlbumId("");setDestinationFilter("all");}
+
   const draftsRef = useRef(drafts);
 
   useEffect(() => {
@@ -760,10 +770,19 @@ export default function PhotoManagement({
               {choice==="all"?(isEnglish?"All destinations":"ទីតាំងទាំងអស់"):choice==="albums"?(isEnglish?"Photo albums":"អាល់ប៊ុមរូបថត"):(isEnglish?"More memories":"អនុស្សាវរីយ៍បន្ថែម")}
             </button>)}
           </div>
-          <div className="memory-filters flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)}/><select aria-label={isEnglish?"Photo status":"ស្ថានភាព"} value={scope} onChange={e=>setScope(e.target.value)}><option value="">{isEnglish?"All photos":"គ្រប់រូបថត"}</option><option value="public">{isEnglish?"Public":"សាធារណៈ"}</option><option value="private">{isEnglish?"Private":"ឯកជន"}</option><option value="bin">{isEnglish?"Recycle bin":"ធុងសំរាម"} ({photos.filter(inBin).length})</option><option value="pending">{isEnglish?"Pending":"រង់ចាំ"}</option></select></div>
- <p className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
- <Bulk photos={filtered.filter(p=>p.status==="ready")} albums={managementAlbums} en={isEnglish}/>
- <DateReview photos={filtered.filter(p=>p.status==="ready"&&!p.memory_date)} en={isEnglish} key={filtered.map(p=>p.id).join()}/>
+          <div className="rounded-2xl border border-white/10 bg-[#171319] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <h3 className="text-sm font-semibold text-[#f4d9aa]">{isEnglish?"Photo status":"ស្ថានភាពរូបថត"}</h3>
+              {filtersActive && <button type="button" data-library-clear-filters onClick={clearFilters} className="rounded-lg border border-white/15 px-3 py-2 text-xs text-slate-200 hover:border-[#d8b576]/50">{isEnglish?"Clear all filters":"សម្អាតតម្រងទាំងអស់"}</button>}
+            </div>
+            <div role="group" aria-label={isEnglish?"Filter by photo status":"តម្រងតាមស្ថានភាពរូបថត"} className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              {libraryScopes.map(key=><button key={key} type="button" data-admin-library-scope={key||"all"} aria-pressed={scope===key} onClick={()=>chooseScope(key)} className="min-h-16 rounded-xl border border-white/10 p-3 text-left text-slate-300 transition aria-pressed:border-[#d8b576]/50 aria-pressed:bg-[#d8b576]/10 aria-pressed:text-[#f4d9aa]"><span className="block text-xs">{scopeLabels[key][isEnglish?0:1]}</span><strong className="mt-1 block text-xl tabular-nums">{counts[key]}</strong></button>)}
+            </div>
+            <div className="memory-filters mt-3 flex flex-wrap gap-3"><input type="search" aria-label={isEnglish?"Search library":"ស្វែងរក"} placeholder={isEnglish?"Title, description or date":"ចំណងជើង ការពិពណ៌នា ឬកាលបរិច្ឆេទ"} value={term} onChange={e=>setTerm(e.target.value)} className="w-full sm:max-w-md"/></div>
+          </div>
+ <p data-library-result-count className="my-5 text-sm" role="status">{filtered.length} {isEnglish?"photos in selection":"រូបថត"} · {(filtered.reduce((sum,p)=>sum+p.file_size,0)/1048576).toFixed(2)} MiB</p>
+ {filtered.some(p=>p.status==="ready")&&<Bulk photos={filtered.filter(p=>p.status==="ready")} albums={managementAlbums} en={isEnglish}/>}
+ {(scope==="missing"||filtered.some(p=>p.status==="ready"&&!p.memory_date))&&<DateReview photos={filtered.filter(p=>p.status==="ready"&&!p.memory_date)} en={isEnglish} key={filtered.map(p=>p.id).join()}/>}
  {filtered.length === 0 ? (
             <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-400">
               {photos.length === 0
@@ -771,7 +790,7 @@ export default function PhotoManagement({
                   ? "No photos uploaded yet."
                   : "មិនទាន់មានរូបថតដែលបានបង្ហោះទេ។"
                 : isEnglish
-                  ? "No photos in this album."
+                  ? "No photos match these filters."
                   : "មិនមានរូបថតក្នុងអាល់ប៊ុមនេះទេ។"}
             </p>
           ) : (
@@ -788,7 +807,6 @@ export default function PhotoManagement({
   );
 }
 
-function inBin(p:AdminPhotoView){return p.status==='pending'&&p.updated_at!==p.created_at}
 function PhotoRecord({
   photo,
   albums,
