@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { normalizeGalleryQuery, matchesGalleryText, matchingAlbumPhotoCounts } from "../lib/gallerySearch.ts";
+import { normalizeGalleryQuery, matchesGalleryText, matchingAlbumPhotoCounts, galleryAlbumHref } from "../lib/gallerySearch.ts";
 test("gallery search handles case, whitespace, accents and Khmer",()=>{
   assert.equal(normalizeGalleryQuery("  Golden   HOUR "), "golden hour");
   assert(matchesGalleryText("café","Cafe\u0301"));
@@ -13,4 +13,10 @@ test("album search counts only matching photos and never treats blank search as 
  assert.deepEqual([...matchingAlbumPhotoCounts(photos,"golden")],[["trips",2]]);
  assert.deepEqual([...matchingAlbumPhotoCounts(photos,"2026-01-01")],[["trips",1]]);
  assert.equal(matchingAlbumPhotoCounts(photos," ").size,0);
+});
+
+test("album links carry search only when published photos match",()=>{
+ assert.equal(galleryAlbumHref("trips","  golden hour ",true),"/gallery/albums?slug=trips&q=golden%20hour");
+ assert.equal(galleryAlbumHref("trips","golden hour",false),"/gallery/albums?slug=trips");
+ assert.equal(galleryAlbumHref("trips","  ",true),"/gallery/albums?slug=trips");
 });

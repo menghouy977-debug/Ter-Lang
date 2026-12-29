@@ -16,3 +16,8 @@ export function matchingAlbumPhotoCounts(photos: readonly SearchablePhoto[], que
   }
   return matches;
 }
+
+export function galleryAlbumHref(slug: string, query: string, hasMatchingPhoto: boolean): string {
+  const base = "/gallery/albums?slug=" + encodeURIComponent(slug);
+  return hasMatchingPhoto && query.trim() ? base + "&q=" + encodeURIComponent(query.trim()) : base;
+}

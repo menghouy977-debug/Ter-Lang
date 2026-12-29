@@ -9,7 +9,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import { galleryJson, prefetchAlbum } from "./galleryPrefetch";
-import { matchesGalleryText, normalizeGalleryQuery } from "../../lib/gallerySearch";
+import { matchesGalleryText, normalizeGalleryQuery, galleryAlbumHref } from "../../lib/gallerySearch";
 
 type PublicAlbumCard = {point?:[number,number];
   id: string;
@@ -163,7 +163,7 @@ export default function DynamicAlbumsGallery({ query, photoMatches, photoSearchL
                 <Link
                   key={album.id}
                   data-gallery-card="album"
-                  href={`/gallery/albums?slug=${encodeURIComponent(album.slug)}`}
+                  href={galleryAlbumHref(album.slug, query, photoMatches.has(album.slug))}
                   onPointerEnter={() => prefetchAlbum(album.slug)}
                   onFocus={() => prefetchAlbum(album.slug)}
                   className="group overflow-hidden rounded-[1.5rem] border border-[#d8a7b1]/15 bg-[#151218] transition duration-300 hover:-translate-y-1 hover:border-[#d8a7b1]/45"

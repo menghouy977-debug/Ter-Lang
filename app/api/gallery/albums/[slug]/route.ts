@@ -44,7 +44,7 @@ export async function GET(
 
     const photoQuery = supabase
       .from("memory_photos")
-      .select("id, title, description, memory_date")
+      .select("id, title, description, memory_date, category")
       .eq("album_id", album.id)
       .eq("status", "ready")
       .eq("visibility", "public")
