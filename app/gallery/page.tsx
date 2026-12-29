@@ -7,6 +7,8 @@ import { useLanguage } from "../components/LanguageContext";
 import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
 import MemoryBook from "../components/MemoryBook";
 import GalleryQuickNav from "../components/GalleryQuickNav";
+import GalleryDensityControl from "../components/GalleryDensityControl";
+import { canChooseGalleryDensity, useGalleryDensity } from "../components/galleryDensity";
 import { jumpToGallerySection } from "../components/galleryNavigation";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
@@ -17,6 +19,7 @@ export default function GalleryPage() {
   const isEnglish = language === "en";
   const storyReady = useContext(StoryReady);
   const { features, visitorCopy } = useStory();
+  const { density, choose } = useGalleryDensity(features.galleryLayout);
   const library=usePublicMemoryPhotos();
   const standaloneLibrary = { ...library, photos: library.photos.filter((photo) => isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug })) };
   const [query, setQuery] = useState("");
@@ -86,7 +89,7 @@ export default function GalleryPage() {
   }, [storyReady]);
 
   return (
-    <main ref={mainRef} onClickCapture={(event) => rememberGalleryDeparture(event, query)} className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
+    <main data-gallery-density={density} ref={mainRef} onClickCapture={(event) => rememberGalleryDeparture(event, query)} className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -right-40 top-24 h-96 w-96 rounded-full bg-rose-400/[0.08] blur-[120px]"
@@ -104,7 +107,8 @@ export default function GalleryPage() {
           </p>
         </header>
 
-        <div className="relative mx-auto mb-8 max-w-md">
+        <div className="mx-auto mb-8 flex max-w-3xl flex-wrap items-center justify-center gap-3">
+        <div className="relative w-full max-w-md flex-1 min-w-[min(100%,16rem)]">
           <span
             aria-hidden="true"
             className="pointer-events-none absolute left-5 top-1/2 -translate-y-1/2 text-lg text-[#d8b576]"
@@ -119,6 +123,8 @@ export default function GalleryPage() {
             placeholder={isEnglish ? "Find an event, album or photo…" : "ស្វែងរកព្រឹត្តិការណ៍ អាល់ប៊ុម ឬរូបថត..."}
             className="collection-search w-full rounded-full border border-white/15 bg-[#151218]/80 py-3.5 pl-12 pr-5 text-sm text-[#f8f5f0] outline-none transition placeholder:text-slate-500 focus:border-[#d8b576]/70 focus:ring-2 focus:ring-[#d8b576]/15"
           />
+        </div>
+        {storyReady && canChooseGalleryDensity(features.galleryLayout) && <GalleryDensityControl density={density} choose={choose} en={isEnglish}/>}
         </div>
 
         {storyReady && features.galleryShortcuts && <GalleryQuickNav searching={!!query.trim()} />}

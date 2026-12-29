@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { defaultVisitorCopy, type VisitorCopy } from "../../../../lib/site";
 const labels: Record<keyof VisitorCopy["en"], [string, string]> = {
+  ownerCredit: ["Website ownership credit (footer)", "សិទ្ធិម្ចាស់គេហទំព័រ (ផ្នែកខាងក្រោម)"],
   welcome: ["Welcome screen", "អេក្រង់ស្វាគមន៍"],
   homeClosing: ["Homepage closing line", "ពាក្យបញ្ចប់ទំព័រដើម"],
   gallery: ["Gallery introduction", "ការណែនាំសាលរូបថត"],

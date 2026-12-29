@@ -267,10 +267,11 @@ export default function UploadedMemoryGallery({
       )}
 
       {visiblePhotos.length > 0 && (
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div data-gallery-grid="photos" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visiblePhotos.slice(0, limit).map((photo, photoIndex) => (
             <article
               key={photo.id}
+              data-gallery-card="photo"
               className="group overflow-hidden rounded-2xl border border-white/10 bg-[#151218]"
             >
               <button
@@ -300,7 +301,7 @@ export default function UploadedMemoryGallery({
                   />
                 </div>
               </button>
-              <div className="p-5">
+              <div data-gallery-card-content className="p-5">
                 <button
                   className="float-right size-11 text-2xl"
                   aria-label={isEnglish ? "Favorite" : "ចំណូលចិត្ត"}
@@ -313,7 +314,7 @@ export default function UploadedMemoryGallery({
                   {photo.title}
                 </h3>
                 {photo.description && (
-                  <p className="mt-2 line-clamp-3 text-sm leading-6 text-slate-400">
+                  <p data-gallery-card-description className="mt-2 line-clamp-3 text-sm leading-6 text-slate-400">
                     {photo.description}
                   </p>
                 )}

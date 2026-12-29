@@ -1126,3 +1126,24 @@ html:has(.admin-static-page) { scroll-behavior:auto !important; }
 @keyframes admin-load-spin { to { transform:rotate(360deg); } }
 @media(prefers-reduced-motion:reduce) { .admin-loading-spinner { animation:none; } }
 @media(max-width:639px) { .admin-route-loading { margin:1rem; padding:1rem; } .admin-static-page .admin-feature-controls { scroll-margin-top:1rem; } }
+
+/* Gallery density is a purely visual preference; images and links are never reordered. */
+.gallery-density-control { flex:none; display:inline-flex; align-items:center; gap:.2rem; padding:.25rem; border:1px solid #d8b57635; border-radius:999px; background:#151218; }
+.gallery-density-control button { display:flex; align-items:center; justify-content:center; gap:.45rem; min-height:44px; padding:.45rem .85rem; border-radius:999px; color:#c2b7bd; font-size:.75rem; font-weight:600; cursor:pointer; }
+.gallery-density-control button[aria-pressed="true"] { color:#20171a; background:#efd3a0; }
+.gallery-density-control button:focus-visible { outline:2px solid #f4d9aa; outline-offset:3px; }
+[data-gallery-density="compact"] [data-gallery-grid] { grid-template-columns:repeat(2,minmax(0,1fr)); gap:clamp(.65rem,1.6vw,1rem); }
+[data-gallery-density="compact"] [data-gallery-card] { border-radius:1rem; min-width:0; }
+[data-gallery-density="compact"] [data-gallery-card-content] { padding:clamp(.65rem,1.3vw,1rem); }
+[data-gallery-density="compact"] [data-gallery-card-content] h3 { font-size:clamp(1rem,1.65vw,1.35rem); line-height:1.35; overflow-wrap:anywhere; }
+[data-gallery-density="compact"] [data-gallery-card-description] { font-size:.76rem; line-height:1.45; -webkit-line-clamp:2; overflow-wrap:anywhere; }
+[data-gallery-density="compact"] [data-gallery-card-count] { bottom:.6rem; left:.6rem; padding:.2rem .5rem; font-size:.68rem; }
+[data-gallery-density="compact"] [data-gallery-card-arrow] { right:.6rem; top:.6rem; width:1.9rem; height:1.9rem; font-size:1rem; }
+@media(min-width:640px){[data-gallery-density="compact"] [data-gallery-grid]{grid-template-columns:repeat(3,minmax(0,1fr));}}
+@media(min-width:1024px){[data-gallery-density="compact"] [data-gallery-grid]{grid-template-columns:repeat(4,minmax(0,1fr));}}
+@media(max-width:359px){[data-gallery-density="compact"] [data-gallery-grid]{grid-template-columns:1fr;}}
+
+/* A quiet, consistent credit on every visitor page, separate from the site navigation. */
+.owner-credit { display:flex; align-items:center; justify-content:center; gap:.45rem; border-top:1px solid #d8b57628; padding:1.1rem 1.2rem 1.4rem; background:#100d12; color:#e6cda5; font-size:.79rem; line-height:1.65; text-align:center; overflow-wrap:anywhere; }
+.owner-credit>span:first-child { color:#d8b576; font-size:.95rem; }
+@media(max-width:639px) { .owner-credit { padding-bottom:4.4rem; } }

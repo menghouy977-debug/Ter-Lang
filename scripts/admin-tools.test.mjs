@@ -130,9 +130,9 @@ test("stale undo is refused and an undo creates a new restore point", async () =
 
 test("website feature defaults preserve old published content, switches and pins round-trip", () => {
   const old = {...original};delete old.features;
-  assert.deepEqual(parseContent(old).features, {dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,dailyMemoryPhotoId:""});
+  assert.deepEqual(parseContent(old).features, {galleryLayout:"choice",dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,dailyMemoryPhotoId:""});
   const pinned=crypto.randomUUID();
-  const features={dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,dailyMemoryPhotoId:pinned};
+  const features={galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,dailyMemoryPhotoId:pinned};
   const content=parseContent({...original,features});
   assert.deepEqual(parseContent(publicContent(content)).features,features);
   assert.deepEqual(content.music,original.music);
@@ -141,6 +141,7 @@ test("website feature defaults preserve old published content, switches and pins
   assert.throws(()=>parseContent({...original,features:{dailyMemory:"false"}}));
   assert.throws(()=>parseContent({...original,features:{dailyMemoryPhotoId:"private/path.jpg"}}));
   assert.throws(()=>parseContent({...original,features:null}));
+  assert.throws(()=>parseContent({...original,features:{galleryLayout:"unknown"}}));
 });
 test("visitor introductions have unique bilingual defaults and preserve custom copy",()=>{
   for(const lang of ["en","km"]){const entries=Object.values(defaultVisitorCopy[lang]);assert.equal(new Set(entries).size,entries.length);assert(entries.every(text=>text.length>0&&text.length<=240));}
@@ -159,7 +160,7 @@ test("publishing feature controls requires admin and leaves existing site conten
     "../../lib/privateData":{readFileData:async(name,fallback)=>{assert.equal(name,"published.json");return structuredClone(stored??fallback)}},
     "../../lib/site":{original,parseContent,parseWebsiteFeatures,portraits:[original.portrait]},
   });
-  const features={...original.features,dailyMemory:false,galleryShortcuts:false,dailyMemoryPhotoId:crypto.randomUUID()};
+  const features={...original.features,galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,dailyMemoryPhotoId:crypto.randomUUID()};
   const draft={...original,features};
   await assert.rejects(()=>action.publishStory(draft),/Not admin/);
   assert.equal(stored,null);
@@ -172,6 +173,7 @@ test("publishing feature controls requires admin and leaves existing site conten
   assert.deepEqual((await action.loadEditor()).features,features);
   assert.equal(await action.publishWebsiteFeatures({...features,dailyMemory:"no"}),false);
   assert.equal(await action.publishWebsiteFeatures({dailyMemory:true}),false);
+  const oldFeatures={...features};delete oldFeatures.galleryLayout;assert.equal(await action.publishWebsiteFeatures(oldFeatures),true);assert.equal(stored.features.galleryLayout,"compact");
   const changedStory={...original,en:{...original.en,description:"New story text"},visitorCopy:{...defaultVisitorCopy,en:{...defaultVisitorCopy.en,gallery:"Custom gallery intro"}}};
   assert.equal(await action.publishStory(changedStory),true);
   assert.equal(stored.en.description,"New story text");

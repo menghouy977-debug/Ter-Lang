@@ -161,10 +161,11 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                 )}
               </>
             ) : null}
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div data-gallery-grid="albums" className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {cards.map((album, index) => (
                 <Link
                   key={album.id}
+                  data-gallery-card="album"
                   href={`/gallery/albums?slug=${encodeURIComponent(album.slug)}`}
                   onPointerEnter={() => prefetchAlbum(album.slug)}
                   onFocus={() => prefetchAlbum(album.slug)}
@@ -195,22 +196,22 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                       />
                     )}
                     <div className="absolute inset-0 bg-gradient-to-t from-[#09090d]/80 via-transparent to-transparent" />
-                    <span className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs text-white backdrop-blur-md">
-                      {album.photoCount} {isEnglish ? "photos" : "រូបថត"}
+                    <span data-gallery-card-count className="absolute bottom-4 left-4 rounded-full border border-white/20 bg-black/35 px-3 py-1 text-xs text-white backdrop-blur-md">
+                      {album.photoCount} {isEnglish ? (album.photoCount===1?"photo":"photos") : "រូបថត"}
                     </span>
                     <span
-                      aria-hidden="true"
+                      aria-hidden="true" data-gallery-card-arrow
                       className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full border border-white/20 bg-black/25 text-lg text-white backdrop-blur-md transition group-hover:bg-white/15"
                     >
                       ↗
                     </span>
                   </div>
-                  <div className="p-5">
+                  <div data-gallery-card-content className="p-5">
                     <h3 className="font-serif text-2xl text-[#f8f5f0]">
                       {album.name}
                     </h3>
                     {album.description && (
-                      <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">
+                      <p data-gallery-card-description className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">
                         {album.description}
                       </p>
                     )}

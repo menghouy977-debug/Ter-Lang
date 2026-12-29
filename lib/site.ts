@@ -28,7 +28,9 @@ export function catalog(uploads: Upload[]) {
     })),
   ];
 }
+export type GalleryLayout = "choice" | "choiceCompact" | "spacious" | "compact";
 export const defaultWebsiteFeatures = {
+  galleryLayout: "choice" as GalleryLayout,
   dailyMemory: true,
   galleryShortcuts: true,
   photoFilmstrip: true,
@@ -46,6 +48,10 @@ export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
     if (typeof data[key] !== "boolean") throw Error("Invalid feature switch");
     result[key] = data[key];
   }
+  if (data.galleryLayout !== undefined) {
+    if (!["choice", "choiceCompact", "spacious", "compact"].includes(data.galleryLayout)) throw Error("Invalid gallery layout");
+    result.galleryLayout = data.galleryLayout;
+  }
   if (data.dailyMemoryPhotoId !== undefined) {
     if (typeof data.dailyMemoryPhotoId !== "string" || (data.dailyMemoryPhotoId !== "" &&
       !/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(data.dailyMemoryPhotoId))) throw Error("Invalid daily memory photo");
@@ -55,6 +61,7 @@ export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
 }
 export const defaultVisitorCopy = {
   en: {
+    ownerCredit: "Owned by Ty Ratter",
     welcome: "Step inside to see the photographs and dates that tell our story.",
     homeClosing: "A photograph can bring an entire day back.",
     gallery: "Browse by occasion, turn the photobook pages, or search for a particular photo.",
@@ -66,6 +73,7 @@ export const defaultVisitorCopy = {
     dailyEmpty: "Today's photo will appear here when available. Until then, explore the albums.",
   },
   km: {
+    ownerCredit: "រក្សាសិទ្ធដោយ ទី រ៉ាត់ទ័រ",
     welcome: "សូមចូលមកមើលរូបថត និងកាលបរិច្ឆេទដែលប្រាប់ពីរឿងរ៉ាវរបស់យើង។",
     homeClosing: "រូបថតមួយសន្លឹកអាចនាំឱ្យយើងនឹកឃើញថ្ងៃនោះទាំងមូល។",
     gallery: "រកមើលតាមឱកាស បើកសៀវភៅរូបថត ឬស្វែងរករូបថតជាក់លាក់។",

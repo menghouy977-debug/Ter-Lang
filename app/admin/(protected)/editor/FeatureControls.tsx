@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
-import type { WebsiteFeatures } from "../../../../lib/site";
+import type { GalleryLayout, WebsiteFeatures } from "../../../../lib/site";
 import { eligibleDailyMemories, type DailyPhoto, type DailyAlbum } from "../../../../lib/dailyMemory";
 import { loadDailyMemoryLedger } from "../../../components/dailyMemoryFeed";
 
@@ -64,6 +64,18 @@ export default function FeatureControls({ value, update, en, busy = false, child
             )}
           </div>
         ))}
+        <div className="admin-feature-row">
+          <div className="admin-feature-select !mt-0 !border-t-0 !pt-0">
+            <label htmlFor="gallery-layout-choice">{en ? "Gallery card layout" : "ប្លង់កាតសាលរូបថត"}</label>
+            <select id="gallery-layout-choice" disabled={busy} value={value.galleryLayout} onChange={event=>update({...value,galleryLayout:event.target.value as GalleryLayout})}>
+              <option value="choice">{en ? "Let visitors choose (large by default)" : "ឱ្យអ្នកទស្សនាជ្រើសរើស (ធំជាលំនាំដើម)"}</option>
+              <option value="choiceCompact">{en ? "Let visitors choose (compact by default)" : "ឱ្យអ្នកទស្សនាជ្រើសរើស (តូចជាលំនាំដើម)"}</option>
+              <option value="spacious">{en ? "Always spacious" : "ប្លង់ធំជានិច្ច"}</option>
+              <option value="compact">{en ? "Always compact" : "ប្លង់តូចជានិច្ច"}</option>
+            </select>
+            <p className="text-xs text-slate-400">{en ? "Changes card size only. Photos, album order, filters and captions stay the same." : "ផ្លាស់ប្តូរតែទំហំកាតប៉ុណ្ណោះ។ រូបថត លំដាប់អាល់ប៊ុម តម្រង និងចំណងជើងនៅដដែល។"}</p>
+          </div>
+        </div>
       </div>
       {children}
     </section>
