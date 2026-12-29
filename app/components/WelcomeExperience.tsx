@@ -93,7 +93,7 @@ export default function WelcomeExperience() {
           >
             <p className="mb-6 flex items-center justify-center gap-4 text-[10px] font-medium uppercase tracking-[0.42em] text-[#edc5cb] sm:text-xs">
               <span className="h-px w-8 bg-[#d8b576]/70" />
-              {isEnglish ? "A story held close" : "រឿងរ៉ាវដែលរក្សាទុកក្នុងបេះដូង"}
+              {isEnglish ? "Welcome" : "សូមស្វាគមន៍"}
               <span className="h-px w-8 bg-[#d8b576]/70" />
             </p>
             <h2
@@ -113,9 +113,7 @@ export default function WelcomeExperience() {
               )}
             </h2>
             <p className="mx-auto mt-7 max-w-xl text-sm leading-7 text-white/75 sm:text-base">
-              {isEnglish
-                ? "A little world of photographs, milestones, and moments we keep."
-                : "ពិភពតូចមួយនៃរូបថត ព្រឹត្តិការណ៍ និងពេលវេលាដែលយើងរក្សាទុក។"}
+              {story.visitorCopy.welcome}
             </p>
             <button
               ref={enterButtonRef}

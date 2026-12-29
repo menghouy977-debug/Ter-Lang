@@ -19,7 +19,7 @@ export default function MemoryBook({
     {
       image: story.portrait,
       title: story.first + " & " + story.second,
-      copy: story.description,
+      copy: story.visitorCopy.photobook,
     },
     ...photos.map((p) => ({
       image: p.src + "?thumb=1",

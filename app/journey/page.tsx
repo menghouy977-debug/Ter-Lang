@@ -39,7 +39,7 @@ export default function Journey() {
         <h1 className="my-6 font-serif text-6xl sm:text-8xl">
           {en ? "Love Journey" : "ដំណើរស្នេហា"}
         </h1>
-        <p>{story.description}</p>
+        <p>{story.visitorCopy.journey}</p>
       </header>
       {chapters.map((ch, i) => {
         const p = photos.find((p) => p.id === ch.photo);

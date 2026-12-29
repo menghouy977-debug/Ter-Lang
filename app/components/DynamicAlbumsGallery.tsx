@@ -128,7 +128,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
     >
       {albums.some(a=>a.point)&&!query.trim()&&<Atlas albums={albums}/>}<header className="mb-7">
         <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
-          {isEnglish ? "Curated chapters" : "ជំពូកអនុស្សាវរីយ៍"}
+          {isEnglish ? "By occasion" : "តាមឱកាស"}
         </p>
         <h2
           id="public-albums-heading"
@@ -138,8 +138,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
         </h2>
         <p className="mt-2 text-sm text-slate-400">
           {isEnglish
-            ? "Explore shared memories, gathered into albums."
-            : "ស្វែងយល់អនុស្សាវរីយ៍ដែលបានចែករំលែក និងរៀបចំជាអាល់ប៊ុម។"}
+            ? "Choose an album to see all its photos." : "ជ្រើសរើសអាល់ប៊ុមដើម្បីមើលរូបថតទាំងអស់។"}
         </p>
       </header>
 

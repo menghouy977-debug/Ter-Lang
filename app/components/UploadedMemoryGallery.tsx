@@ -79,8 +79,7 @@ export default function UploadedMemoryGallery({
         </h2>
         <p className="mt-2 text-sm text-slate-400">
           {isEnglish
-            ? "Standalone memories shared separately from the photo albums."
-            : "រូបថតអនុស្សាវរីយ៍ដែលបានបង្ហោះដោយឡែកពីអាល់ប៊ុម។"}
+            ? "Individual photos, separate from albums. Filter by date or favorites." : "រូបថតដាច់ដោយឡែកពីអាល់ប៊ុម។ ចម្រាញ់តាមកាលបរិច្ឆេទ ឬរូបដែលចូលចិត្ត។"}
         </p>
       </header>
       {period && !normalizedQuery && (

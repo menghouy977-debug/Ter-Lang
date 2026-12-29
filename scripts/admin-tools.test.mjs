@@ -52,7 +52,7 @@ const tracks = Array.from({ length: 15 }, (_, i) => ({
   artist: "",
   src: "/" + i,
 }));
-const { original, parseContent, parseWebsiteFeatures, publicContent } = load("lib/site.ts", {
+const { original, parseContent, parseWebsiteFeatures, parseVisitorCopy, defaultVisitorCopy, publicContent } = load("lib/site.ts", {
   "../config/aboutUs": {
     aboutUsConfig: {
       displayNames: {
@@ -142,6 +142,14 @@ test("website feature defaults preserve old published content, switches and pins
   assert.throws(()=>parseContent({...original,features:{dailyMemoryPhotoId:"private/path.jpg"}}));
   assert.throws(()=>parseContent({...original,features:null}));
 });
+test("visitor introductions have unique bilingual defaults and preserve custom copy",()=>{
+  for(const lang of ["en","km"]){const entries=Object.values(defaultVisitorCopy[lang]);assert.equal(new Set(entries).size,entries.length);assert(entries.every(text=>text.length>0&&text.length<=240));}
+  const old={...original};delete old.visitorCopy;assert.deepEqual(parseContent(old).visitorCopy,defaultVisitorCopy);
+  const custom={...defaultVisitorCopy,en:{...defaultVisitorCopy.en,gallery:"A different gallery introduction"}};
+  assert.deepEqual(parseContent(publicContent(parseContent({...original,visitorCopy:custom}))).visitorCopy,custom);
+  assert.deepEqual(parseVisitorCopy({en:{gallery:"New words"}}),{...defaultVisitorCopy,en:{...defaultVisitorCopy.en,gallery:"New words"}});
+  assert.throws(()=>parseVisitorCopy({en:{gallery:" "}}));assert.throws(()=>parseVisitorCopy({en:{gallery:"x".repeat(241)}}));assert.throws(()=>parseVisitorCopy({km:null}));
+});
 test("publishing feature controls requires admin and leaves existing site content intact", async () => {
   let authorized=false;let stored=null;
   const action=load("app/admin/editor-actions.ts",{
@@ -164,13 +172,15 @@ test("publishing feature controls requires admin and leaves existing site conten
   assert.deepEqual((await action.loadEditor()).features,features);
   assert.equal(await action.publishWebsiteFeatures({...features,dailyMemory:"no"}),false);
   assert.equal(await action.publishWebsiteFeatures({dailyMemory:true}),false);
-  const changedStory={...original,en:{...original.en,description:"New story text"}};
+  const changedStory={...original,en:{...original.en,description:"New story text"},visitorCopy:{...defaultVisitorCopy,en:{...defaultVisitorCopy.en,gallery:"Custom gallery intro"}}};
   assert.equal(await action.publishStory(changedStory),true);
   assert.equal(stored.en.description,"New story text");
   assert.deepEqual(stored.features,features);
   assert.equal(await action.publishWebsiteFeatures({...features,galleryShortcuts:true}),true);
   assert.equal(stored.en.description,"New story text");
   assert.equal(stored.features.galleryShortcuts,true);
+  assert.equal(stored.visitorCopy.en.gallery,"Custom gallery intro");
+  const legacyDraft={...original};delete legacyDraft.visitorCopy;assert.equal(await action.publishStory(legacyDraft),true);assert.equal(stored.visitorCopy.en.gallery,"Custom gallery intro");
   assert.equal(await action.publishWebsiteFeatures(features),true);
   assert.deepEqual(stored.features,features);
 });

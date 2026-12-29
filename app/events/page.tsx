@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import { useStory } from "../components/StoryProvider";
 import { motion } from "framer-motion";
 import { useLanguage } from "../components/LanguageContext";
 import { formatStoryDate, timelineMilestones } from "../data/story";
@@ -8,6 +9,7 @@ import { formatStoryDate, timelineMilestones } from "../data/story";
 export default function EventsPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const { visitorCopy } = useStory();
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
@@ -23,15 +25,13 @@ export default function EventsPage() {
       <div className="relative mx-auto max-w-5xl">
         <header className="mx-auto mb-16 max-w-3xl text-center">
           <p className="mb-4 text-xs font-medium uppercase tracking-[0.3em] text-[#d8a7b1]">
-            {isEnglish ? "Every Moment, Our Story" : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង"}
+            {isEnglish ? "The dates that matter" : "ថ្ងៃសំខាន់ៗ"}
           </p>
           <h1 className="font-serif text-5xl font-semibold tracking-tight text-[#fff7f4] sm:text-6xl lg:text-7xl">
-            {isEnglish ? "Our Love Story" : "រឿងរ៉ាវស្នេហារបស់យើង"}
+            {isEnglish ? "Our timeline" : "ដំណើរតាមពេលវេលា"}
           </h1>
           <p className="mx-auto mt-5 max-w-2xl text-base leading-8 text-[#d4c5cb] sm:text-lg">
-            {isEnglish
-              ? "A timeline of the moments and milestones we hold close."
-              : "ពេលវេលានៃអនុស្សាវរីយ៍ និងព្រឹត្តិការណ៍សំខាន់ៗដែលយើងរក្សាទុកក្នុងចិត្ត។"}
+            {visitorCopy.timeline}
           </p>
         </header>
 
@@ -83,11 +83,6 @@ export default function EventsPage() {
             })}
           </div>
         </div>
-        <p className="mx-auto mt-14 max-w-xl text-center text-sm leading-7 text-[#a99ca3]">
-          {isEnglish
-            ? "More chapters can be added as you choose the dates and memories you would like to keep."
-            : "អ្នកអាចបន្ថែមជំពូកថ្មីៗ ដោយជ្រើសរើសកាលបរិច្ឆេទ និងអនុស្សាវរីយ៍ដែលអ្នកចង់រក្សាទុក។"}
-        </p>
       </div>
     </main>
   );

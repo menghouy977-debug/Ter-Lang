@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useLanguage } from "../../../components/LanguageContext";
 import SiteControls from "./SiteControls";
 import FeatureSettings from "./FeatureSettings";
+import VisitorCopyEditor from "./VisitorCopyEditor";
 import { original, parseContent, portraits } from "../../../../lib/site";
 import { loadEditor, publishStory, saveProfile } from "../../editor-actions";
 
@@ -67,8 +68,10 @@ export default function Editor({
       .catch(() => setMessage("Unable to load editor. Please retry. · សូមព្យាយាមម្ដងទៀត។"));
   }, [loadAttempt]);
   useEffect(() => {
-    if (loaded && window.location.hash === "#website-features") {
-      document.getElementById("website-features")?.scrollIntoView({block:"start", behavior:"instant"});
+    if (loaded && ["#website-features", "#visitor-copy"].includes(window.location.hash)) {
+      const section=document.getElementById(window.location.hash.slice(1));
+      if(section instanceof HTMLDetailsElement) section.open=true;
+      section?.scrollIntoView({block:"start", behavior:"instant"});
     }
   }, [loaded]);
   const fields = {
@@ -154,7 +157,7 @@ export default function Editor({
         {loaded && (
           <>
             <div className="sm:sticky sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
-              <span role="status" className="mr-auto text-xs text-slate-300">{message || t("Publish story, layout, dates and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
+              <span role="status" className="mr-auto text-xs text-slate-300">{message || t("Publish wording, story, layout, dates and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
               <button disabled={busy} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
               <button
                 type="button"
@@ -164,6 +167,9 @@ export default function Editor({
                 {t("Preview homepage", "មើលទំព័រដើម")}
               </button>
             </div>
+            <details id="visitor-copy" className="scroll-mt-4 sm:scroll-mt-64 rounded-xl border border-[#d8b576]/30 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("Visitor page wording", "អត្ថបទសម្រាប់ទំព័រអ្នកទស្សនា")}</summary>
+              <VisitorCopyEditor value={draft.visitorCopy} update={visitorCopy=>setDraft(previous=>({...previous,visitorCopy}))} en={en} busy={busy}/>
+            </details>
             <details open className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("1. Story and names","១. រឿងរ៉ាវ និងឈ្មោះ")}</summary>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {(["km", "en"] as const).map((l) => (

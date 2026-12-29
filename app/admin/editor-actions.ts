@@ -43,7 +43,7 @@ export async function previewMusic(id: string) {
 export async function publishStory(input: Content) {
   const existing = await loadEditor();
   try {
-    const value = { ...parseContent(input), features: existing.features };
+    const value = { ...parseContent(input), features: existing.features, ...(input.visitorCopy === undefined ? {visitorCopy: existing.visitorCopy} : {}) };
     for (const track of value.uploads) {
       if (
         !existing.uploads.some((u) => u.id === track.id) &&

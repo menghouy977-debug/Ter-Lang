@@ -17,8 +17,8 @@ const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 
 export default function DailyMemory() {
   const { language } = useLanguage();
+  const { visitorCopy, features } = useStory();
   const en = language === "en";
-  const { features } = useStory();
   const section = useRef<HTMLElement>(null);
   const [near, setNear] = useState(false);
   const [day, setDay] = useState("");
@@ -90,14 +90,14 @@ export default function DailyMemory() {
     <section ref={section} id="daily-memory" className="daily-memory-section" aria-labelledby="daily-memory-heading" data-memory-day={day} data-memory-mode={chosen?.pinned ? "fixed" : "automatic"} data-memory-id={valid ? photo?.id : undefined} data-state={valid ? "ready" : unavailable || ledger ? "empty" : "loading"}>
       <div className="daily-memory-card">
         <div className="daily-memory-copy">
-          <p className="daily-memory-kicker"><span aria-hidden="true">✧</span> {en ? "A little moment for today" : "ពេលវេលាតូចមួយសម្រាប់ថ្ងៃនេះ"}</p>
+          <p className="daily-memory-kicker"><span aria-hidden="true">✧</span> {en ? "From the album shelf" : "ពីអាល់ប៊ុមរូបថត"}</p>
           <h2 id="daily-memory-heading">{en ? "Memory of the Day" : "អនុស្សាវរីយ៍ប្រចាំថ្ងៃ"}</h2>
-          {today && <p className="daily-memory-today"><time dateTime={day}>{today}</time> <span aria-hidden="true">·</span> {chosen?.pinned ? (en ? "Chosen by us" : "ជ្រើសរើសដោយយើង") : (en ? "One memory, every day" : "អនុស្សាវរីយ៍មួយរៀងរាល់ថ្ងៃ")}</p>}
+          {today && <p className="daily-memory-today"><time dateTime={day}>{today}</time> <span aria-hidden="true">·</span> {chosen?.pinned ? (en ? "Chosen by us" : "ជ្រើសរើសដោយយើង") : (en ? "Changes daily" : "ផ្លាស់ប្តូររាល់ថ្ងៃ")}</p>}
           {valid && chosen && photo ? (
             <div className="daily-memory-content">
               <p className="daily-memory-album">{chosen.album.name}{date && <> <span aria-hidden="true">·</span> <time dateTime={photo.memoryDate ?? undefined}>{date}</time></>}</p>
               <h3>{photo.title}</h3>
-              <p className="daily-memory-description">{caption || (en ? "Some moments stay with us forever." : "ពេលវេលាខ្លះនៅជាមួយយើងជារៀងរហូត។")}</p>
+              {caption && <p className="daily-memory-description">{caption}</p>}
               <div className="daily-memory-actions">
                 <button type="button" className="daily-memory-primary" onClick={show} onPointerEnter={() => prefetchPhotoDetail(photo.src)}>{en ? "View this memory" : "មើលអនុស្សាវរីយ៍នេះ"} <span aria-hidden="true">↗</span></button>
                 <Link href={"/gallery/albums?slug=" + encodeURIComponent(chosen.album.slug)} className="daily-memory-link">{en ? "Open album" : "បើកអាល់ប៊ុម"} <span aria-hidden="true">→</span></Link>
@@ -105,7 +105,7 @@ export default function DailyMemory() {
             </div>
           ) : (
             <div className="daily-memory-content">
-              <p className="daily-memory-description" aria-live="polite">{en ? "Every little moment is part of our story. Explore the memories we have shared." : "ពេលវេលាតូចៗជាផ្នែកមួយនៃរឿងរ៉ាវរបស់យើង។ ស្វែងរកអនុស្សាវរីយ៍ដែលយើងបានចែករំលែក។"}</p>
+              <p className="daily-memory-description" aria-live="polite">{visitorCopy.dailyEmpty}</p>
               <Link href="/gallery" className="daily-memory-primary">{en ? "Explore gallery" : "មើលសាលរូបថត"} <span aria-hidden="true">→</span></Link>
             </div>
           )}

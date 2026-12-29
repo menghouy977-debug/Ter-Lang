@@ -3,7 +3,7 @@ import {useStory} from "../components/StoryProvider";
 
 import { motion } from "framer-motion";
 import { useLanguage } from "../components/LanguageContext";
-import { aboutUsConfig } from "../../config/aboutUs";
+import Link from "next/link";
 
 export default function AboutPage() {
   const { language } = useLanguage();
@@ -29,20 +29,17 @@ export default function AboutPage() {
           <div className="mb-6 text-4xl">♡</div>
 
           <p className="mb-4 text-xs uppercase tracking-[0.5em] text-rose-300">
-            {isEnglish ? "OUR STORY • OUR MEMORIES" : "រឿងរ៉ាវរបស់យើង • អនុស្សាវរីយ៍"}
+            {isEnglish ? "HOW IT BEGAN" : "ចំណុចចាប់ផ្តើម"}
           </p>
 
           <h1 className="mb-5 text-4xl font-bold tracking-wide sm:text-6xl">
-            {isEnglish ? "About " : "អំពី "}
             <span className="bg-gradient-to-r from-rose-200 via-pink-300 to-amber-200 bg-clip-text text-transparent">
-            {isEnglish ? "Our Memories" : "អនុស្សាវរីយ៍របស់យើង"}
+            {isEnglish ? "Our Story" : "រឿងរ៉ាវរបស់យើង"}
             </span>
           </h1>
 
           <p className="text-sm tracking-widest text-gray-400 sm:text-base">
-            {isEnglish
-              ? "Our memories, forever kept close to our hearts"
-              : "អនុស្សាវរីយ៍របស់យើង ដែលនឹងនៅក្នុងបេះដូងជានិច្ច"}
+            {story.visitorCopy.story}
           </p>
 
           <div className="mx-auto mt-8 h-px w-28 bg-gradient-to-r from-transparent via-rose-300 to-transparent" />
@@ -76,15 +73,7 @@ export default function AboutPage() {
               {paragraph}
             </motion.p>
             ))}
-
-            <motion.p
-              initial={{ opacity: 0, y: 12 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.45, delay: 0.16 }}
-            >
-              {aboutUsConfig.purpose[language]}
-            </motion.p>
+            <Link href="/about-us" className="account-pill inline-flex">{isEnglish ? "About us and our website" : "អំពីយើង និងគេហទំព័ររបស់យើង"} ↗</Link>
 
           </div>
 
@@ -135,11 +124,6 @@ export default function AboutPage() {
 
         {/* Footer */}
         <footer className="mt-10 text-center">
-          <p className="text-sm text-gray-500">
-            {isEnglish
-              ? "Photographs may fade with time, but memories remain meaningful."
-              : "រូបថតអាចរសាត់តាមពេលវេលា តែអនុស្សាវរីយ៍នៅតែមានន័យ។"}
-          </p>
           <p className="mt-3 text-xs text-gray-600">
             <span className="font-medium text-[#f8f5f0]">Our Memories</span>
             <span className="mx-2 text-rose-300/60">·</span>

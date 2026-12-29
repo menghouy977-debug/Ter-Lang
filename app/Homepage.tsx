@@ -121,13 +121,10 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
           <div className="max-w-2xl">
             <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
               {isEnglish
-                ? "Our story, still unfolding"
-                : "រឿងរ៉ាវរបស់យើងនៅតែបន្ត"}
+                ? "One more look" : "មើលម្តងទៀត"}
             </p>
             <h2 className="mt-4 font-serif text-3xl leading-tight text-[#fff7f4] sm:text-4xl">
-              {isEnglish
-                ? "Some moments are too precious to leave in a camera roll."
-                : "ពេលវេលាខ្លះមានតម្លៃខ្លាំងពេកក្នុងការទុកត្រឹមតែក្នុងទូរស័ព្ទ។"}
+              {story.visitorCopy.homeClosing}
             </h2>
             <p className="mt-4 text-sm text-slate-400">
               Our Memories <span className="mx-2 text-[#d8b576]">♡</span>

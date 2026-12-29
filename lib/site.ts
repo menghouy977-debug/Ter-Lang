@@ -53,7 +53,50 @@ export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
   }
   return result;
 }
+export const defaultVisitorCopy = {
+  en: {
+    welcome: "Step inside to see the photographs and dates that tell our story.",
+    homeClosing: "A photograph can bring an entire day back.",
+    gallery: "Browse by occasion, turn the photobook pages, or search for a particular photo.",
+    timeline: "Follow the important dates in the order they happened.",
+    journey: "Explore the chapters in pictures, then compare two photographs side by side.",
+    story: "The words behind the photographs.",
+    aboutUs: "Meet the two people behind this website and find ways to get in touch.",
+    photobook: "Turn each page to see a photograph and the details we saved with it.",
+    dailyEmpty: "Today's photo will appear here when available. Until then, explore the albums.",
+  },
+  km: {
+    welcome: "សូមចូលមកមើលរូបថត និងកាលបរិច្ឆេទដែលប្រាប់ពីរឿងរ៉ាវរបស់យើង។",
+    homeClosing: "រូបថតមួយសន្លឹកអាចនាំឱ្យយើងនឹកឃើញថ្ងៃនោះទាំងមូល។",
+    gallery: "រកមើលតាមឱកាស បើកសៀវភៅរូបថត ឬស្វែងរករូបថតជាក់លាក់។",
+    timeline: "តាមដានកាលបរិច្ឆេទសំខាន់ៗតាមលំដាប់ពេលវេលា។",
+    journey: "មើលដំណាក់កាលនីមួយៗតាមរូបថត រួចប្រៀបធៀបរូបថតពីរសន្លឹក។",
+    story: "ពាក្យពេចន៍នៅពីក្រោយរូបថតទាំងនេះ។",
+    aboutUs: "ស្គាល់មនុស្សពីរនាក់ដែលនៅពីក្រោយគេហទំព័រនេះ និងវិធីទាក់ទងមកយើង។",
+    photobook: "បើកទំព័រនីមួយៗដើម្បីមើលរូបថត និងព័ត៌មានដែលយើងបានរក្សាទុក។",
+    dailyEmpty: "រូបថតប្រចាំថ្ងៃនឹងបង្ហាញនៅទីនេះពេលមាន។ ក្នុងពេលនេះ សូមមើលអាល់ប៊ុមរូបថត។",
+  },
+};
+export type VisitorCopy = typeof defaultVisitorCopy;
+export function parseVisitorCopy(input: unknown): VisitorCopy {
+  const result = structuredClone(defaultVisitorCopy);
+  if (input === undefined) return result;
+  if (!input || typeof input !== "object" || Array.isArray(input)) throw Error("Invalid visitor wording");
+  const data = input as Partial<VisitorCopy>;
+  for (const lang of ["en", "km"] as const) {
+    if (data[lang] === undefined) continue;
+    if (!data[lang] || typeof data[lang] !== "object" || Array.isArray(data[lang])) throw Error("Invalid visitor language");
+    for (const key of Object.keys(result[lang]) as (keyof VisitorCopy["en"])[]) {
+      const text = data[lang]?.[key];
+      if (text === undefined) continue;
+      if (typeof text !== "string" || text.trim().length === 0 || text.length > 240) throw Error("Invalid visitor wording");
+      result[lang][key] = text.trim();
+    }
+  }
+  return result;
+}
 export const original = {
+  visitorCopy: structuredClone(defaultVisitorCopy),
   features: { ...defaultWebsiteFeatures },
   sections: ["dates", "counter", "letter"],
   uploads: [] as Upload[],
@@ -81,6 +124,7 @@ export function parseContent(input: unknown): Content {
   }
   const result = structuredClone(original);
   result.features = parseWebsiteFeatures(data.features);
+  result.visitorCopy = parseVisitorCopy(data.visitorCopy);
   const sections = data.sections ?? original.sections;
   if (
     !Array.isArray(sections) ||

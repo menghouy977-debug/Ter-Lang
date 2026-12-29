@@ -16,7 +16,7 @@ export default function GalleryPage() {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const storyReady = useContext(StoryReady);
-  const { features } = useStory();
+  const { features, visitorCopy } = useStory();
   const library=usePublicMemoryPhotos();
   const standaloneLibrary = { ...library, photos: library.photos.filter((photo) => isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug })) };
   const [query, setQuery] = useState("");
@@ -94,15 +94,13 @@ export default function GalleryPage() {
       <div className="mx-auto max-w-6xl">
         <header className="relative mb-10 text-center">
           <p className="mb-3 text-[10px] uppercase tracking-[0.34em] text-[#d8b576]">
-            {isEnglish ? "A life in little moments" : "ជីវិតក្នុងពេលវេលាតូចៗ"}
+            {isEnglish ? "The photo archive" : "បណ្ណាល័យរូបថត"}
           </p>
           <h1 className="font-serif text-4xl font-semibold md:text-6xl">
             {isEnglish ? "Our Gallery" : "វិចិត្រសាលរបស់យើង"}
           </h1>
           <p className="mx-auto mt-4 max-w-xl text-sm leading-7 text-slate-400 sm:text-base">
-            {isEnglish
-              ? "Wander through the chapters and moments we have saved."
-              : "ស្វែងយល់តាមជំពូក និងពេលវេលាដែលយើងបានរក្សាទុក។"}
+            {visitorCopy.gallery}
           </p>
         </header>
 

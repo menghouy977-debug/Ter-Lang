@@ -1,7 +1,7 @@
 export const gallerySections = [
-  { id: "gallery-photobook", icon: "book", en: "Photobook", km: "សៀវភៅរូបថត", hintEn: "Turn the pages of our story", hintKm: "បើកទំព័ររឿងរ៉ាវរបស់យើង" },
-  { id: "gallery-albums", icon: "albums", en: "Photo albums", km: "អាល់ប៊ុមរូបថត", hintEn: "Explore our favorite chapters", hintKm: "ស្វែងរករឿងរ៉ាវដែលយើងស្រឡាញ់" },
-  { id: "gallery-memories", icon: "memories", en: "More memories", km: "អនុស្សាវរីយ៍បន្ថែម", hintEn: "Discover newly shared moments", hintKm: "មើលពេលវេលាដែលបានចែករំលែកថ្មីៗ" },
+  { id: "gallery-photobook", icon: "book", en: "Photobook", km: "សៀវភៅរូបថត", hintEn: "Flip through photos one at a time", hintKm: "បើកមើលរូបថតម្តងមួយសន្លឹក" },
+  { id: "gallery-albums", icon: "albums", en: "Photo albums", km: "អាល់ប៊ុមរូបថត", hintEn: "Browse by occasion", hintKm: "រកមើលតាមឱកាស" },
+  { id: "gallery-memories", icon: "memories", en: "More memories", km: "អនុស្សាវរីយ៍បន្ថែម", hintEn: "Find individual photos", hintKm: "មើលរូបថតដាច់ដោយឡែក" },
 ] as const;
 
 export type GallerySectionId = typeof gallerySections[number]["id"];

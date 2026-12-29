@@ -17,6 +17,7 @@ export function useStory() {
   return {
     ...data[language],
     features: data.features,
+    visitorCopy: data.visitorCopy[language],
     decor: data.decor,
     portrait: data.portrait,
     music: data.music,

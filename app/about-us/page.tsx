@@ -95,7 +95,7 @@ export default function AboutUsPage() {
         >
           <div className="max-w-2xl">
             <p className="mb-5 text-xs font-medium uppercase tracking-[0.32em] text-[#d8b576]">
-              {isEnglish ? "A story held close" : "រឿងរ៉ាវក្នុងបេះដូង"}
+              {isEnglish ? "Meet us" : "ស្គាល់ពួកយើង"}
             </p>
             <h1 className="font-serif text-5xl font-medium tracking-tight text-[#fff7f4] sm:text-7xl">
               {isEnglish ? (
@@ -107,7 +107,7 @@ export default function AboutUsPage() {
               )}
             </h1>
             <p className="mt-6 max-w-xl text-base leading-8 text-slate-300 sm:text-lg">
-              {story.description}
+              {story.visitorCopy.aboutUs}
             </p>
             <p className="mt-8 font-serif text-2xl text-[#f0d7bc] sm:text-3xl">
               {names.first} <span className="text-[#d8a7b1]">♡</span> {names.second}
@@ -138,17 +138,11 @@ export default function AboutUsPage() {
               className="object-cover"
             />
             <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#090b10]/80 via-transparent to-[#090b10]/10" />
-            <p className="absolute bottom-6 left-6 right-6 font-serif text-xl text-[#fff7f4] sm:text-2xl">
-              {isEnglish ? "Every moment, our story." : "រាល់ពេលវេលា គឺជារឿងរ៉ាវរបស់យើង។"}
-            </p>
           </div>
         </motion.section>
 
         <section aria-labelledby="contact-heading" className="mt-20 lg:mt-28">
           <div className="mx-auto max-w-2xl text-center">
-            <p className="mb-3 text-xs uppercase tracking-[0.3em] text-[#d8a7b1]">
-              {isEnglish ? "Get in touch" : "ទំនាក់ទំនងមកយើង"}
-            </p>
             <h2 id="contact-heading" className="font-serif text-3xl text-[#fff7f4] sm:text-4xl">
               {isEnglish ? "Contact Us" : "ទាក់ទងមកយើង"}
             </h2>
@@ -247,16 +241,13 @@ export default function AboutUsPage() {
             className="rounded-3xl border border-white/10 bg-white/[0.035] p-7 backdrop-blur-xl sm:p-10"
           >
             <p className="mb-4 text-xs uppercase tracking-[0.28em] text-[#d8a7b1]">
-              {isEnglish ? "The story behind the photographs" : "រឿងរ៉ាវនៅពីក្រោយរូបថត"}
+              {isEnglish ? "Get to know us" : "ស្គាល់យើងបន្ថែម"}
             </p>
             <h2 className="font-serif text-3xl text-[#fff7f4] sm:text-4xl">
-              {isEnglish ? "Our relationship story" : "រឿងរ៉ាវស្នេហារបស់យើង"}
+              {isEnglish ? "Read the full story" : "អានរឿងរ៉ាវពេញលេញ"}
             </h2>
-            <div className="mt-7 space-y-5 text-sm leading-8 text-slate-300 sm:text-base sm:leading-9">
-              {story.story.split(/\n{2,}/).map((paragraph) => (
-                <p key={paragraph}>{paragraph}</p>
-              ))}
-            </div>
+            <p className="mt-7 text-sm leading-8 text-slate-300 sm:text-base">{isEnglish ? "The full relationship story is collected on a separate page." : "រឿងរ៉ាវស្នេហាពេញលេញត្រូវបានរក្សាទុកនៅលើទំព័រមួយដោយឡែក។"}</p>
+            <Link href="/about" className="account-pill mt-5 inline-flex" data-full-story-link>{isEnglish ? "Open Our Story" : "បើករឿងរ៉ាវរបស់យើង"} ↗</Link>
           </motion.div>
 
           <motion.aside
@@ -267,7 +258,7 @@ export default function AboutUsPage() {
             className="rounded-3xl border border-[#d8a7b1]/20 bg-gradient-to-br from-[#d8a7b1]/[0.09] to-[#d8b576]/[0.04] p-7 sm:p-9"
           >
             <p className="text-xs uppercase tracking-[0.28em] text-[#d8b576]">
-              {isEnglish ? "A date we keep close" : "កាលបរិច្ឆេទក្នុងបេះដូង"}
+              {isEnglish ? "At a glance" : "មើលដោយសង្ខេប"}
             </p>
             <h2 className="mt-4 font-serif text-2xl text-[#fff7f4]">
               {isEnglish ? "Important dates" : "កាលបរិច្ឆេទសំខាន់"}
