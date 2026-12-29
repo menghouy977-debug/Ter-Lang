@@ -7,6 +7,7 @@ import { useLanguage } from "../components/LanguageContext";
 import {usePublicMemoryPhotos} from "../components/usePublicMemoryPhotos";
 import MemoryBook from "../components/MemoryBook";
 import GalleryQuickNav from "../components/GalleryQuickNav";
+import FavoriteCollection from "../components/FavoriteCollection";
 import GalleryDensityControl from "../components/GalleryDensityControl";
 import { canChooseGalleryDensity, useGalleryDensity } from "../components/galleryDensity";
 import { jumpToGallerySection } from "../components/galleryNavigation";
@@ -134,6 +135,8 @@ export default function GalleryPage() {
         </div>
 
         {storyReady && features.galleryShortcuts && <GalleryQuickNav searching={!!query.trim()} />}
+
+        {storyReady && features.favoritesShelf && !query.trim() && <FavoriteCollection photos={library.photos} loading={library.loading} error={library.error}/>}
 
         {!query.trim() && (
           <div id="gallery-photobook" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "Photobook" : "សៀវភៅរូបថត"}>

@@ -68,7 +68,7 @@ export async function publishWebsiteFeatures(input: WebsiteFeatures) {
   const existing = await loadEditor();
   try {
     if (!input || ["dailyMemory", "galleryShortcuts", "photoFilmstrip", "dailyMemoryPhotoId"].some(key => !Object.hasOwn(input, key))) return false;
-    const features = { ...parseWebsiteFeatures(input), ...(input.galleryLayout === undefined ? { galleryLayout: existing.features.galleryLayout } : {}) };
+    const features = { ...parseWebsiteFeatures(input), ...(input.galleryLayout === undefined ? { galleryLayout: existing.features.galleryLayout } : {}), ...(input.favoritesShelf === undefined ? { favoritesShelf: existing.features.favoritesShelf } : {}) };
     await publishFile("published.json", { ...existing, features }, original, "Website feature controls");
     return true;
   } catch {
