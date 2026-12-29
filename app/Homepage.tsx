@@ -12,12 +12,13 @@ import PublicGalleryStats from "./components/PublicGalleryStats";
 import DailyMemory from "./components/DailyMemory";
 import WelcomeExperience from "./components/WelcomeExperience";
 import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
+import { relationshipDuration } from "../lib/relationshipClock";
 
 export default function Homepage({ previewDay }: { previewDay?: string }) {
   const { language } = useLanguage();
   const story = useStory();
   const storyReady = useContext(StoryReady);
-  const [daysTogether, setDaysTogether] = useState(0);
+  const [daysTogether, setDaysTogether] = useState<number|null>(null);
   const isEnglish = language === "en";
   useEffect(() => {
     if (previewDay) return;
@@ -25,18 +26,9 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
     return () => window.clearTimeout(timeout);
   }, [previewDay]);
   useEffect(() => {
-    const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
-
-    const updateCounter = () => {
-      const now = new Date();
-      const totalDays = Math.floor(
-        (now.getTime() - startDate.getTime()) / (1000 * 60 * 60 * 24),
-      );
-      setDaysTogether(Math.max(0, totalDays));
-    };
-
+    const updateCounter = () => setDaysTogether(relationshipDuration(RELATIONSHIP_START_DATE).totalDays);
     updateCounter();
-    const timer = window.setInterval(updateCounter, 60_000);
+    const timer = window.setInterval(updateCounter, 1000);
     return () => window.clearInterval(timer);
   }, []);
 
@@ -83,7 +75,7 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
             />
             <figcaption>
               <div>
-                <strong className="font-serif">{daysTogether || "…"}</strong>
+                <strong data-relationship-days className="font-serif tabular-nums">{daysTogether ?? "…"}</strong>
                 <span>{isEnglish ? "days together" : "ថ្ងៃរួមគ្នា"}</span>
               </div>
               <Link href="/about">

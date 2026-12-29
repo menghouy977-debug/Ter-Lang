@@ -1,7 +1,8 @@
 "use client";
 import { useStory } from "./StoryProvider";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { relationshipDuration } from "../../lib/relationshipClock";
 import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useLanguage } from "./LanguageContext";
@@ -15,6 +16,7 @@ export default function RomanticSections({ section }: { section: string }) {
   const { language } = useLanguage();
   const story = useStory();
   const isEnglish = language === "en";
+  const reducedMotion=useReducedMotion();
   const [letterOpen, setLetterOpen] = useState(false);
   const [time, setTime] = useState({
     years: 0,
@@ -27,46 +29,19 @@ export default function RomanticSections({ section }: { section: string }) {
 
   useEffect(() => {
     if (section !== "counter") return;
-    const startDate = new Date(`${RELATIONSHIP_START_DATE}T00:00:00`);
-
-    const update = () => {
-      const now = new Date();
-      let years = now.getFullYear() - startDate.getFullYear();
-      let months = now.getMonth() - startDate.getMonth();
-      let days = now.getDate() - startDate.getDate();
-
-      if (days < 0) {
-        months--;
-        const previousMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-        days += previousMonth.getDate();
-      }
-      if (months < 0) {
-        years--;
-        months += 12;
-      }
-
-      setTime({
-        years,
-        months,
-        days,
-        hours: now.getHours(),
-        minutes: now.getMinutes(),
-        seconds: now.getSeconds(),
-      });
-    };
-
+    const update = () => setTime(relationshipDuration(RELATIONSHIP_START_DATE));
     update();
     const timer = window.setInterval(update, 1000);
     return () => window.clearInterval(timer);
   }, [section]);
 
   const units = [
-    { label: isEnglish ? "Years" : "ឆ្នាំ", value: time.years },
-    { label: isEnglish ? "Months" : "ខែ", value: time.months },
-    { label: isEnglish ? "Days" : "ថ្ងៃ", value: time.days },
-    { label: isEnglish ? "Hours" : "ម៉ោង", value: time.hours },
-    { label: isEnglish ? "Minutes" : "នាទី", value: time.minutes },
-    { label: isEnglish ? "Seconds" : "វិនាទី", value: time.seconds },
+    { key:"years", label: isEnglish ? "Years" : "ឆ្នាំ", value: time.years },
+    { key:"months", label: isEnglish ? "Months" : "ខែ", value: time.months },
+    { key:"days", label: isEnglish ? "Days" : "ថ្ងៃ", value: time.days },
+    { key:"hours", label: isEnglish ? "Hours" : "ម៉ោង", value: time.hours },
+    { key:"minutes", label: isEnglish ? "Minutes" : "នាទី", value: time.minutes },
+    { key:"seconds", label: isEnglish ? "Seconds" : "វិនាទី", value: time.seconds },
   ];
 
   return (
@@ -88,11 +63,11 @@ export default function RomanticSections({ section }: { section: string }) {
             <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
               {units.map((unit) => (
                 <motion.div
-                  key={unit.label}
-                  whileHover={{ y: -6 }}
+                  key={unit.key}
+                  whileHover={reducedMotion?undefined:{ y: -6 }}
                   className="rounded-2xl border border-[#d8a7b1]/20 bg-[#171319] px-3 py-7 text-center shadow-[0_20px_60px_rgba(0,0,0,.22)]"
                 >
-                  <strong className="block font-serif text-4xl text-[#edc5cb] sm:text-5xl">
+                  <strong data-relationship-unit={unit.key} className="block font-serif text-4xl tabular-nums text-[#edc5cb] sm:text-5xl">
                     {unit.value}
                   </strong>
                   <span className="mt-2 block text-xs uppercase tracking-[0.18em] text-[#a9a9b3]">
@@ -101,6 +76,7 @@ export default function RomanticSections({ section }: { section: string }) {
                 </motion.div>
               ))}
             </div>
+            <p className="mt-5 text-center text-xs tracking-wide text-slate-400">{isEnglish?"Updated live · Cambodia time (UTC+7)":"ធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ · ម៉ោងកម្ពុជា (UTC+7)"}</p>
           </div>
         </section>
       )}

@@ -7,7 +7,7 @@ import { useStory } from "./StoryProvider";
 import { nextDate, celebrationDate } from "../../lib/celebrationDates";
 import Celebration from "./Celebration";
 import { RELATIONSHIP_START_DATE, formatStoryDate } from "../data/story";
-import { getCambodiaDate } from "../../config/festivalThemes";
+import { cambodiaMemoryDay } from "../../lib/dailyMemory";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 
 type InstallEvent = Event & { prompt: () => Promise<void> };
@@ -23,9 +23,9 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
   const memory = memories[index];
   useEffect(() => {
     if (previewDay) return;
-    const update = () => setToday(getCambodiaDate(new Date()));
+    const update = () => setToday(cambodiaMemoryDay());
     update();
-    const timer = setInterval(update, 60000);
+    const timer = setInterval(update, 1000);
     const ready = (e: Event) => {
       e.preventDefault();
       setInstall(e as InstallEvent);
@@ -170,7 +170,7 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
           className="my-5 rounded-2xl border border-current/15 px-5 py-4"
           open={goals.includes(elapsed)}
         >
-          <summary className="cursor-pointer font-serif text-xl">
+          <summary data-relationship-milestone-days={elapsed} className="cursor-pointer font-serif text-xl">
             ♡ {en ? "Our milestones" : "ព្រឹត្តិការណ៍ស្នេហា"} · {elapsed}{" "}
             {en ? "days" : "ថ្ងៃ"}
           </summary>
