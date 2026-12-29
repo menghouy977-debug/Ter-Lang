@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { galleryJson, prefetchPhotoDetail } from "../../components/galleryPrefetch";
 import { markGalleryReturn } from "../../components/galleryScroll";
 import dynamic from "next/dynamic";
@@ -12,6 +12,8 @@ const Share=dynamic(()=>import("../../components/Share"));
 const PhotoLightbox = dynamic(() => import("../../components/PhotoLightbox"));
 import { useLanguage } from "../../components/LanguageContext";
 import { matchesGalleryText, normalizeGalleryQuery } from "../../../lib/gallerySearch";
+import { useFavorites } from "../../components/favorites";
+import { StoryReady, useStory } from "../../components/StoryProvider";
 
 type AlbumDetail = {
   look?: import("../../admin/library-actions").Look;
@@ -38,6 +40,12 @@ export default function AlbumViewer() {
   const query = search.key === queryKey ? search.value : initialQuery;
   const setQuery = (value:string) => setSearch({key:queryKey,value});
   const searchInput = useRef<HTMLInputElement>(null);
+  const { saved, toggle }=useFavorites();
+  const {features}=useStory();
+  const storyReady=useContext(StoryReady);
+  const favoritesEnabled=storyReady&&features.favoritesShelf;
+  const [favoriteAlbum,setFavoriteAlbum]=useState<string|null>(null);
+  const favoritesOnly=!!slug&&favoritesEnabled&&favoriteAlbum===slug;
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const [share,show]=useState(false);const [album, setAlbum] = useState<AlbumDetail | null>(null);
@@ -46,6 +54,7 @@ export default function AlbumViewer() {
   const [cinema, start] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
+  const [viewerPhotos,setViewerPhotos]=useState<LightboxPhoto[]>([]);
   const closePhoto = useCallback(() => setLightboxOpen(false), []);
   useEffect(() => {
     let active = true;
@@ -84,7 +93,9 @@ export default function AlbumViewer() {
   }, [slug]);
 
   const normalizedQuery = normalizeGalleryQuery(query);
-  const visiblePhotos = album?.photos.filter(photo => matchesGalleryText(normalizedQuery, photo.title, photo.description, photo.category, photo.memory_date)) ?? [];
+  const visiblePhotos = album?.photos.filter(photo => (!favoritesOnly||saved.has(photo.src))&&matchesGalleryText(normalizedQuery, photo.title, photo.description, photo.category, photo.memory_date)) ?? [];
+  const favoriteCount=album?.photos.filter(photo=>saved.has(photo.src)).length??0;
+  const filtered=!!normalizedQuery||favoritesOnly;
   const lightboxPhotos: LightboxPhoto[] =
     visiblePhotos.map((photo) => ({
       src: photo.src,
@@ -144,6 +155,7 @@ export default function AlbumViewer() {
                   className="account-pill mt-5"
                   onClick={() => {
                     start(true);
+                    setViewerPhotos(lightboxPhotos);
                     setLightboxIndex(0);
                     setLightboxOpen(true);
                     const audio = document.querySelector<HTMLAudioElement>(
@@ -162,14 +174,15 @@ export default function AlbumViewer() {
               )}
             </header>
 
-            {album.photos.length > 1 || query ? <section data-album-search className="mb-7 flex flex-wrap items-center gap-3 rounded-2xl border border-[#d8b576]/25 bg-[#151218] p-3 sm:p-4">
+            {album.photos.length > 1 || query || favoritesEnabled ? <section data-album-search className="mb-7 flex flex-wrap items-center gap-3 rounded-2xl border border-[#d8b576]/25 bg-[#151218] p-3 sm:p-4">
               <div className="relative min-w-[min(100%,16rem)] flex-1">
                 <span aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#d8b576]">⌕</span>
                 <input ref={searchInput} type="search" value={query} onChange={event=>setQuery(event.target.value)} onKeyDown={event=>{if(event.key==="Escape"&&query){event.preventDefault();setQuery("");}}} aria-label={isEnglish ? "Search photos in this album" : "ស្វែងរករូបថតក្នុងអាល់ប៊ុមនេះ"} placeholder={isEnglish ? "Search photos in this album" : "ស្វែងរករូបថតក្នុងអាល់ប៊ុមនេះ"} className="collection-search w-full rounded-full border border-white/15 bg-[#100d12] py-3 pl-10 pr-12 text-sm text-[#f8f5f0] focus:border-[#d8b576]/70 focus:outline-none focus:ring-2 focus:ring-[#d8b576]/15"/>
                 {query && <button type="button" aria-label={isEnglish?"Clear album search":"សម្អាតការស្វែងរក"} data-gallery-search-clear onClick={()=>{setQuery("");searchInput.current?.focus();}} className="absolute right-1 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-xl text-[#d8b576] hover:bg-white/10"><span aria-hidden>×</span></button>}
               </div>
-              <p role="status" data-album-filter-count className="px-2 text-sm tabular-nums text-slate-400">{isEnglish ? (normalizedQuery ? visiblePhotos.length+" of "+album.photos.length+" photos" : album.photos.length+(album.photos.length===1?" photo":" photos")) : (normalizedQuery ? "រូបថត "+visiblePhotos.length+" ក្នុងចំណោម "+album.photos.length : "រូបថត "+album.photos.length)}</p>
-              {normalizedQuery && <button type="button" data-album-show-all onClick={()=>{setQuery("");searchInput.current?.focus();}} className="account-pill">{isEnglish?"Show all photos":"បង្ហាញរូបថតទាំងអស់"}</button>}
+              {favoritesEnabled&&<button type="button" data-album-favorites-filter aria-pressed={favoritesOnly} onClick={()=>setFavoriteAlbum(favoritesOnly?null:slug)} className="flex min-h-11 items-center gap-2 rounded-full border border-white/15 px-4 py-2 text-sm text-slate-300 aria-pressed:border-[#d8b576]/50 aria-pressed:bg-[#d8b576]/10 aria-pressed:text-[#d8b576]"><span aria-hidden="true">{favoritesOnly?"♥":"♡"}</span>{isEnglish?"Favorites":"រូបថតដែលចូលចិត្ត"} <span className="tabular-nums">{favoriteCount}</span></button>}
+              <p role="status" data-album-filter-count className="px-2 text-sm tabular-nums text-slate-400">{isEnglish ? (filtered ? visiblePhotos.length+" of "+album.photos.length+" photos" : album.photos.length+(album.photos.length===1?" photo":" photos"))  : (filtered ? "រូបថត "+visiblePhotos.length+" ក្នុងចំណោម "+album.photos.length : "រូបថត "+album.photos.length)}</p>
+              {filtered && <button type="button" data-album-show-all onClick={()=>{setQuery("");setFavoriteAlbum(null);searchInput.current?.focus();}} className="account-pill">{isEnglish?"Show all photos":"បង្ហាញរូបថតទាំងអស់"}</button>}
             </section> : null}
             {album.photos.length === 0 ? (
               <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-slate-400">
@@ -178,7 +191,7 @@ export default function AlbumViewer() {
                   : "មិនទាន់មានរូបថតសាធារណៈក្នុងអាល់ប៊ុមនេះទេ។"}
               </p>
             ) : visiblePhotos.length === 0 ? (
-              <p data-album-no-results className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-slate-400">{isEnglish?"No photos match this search. Try another word or show all photos.":"គ្មានរូបថតដែលត្រូវគ្នា។ សូមសាកល្បងពាក្យផ្សេង ឬបង្ហាញរូបថតទាំងអស់។"}</p>
+              <p data-album-no-results className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-slate-400">{isEnglish?"No photos match these filters. Try another word or show all photos.":"គ្មានរូបថតដែលត្រូវគ្នា។ សូមសាកល្បងពាក្យផ្សេង ឬបង្ហាញរូបថតទាំងអស់។"}</p>
             ) : (
               <div
                 className={
@@ -198,7 +211,7 @@ export default function AlbumViewer() {
                       contentVisibility: "auto",
                       containIntrinsicSize: "auto 320px",
                     }}
-                    className="group overflow-hidden rounded-2xl border border-white/10 bg-[#151218]"
+                    className="group relative overflow-hidden rounded-2xl border border-white/10 bg-[#151218]"
                   >
                     <button
                       type="button"
@@ -207,6 +220,7 @@ export default function AlbumViewer() {
                       onPointerDown={() => prefetchPhotoDetail(photo.src)}
                       onClick={() => {
                         start(false);
+                        setViewerPhotos(lightboxPhotos);
                         setLightboxIndex(index);
                         setLightboxOpen(true);
                       }}
@@ -229,6 +243,7 @@ export default function AlbumViewer() {
                         />
                       </div>
                     </button>
+                    {favoritesEnabled&&<button data-album-favorite-toggle type="button" aria-pressed={saved.has(photo.src)} aria-label={(isEnglish?(saved.has(photo.src)?"Remove from favorites":"Add to favorites"):(saved.has(photo.src)?"ដកចេញពីរូបថតដែលចូលចិត្ត":"បន្ថែមទៅរូបថតដែលចូលចិត្ត"))+": "+photo.title} onClick={()=>toggle(photo.src)} className="absolute right-2 top-2 grid size-11 place-items-center rounded-full border border-white/25 bg-black/60 text-2xl text-white shadow-sm transition hover:bg-black/80 aria-pressed:text-rose-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d8b576]">{saved.has(photo.src)?"♥":"♡"}</button>}
                     <div className="p-4">
                       <h2 className="font-serif text-xl">{photo.title}</h2>
                       {photo.description && (
@@ -253,7 +268,7 @@ export default function AlbumViewer() {
       {lightboxOpen && (
         <PhotoLightbox
           key={`${lightboxOpen}-${lightboxIndex}-${album?.id ?? ""}`}
-          photos={lightboxPhotos}
+          photos={viewerPhotos}
           autoStart={cinema}
           initialIndex={lightboxIndex}
           open={lightboxOpen}
