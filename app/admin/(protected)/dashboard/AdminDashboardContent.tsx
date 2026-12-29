@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { dashboardPanelFromHash, pushAdminHash, type DashboardPanel } from "../../navigationState";
 import type { AdminAlbumPhoto, AdminAlbumView } from "../../../../lib/albums/admin";
 import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
 import Monitor from "./Monitor";
@@ -12,7 +13,7 @@ import AlbumManagement from "./AlbumManagement";
 import FestivalCalendarManagement from "./FestivalCalendarManagement";
 import { useLanguage } from "../../../components/LanguageContext";
 
-type Panel = "overview" | "albums" | "journey" | "calendar" | "library" | "activity";
+type Panel = DashboardPanel;
 
 export default function AdminDashboardContent({ counts, albums, photos, calendarYear, festivalSchedules, festivalCalendarError }: {
   counts: { total: number; public: number; private: number };
@@ -27,7 +28,15 @@ export default function AdminDashboardContent({ counts, albums, photos, calendar
   const t = (english: string, khmer: string) => en ? english : khmer;
   const [panel, setPanel] = useState<Panel>("overview");
   const [visited, setVisited] = useState<Set<Panel>>(()=>new Set(["overview"]));
-  function selectPanel(id:Panel) { setPanel(id);setVisited(previous=>previous.has(id)?previous:new Set([...previous,id])); }
+  useEffect(() => {
+    let frame = 0;
+    const sync = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => {
+      const id = dashboardPanelFromHash(window.location.hash); setPanel(id); setVisited(previous => previous.has(id) ? previous : new Set([...previous, id]));
+    }); };
+    sync(); window.addEventListener("hashchange", sync); window.addEventListener("popstate", sync);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("hashchange", sync); window.removeEventListener("popstate", sync); };
+  }, []);
+  function selectPanel(id:Panel) { setPanel(id);setVisited(previous=>previous.has(id)?previous:new Set([...previous,id])); pushAdminHash("#"+id); }
   const panels: { id: Panel; icon: string; en: string; km: string }[] = [
     { id:"overview", icon:"▦", en:"Overview", km:"ទិដ្ឋភាពទូទៅ" },
     { id:"albums", icon:"▧", en:"Albums", km:"អាល់ប៊ុម" },
@@ -48,16 +57,17 @@ export default function AdminDashboardContent({ counts, albums, photos, calendar
     selectPanel(id);
     requestAnimationFrame(()=>document.getElementById("admin-dashboard-views")?.scrollIntoView({block:"start",behavior:"instant"}));
   }
-  return <main className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
+  return <main data-admin-dashboard data-admin-panel={panel} className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
     <div className="mx-auto max-w-6xl">
       <div className="mb-6">
         <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#d8b576]">{t("Management workspace","កន្លែងគ្រប់គ្រង")}</p>
         <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{t("Admin dashboard","ផ្ទាំងគ្រប់គ្រង")}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">{t("Choose one task at a time. Your photos and website settings are managed from here.","ជ្រើសមុខងារមួយម្តងៗ ដើម្បីគ្រប់គ្រងរូបថត និងការកំណត់គេហទំព័រ។")}</p>
       </div>
-      <nav id="admin-dashboard-views" className="mb-6 grid scroll-mt-40 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#171319] p-2 sm:grid-cols-3 lg:grid-cols-6" aria-label={t("Dashboard sections","ផ្នែកគ្រប់គ្រង")}>
+      <nav id="admin-dashboard-views" className="mb-6 grid scroll-mt-4 sm:scroll-mt-40 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#171319] p-2 sm:grid-cols-3 lg:grid-cols-6" aria-label={t("Dashboard sections","ផ្នែកគ្រប់គ្រង")}>
         {panels.map(p=><button key={p.id} type="button" aria-pressed={panel===p.id} onClick={()=>selectPanel(p.id)} className={`min-h-12 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${panel===p.id?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"text-slate-300 hover:bg-white/5"}`}><span aria-hidden className="mr-2">{p.icon}</span>{t(p.en,p.km)}</button>)}
       </nav>
+      {panel!=="overview"&&<button type="button" className="admin-section-back" onClick={()=>open("overview")}>{t("← Back to overview","← ត្រឡប់ទៅទិដ្ឋភាពទូទៅ")}</button>}
       <section hidden={panel!=="overview"} className="space-y-7" aria-label={t("Overview","ទិដ្ឋភាពទូទៅ")}>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map(s=><article key={s.label} className="rounded-2xl border border-white/10 bg-[#171319] p-4 sm:p-5"><p className="text-xs font-medium text-slate-400">{s.label}</p><p className={`mt-2 text-3xl font-bold tabular-nums ${s.accent}`}>{s.value}</p></article>)}

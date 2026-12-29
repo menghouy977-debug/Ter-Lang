@@ -1,17 +1,23 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
+import { pushAdminHash } from "./navigationState";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "../components/LanguageContext";
 import { signOutAdmin } from "./actions";
+
+function LinkPending({en}: {en:boolean}) {
+  const {pending}=useLinkStatus();
+  return pending ? <span className="admin-nav-pending" role="status">{en ? "Opening…" : "កំពុងបើក…"}</span> : null;
+}
 
 export default function AdminNavigation({ email, preview = false }: { email: string; preview?: boolean }) {
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname();
   const en = language === "en";
   const links = [
-    { href: "/admin/dashboard", en: "Overview", km: "ផ្ទាំងគ្រប់គ្រង", icon: "▦" },
-    { href: "/admin/photos", en: "Photos & uploads", km: "រូបថត និងការបង្ហោះ", icon: "▧" },
+    { href: "/admin/dashboard#overview", en: "Overview", km: "ផ្ទាំងគ្រប់គ្រង", icon: "▦" },
+    { href: "/admin/photos#upload", en: "Photos & uploads", km: "រូបថត និងការបង្ហោះ", icon: "▧" },
     { href: "/admin/events", en: "Gallery events", km: "ព្រឹត្តិការណ៍", icon: "▤" },
     { href: "/admin/editor", en: "Website editor", km: "កែគេហទំព័រ", icon: "✎" },
   ];
@@ -20,10 +26,10 @@ export default function AdminNavigation({ email, preview = false }: { email: str
     { ...links[1], href: "/preview-admin?photos=1" }
   ] : links;
   return (
-    <header className="sticky top-0 z-40 border-b border-[#d8b576]/15 bg-[#120f15]/95 px-4 py-3 shadow-lg shadow-black/15 backdrop-blur-xl sm:px-8">
+    <header data-admin-navigation className="sm:sticky sm:top-0 z-40 border-b border-[#d8b576]/15 bg-[#120f15]/95 px-4 py-3 shadow-lg shadow-black/15 backdrop-blur-xl sm:px-8">
       <div className="mx-auto max-w-6xl space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link href={preview ? "/preview-admin" : "/admin/dashboard"} className="flex min-w-0 items-center gap-3">
+          <Link href={preview ? "/preview-admin" : "/admin/dashboard#overview"} className="flex min-w-0 items-center gap-3">
             <span aria-hidden="true" className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#d8b576]/30 bg-[#d8b576]/10 text-xl text-[#d8b576]">♡</span>
             <div className="min-w-0">
               <p className="text-sm font-semibold text-[#f8f5f0]">Our Memories <span className="text-[#d8b576]">· Admin</span></p>
@@ -40,8 +46,8 @@ export default function AdminNavigation({ email, preview = false }: { email: str
         </div>
         <nav className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" aria-label={en ? "Admin navigation" : "មុខងារអ្នកគ្រប់គ្រង"}>
           {entries.map(link=>{
-            const active = preview ? false : pathname === link.href;
-            return <Link key={link.href} href={link.href} aria-current={active?"page":undefined} className={`flex min-h-10 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${active?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/25":"text-slate-300 hover:bg-white/5 hover:text-white"}`}><span aria-hidden="true" className="text-base">{link.icon}</span>{en?link.en:link.km}</Link>;
+            const active = !preview && pathname === link.href.split("#")[0];
+            return <Link key={link.href} href={link.href} onClick={event => { const [path,hash]=link.href.split("#"); if(hash && path===pathname && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && event.button===0){event.preventDefault();pushAdminHash("#"+hash); requestAnimationFrame(()=>document.getElementById(hash==="overview"?"admin-dashboard-views":hash)?.scrollIntoView({block:"start",behavior:"instant"}));} }} aria-current={active?"page":undefined} className={`relative flex min-h-12 flex-wrap items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition ${active?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/25":"text-slate-300 hover:bg-white/5 hover:text-white"}`}><span aria-hidden="true" className="text-base">{link.icon}</span>{en?link.en:link.km}<LinkPending en={en}/></Link>;
           })}
         </nav>
       </div>

@@ -1113,3 +1113,16 @@ html:lang(km) .admin-feature-controls h2 { font-family:var(--font-khmer),sans-se
 .admin-feature-primary:disabled,.admin-feature-secondary:disabled { cursor:default; opacity:.45; }
 .admin-feature-primary:focus-visible,.admin-feature-secondary:focus-visible { outline:2px solid #f4d9aa; outline-offset:3px; }
 @media(max-width:639px) { .admin-feature-controls {scroll-margin-top:14rem;} .admin-feature-save-actions>button{flex:1 1 12rem;} }
+
+/* The admin workspace should respond immediately, without visitor page fades or smooth-scroll delays. */
+html:has(.admin-static-page) { scroll-behavior:auto !important; }
+.admin-static-page { min-height:100vh; }
+.admin-nav-pending { font-size:.65rem; line-height:1; color:#f4d9aa; white-space:nowrap; }
+.admin-section-back { display:inline-flex; align-items:center; min-height:44px; margin-bottom:1rem; padding:.6rem 1rem; border:1px solid #d8b57650; border-radius:.75rem; background:#201a21; color:#f4d9aa; font-size:.8rem; font-weight:600; cursor:pointer; }
+.admin-route-loading { display:flex; align-items:center; gap:1rem; min-height:9rem; max-width:66rem; margin:2rem auto; padding:1.5rem; border:1px solid #d8b57630; border-radius:1rem; background:#171319; }
+.admin-route-loading h1 { color:#f4d9aa; font-weight:600; }
+.admin-route-loading p { margin-top:.3rem; color:#c0b4b6; font-size:.8rem; }
+.admin-loading-spinner { width:1.4rem; height:1.4rem; flex:none; border:2px solid #d8b57645; border-top-color:#f4d9aa; border-radius:50%; animation:admin-load-spin .8s linear infinite; }
+@keyframes admin-load-spin { to { transform:rotate(360deg); } }
+@media(prefers-reduced-motion:reduce) { .admin-loading-spinner { animation:none; } }
+@media(max-width:639px) { .admin-route-loading { margin:1rem; padding:1rem; } .admin-static-page .admin-feature-controls { scroll-margin-top:1rem; } }

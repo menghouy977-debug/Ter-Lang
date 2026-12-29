@@ -10,18 +10,18 @@ export type AdminPhotoView = Omit<MemoryPhoto, "storage_path"> & {
 
 export async function listAdminPhotos(): Promise<AdminPhotoView[]> {
   const { supabase } = await requireAdmin();
-  const { data, error } = await supabase
+  const [{ data, error }, focus] = await Promise.all([supabase
     .from("memory_photos")
     .select(
       "id, title, description, memory_date, category, album_id, visibility, content_type, file_size, status, created_by, created_at, updated_at",
     )
-    .order("created_at", { ascending: false })
+    .order("created_at", { ascending: false }), focusPoints()]);
 
   if (error) {
     throw new Error("Unable to load photo records.", { cause: error });
   }
 
-  const focus=await focusPoints();return data.map((photo) => ({
+  return data.map((photo) => ({
     ...photo,focus:focus[photo.id],
     imageUrl:
       photo.status === "ready" ? `/api/admin/photos/${photo.id}/image` : null,

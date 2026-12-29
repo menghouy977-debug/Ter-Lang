@@ -9,6 +9,7 @@ import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSugges
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { photoViewFromHash, pushAdminHash } from "../../navigationState";
 import type { AdminAlbumOption } from "../../../../lib/albums/admin";
 import type { AdminPhotoView } from "../../../../lib/photos/admin";
 import {
@@ -235,19 +236,20 @@ export default function PhotoManagement({
   const [drafts, setDrafts] = useState<UploadDraft[]>([]);
   const [photoView,setPhotoView]=useState<"upload"|"manage">("upload");
   useEffect(()=>{
-    let frame=0;
+    let frame=0, scrollFrame=0;
     const applyHash=()=>{
+      cancelAnimationFrame(frame); cancelAnimationFrame(scrollFrame);
       frame=requestAnimationFrame(()=>{
         const target=window.location.hash.slice(1);
-        setPhotoView(target==="manage"||target==="dates"?"manage":"upload");
-        if(target)requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:"start",behavior:"instant"}));
+        setPhotoView(photoViewFromHash(window.location.hash));
+        if(target)scrollFrame=requestAnimationFrame(()=>document.getElementById(target)?.scrollIntoView({block:"start",behavior:"instant"}));
       });
     };
-    applyHash();window.addEventListener("hashchange",applyHash);
-    return()=>{cancelAnimationFrame(frame);window.removeEventListener("hashchange",applyHash)};
+    applyHash();window.addEventListener("hashchange",applyHash);window.addEventListener("popstate",applyHash);
+    return()=>{cancelAnimationFrame(frame);cancelAnimationFrame(scrollFrame);window.removeEventListener("hashchange",applyHash);window.removeEventListener("popstate",applyHash)};
   },[]);
   function chooseView(view:"upload"|"manage"){
-    setPhotoView(view); window.history.replaceState(window.history.state,"","#"+view);
+    setPhotoView(view); pushAdminHash("#"+view);
   }
   const albumPicker = useRef<HTMLInputElement>(null);
   const moreMemoriesPicker = useRef<HTMLInputElement>(null);
@@ -442,7 +444,7 @@ export default function PhotoManagement({
   }
 
   return (
-    <main className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
+    <main data-admin-photos data-photo-view={photoView} className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
       <div className="mx-auto max-w-6xl">
         <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
           {isEnglish ? "Your private collection" : "បណ្ដុំរូបថតឯកជនរបស់អ្នក"}
@@ -457,7 +459,7 @@ export default function PhotoManagement({
         </nav>
         <section
           id="upload" hidden={photoView!=="upload"}
-          className="mt-6 scroll-mt-40 rounded-[1.75rem] border border-white/10 bg-[#171319]/90 p-5 sm:p-8"
+          className="mt-6 scroll-mt-4 sm:scroll-mt-40 rounded-[1.75rem] border border-white/10 bg-[#171319]/90 p-5 sm:p-8"
         >
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
@@ -478,7 +480,7 @@ export default function PhotoManagement({
               disabled={uploading || normalAlbums.length === 0}
               id="upload-album"
               onClick={() => albumPicker.current?.click()}
-              className="group scroll-mt-40 rounded-2xl border border-[#d8b576]/45 bg-[#d8b576]/10 p-5 text-left transition hover:bg-[#d8b576]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group scroll-mt-4 sm:scroll-mt-40 rounded-2xl border border-[#d8b576]/45 bg-[#d8b576]/10 p-5 text-left transition hover:bg-[#d8b576]/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="block font-serif text-xl font-semibold text-[#f2d6a0]">
                 {isEnglish ? "Upload to Photo Album" : "បង្ហោះទៅអាល់ប៊ុមរូបថត (Photo Album)"}
@@ -513,7 +515,7 @@ export default function PhotoManagement({
               disabled={uploading}
               id="upload-more"
               onClick={() => moreMemoriesPicker.current?.click()}
-              className="group scroll-mt-40 rounded-2xl border border-[#d8a7b1]/50 bg-[#d8a7b1]/10 p-5 text-left transition hover:bg-[#d8a7b1]/20 disabled:cursor-not-allowed disabled:opacity-50"
+              className="group scroll-mt-4 sm:scroll-mt-40 rounded-2xl border border-[#d8a7b1]/50 bg-[#d8a7b1]/10 p-5 text-left transition hover:bg-[#d8a7b1]/20 disabled:cursor-not-allowed disabled:opacity-50"
             >
               <span className="block font-serif text-xl font-semibold text-[#f3cbd1]">
                 {isEnglish ? "Upload to More memories" : "បង្ហោះទៅអនុស្សាវរីយ៍បន្ថែម (More memories)"}
@@ -731,7 +733,7 @@ export default function PhotoManagement({
           )}
         </section>
 
-        <section id="manage" hidden={photoView!=="manage"} className="mt-12 scroll-mt-40">
+        <section id="manage" hidden={photoView!=="manage"} className="mt-12 scroll-mt-4 sm:scroll-mt-40">
           <div className="mb-6">
             <p className="text-[10px] uppercase tracking-[0.3em] text-[#d8b576]">
               {isEnglish ? "Library" : "បណ្ណាល័យ"}

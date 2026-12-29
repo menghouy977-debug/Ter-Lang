@@ -11,6 +11,10 @@ export default function PageTransition({
   const reduced = useReducedMotion();
   const pathname = usePathname();
 
+  // Admin is a workspace, not a presentation: keep its layout mounted across routes.
+  if (pathname.startsWith("/admin") || pathname === "/preview-admin") {
+    return <div className="admin-static-page" data-admin-static>{children}</div>;
+  }
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div

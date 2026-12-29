@@ -94,7 +94,7 @@ export default function Editor({
           setPersonal("");
           try {
             if (await saveProfile(profile.name, profile.avatar))
-              window.location.reload();
+              setPersonal(t("Profile saved.", "បានរក្សាទុកប្រវត្តិរូប។"));
             else setPersonal(failed);
           } catch {
             setPersonal(failed);

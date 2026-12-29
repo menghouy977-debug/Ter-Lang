@@ -1,7 +1,9 @@
 "use client";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { recentChanges, undoChange } from "../../history-actions";
 export default function History({ en }: { en: boolean }) {
+  const router = useRouter();
   const [items, set] = useState<Awaited<ReturnType<typeof recentChanges>>>([]);
   const [busy, lock] = useState(false),
     [message, status] = useState("");
@@ -21,7 +23,10 @@ export default function History({ en }: { en: boolean }) {
     try {
       if (id) {
         if (await undoChange(id)) {
-          window.location.reload();
+          status(en ? "Restored successfully." : "បានស្តារឡើងវិញដោយជោគជ័យ។");
+          router.refresh();
+          window.dispatchEvent(new Event("website-story-published"));
+          set(await recentChanges());
           return;
         }
         status(

@@ -1,10 +1,12 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createSupabaseServerClient } from "./server";
 import { ADMIN_USER_ID } from "./constants";
 
 export { ADMIN_USER_ID };
 
-export async function getAdminContext() {
+// React cache is request-scoped; every new server request still verifies the user.
+export const getAdminContext = cache(async function getAdminContext() {
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.getUser();
 
@@ -20,7 +22,7 @@ export async function getAdminContext() {
   }
 
   return { supabase, user: data.user };
-}
+});
 
 export async function requireAdmin() {
   const context = await getAdminContext();
