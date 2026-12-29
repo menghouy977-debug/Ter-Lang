@@ -5,7 +5,7 @@ import Dates from "./Dates";
 import Image from "next/image";
 import { useLanguage } from "../../../components/LanguageContext";
 import SiteControls from "./SiteControls";
-import FeatureControls from "./FeatureControls";
+import FeatureSettings from "./FeatureSettings";
 import { original, parseContent, portraits } from "../../../../lib/site";
 import { loadEditor, publishStory, saveProfile } from "../../editor-actions";
 
@@ -53,7 +53,9 @@ export default function Editor({
   const [profile, setProfile] = useState({ name, avatar });
   const [draft, setDraft] = useState(original);
   const [loaded, setLoaded] = useState(false);
+  const [loadAttempt, retryLoad] = useState(0);
   const [busy, setBusy] = useState(false);
+  const [publishing, setPublishing] = useState(false);
   const [message, setMessage] = useState("");
   const [personal, setPersonal] = useState("");
   useEffect(() => {
@@ -62,8 +64,13 @@ export default function Editor({
         setDraft(data);
         setLoaded(true);
       })
-      .catch(() => setMessage("Reload to retry · សូមព្យាយាមម្ដងទៀត។"));
-  }, []);
+      .catch(() => setMessage("Unable to load editor. Please retry. · សូមព្យាយាមម្ដងទៀត។"));
+  }, [loadAttempt]);
+  useEffect(() => {
+    if (loaded && window.location.hash === "#website-features") {
+      document.getElementById("website-features")?.scrollIntoView({block:"start", behavior:"instant"});
+    }
+  }, [loaded]);
   const fields = {
     first: t("First name", "ឈ្មោះទីមួយ"),
     second: t("Second name", "ឈ្មោះទីពីរ"),
@@ -116,21 +123,24 @@ export default function Editor({
         <p role="status">{personal}</p>
       </form>
       </details>
+      {loaded && <FeatureSettings initial={draft.features} en={en} busy={busy} lock={setBusy} onSaved={features => { setDraft(previous => ({ ...previous, features })); window.dispatchEvent(new Event("website-story-published")); }} />}
       <form
+        onChangeCapture={() => setMessage("")}
         onInvalidCapture={(event)=>{const group=(event.target as HTMLElement).closest("details");if(group)group.open=true}}
         onSubmit={async (e) => {
           e.preventDefault();
           if (!loaded || busy) return;
-          setBusy(true);
+          setBusy(true); setPublishing(true);
           setMessage("");
           try {
-            if (await publishStory(parseContent(draft)))
-              window.location.reload();
-            else setMessage(failed);
+            if (await publishStory(parseContent(draft))) {
+              setMessage(t("Saved and published. Your website is updated.", "បានរក្សាទុក និងផ្សព្វផ្សាយ។"));
+              window.dispatchEvent(new Event("website-story-published"));
+            } else setMessage(failed);
           } catch {
             setMessage(failed);
           } finally {
-            setBusy(false);
+            setBusy(false); setPublishing(false);
           }
         }}
       >
@@ -143,9 +153,9 @@ export default function Editor({
         </p>
         {loaded && (
           <>
-            <div className="sticky top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
-              <span className="mr-auto text-xs text-slate-400">{t("One publish saves all website sections.","ការបង្ហោះមួយរក្សាទុកគ្រប់ផ្នែក។")}</span>
-              <button disabled={busy} type="submit">{t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
+            <div className="sm:sticky sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
+              <span role="status" className="mr-auto text-xs text-slate-300">{message || t("Publish story, layout, dates and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
+              <button disabled={busy} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
               <button
                 type="button"
                 className="account-pill"
@@ -154,7 +164,6 @@ export default function Editor({
                 {t("Preview homepage", "មើលទំព័រដើម")}
               </button>
             </div>
-            <FeatureControls value={draft.features} update={features => setDraft(previous => ({...previous, features}))} en={en} busy={busy} />
             <details open className="rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("1. Story and names","១. រឿងរ៉ាវ និងឈ្មោះ")}</summary>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {(["km", "en"] as const).map((l) => (
@@ -258,6 +267,7 @@ export default function Editor({
             />
           </>
         )}
+        {!loaded && message && <button type="button" className="admin-feature-secondary" onClick={() => { setMessage(""); retryLoad(n => n + 1); }}>{t("Retry loading editor", "សាកល្បងម្តងទៀត")}</button>}
         <p role="status">
           {message || (!loaded ? t("Loading…", "កំពុងផ្ទុក…") : "")}
         </p>

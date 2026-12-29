@@ -1103,3 +1103,13 @@ html:lang(km) .admin-feature-controls h2 { font-family:var(--font-khmer),sans-se
 .photo-lightbox[data-filmstrip="off"] { padding-bottom:3.1rem; }
 .photo-lightbox[data-filmstrip="off"] .lightbox-stage { max-height:max(80px,calc(100dvh - 8.1rem)); }
 .photo-lightbox[data-filmstrip="off"] .lightbox-photo-image { max-height:max(60px,calc(100dvh - 10.7rem)); }
+/* Feature controls save independently from the rest of the editor. */
+.admin-feature-savebar { display:grid; gap:.75rem; margin-top:1rem; padding-top:1rem; border-top:1px solid #d8b57635; }
+.admin-feature-savebar p { font-size:.84rem; line-height:1.5; }
+.admin-feature-save-actions { display:flex; flex-wrap:wrap; gap:.6rem; justify-content:flex-end; }
+.admin-feature-primary,.admin-feature-secondary { min-height:44px; padding:.65rem 1rem; border-radius:.7rem; font-size:.84rem; font-weight:600; cursor:pointer; }
+.admin-feature-primary { background:#efd3a0; color:#21171a; border:1px solid #efd3a0; }
+.admin-feature-secondary { background:#171319; color:#f4d9aa; border:1px solid #d8b57650; }
+.admin-feature-primary:disabled,.admin-feature-secondary:disabled { cursor:default; opacity:.45; }
+.admin-feature-primary:focus-visible,.admin-feature-secondary:focus-visible { outline:2px solid #f4d9aa; outline-offset:3px; }
+@media(max-width:639px) { .admin-feature-controls {scroll-margin-top:14rem;} .admin-feature-save-actions>button{flex:1 1 12rem;} }

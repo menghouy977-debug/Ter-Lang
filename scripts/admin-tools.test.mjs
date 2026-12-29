@@ -52,7 +52,7 @@ const tracks = Array.from({ length: 15 }, (_, i) => ({
   artist: "",
   src: "/" + i,
 }));
-const { original, parseContent, publicContent } = load("lib/site.ts", {
+const { original, parseContent, parseWebsiteFeatures, publicContent } = load("lib/site.ts", {
   "../config/aboutUs": {
     aboutUsConfig: {
       displayNames: {
@@ -149,18 +149,28 @@ test("publishing feature controls requires admin and leaves existing site conten
     "../../lib/audioStorage":{audioFiles:async()=>{throw Error("Unexpected audio access")},validateMp3:async()=>false},
     "../../lib/activity":{logChange:async()=>{},publishFile:async(name,value)=>{assert.equal(name,"published.json");stored=structuredClone(value)}},
     "../../lib/privateData":{readFileData:async(name,fallback)=>{assert.equal(name,"published.json");return structuredClone(stored??fallback)}},
-    "../../lib/site":{original,parseContent,portraits:[original.portrait]},
+    "../../lib/site":{original,parseContent,parseWebsiteFeatures,portraits:[original.portrait]},
   });
   const features={...original.features,dailyMemory:false,galleryShortcuts:false,dailyMemoryPhotoId:crypto.randomUUID()};
   const draft={...original,features};
   await assert.rejects(()=>action.publishStory(draft),/Not admin/);
   assert.equal(stored,null);
+  await assert.rejects(()=>action.publishWebsiteFeatures(features),/Not admin/);
   authorized=true;
-  assert.equal(await action.publishStory(draft),true);
+  assert.equal(await action.publishWebsiteFeatures(features),true);
   assert.deepEqual(stored.features,features);
   assert.deepEqual(stored.music,original.music);
   assert.deepEqual(stored.en,original.en);
   assert.deepEqual((await action.loadEditor()).features,features);
-  assert.equal(await action.publishStory({...draft,features:{dailyMemory:"no"}}),false);
+  assert.equal(await action.publishWebsiteFeatures({...features,dailyMemory:"no"}),false);
+  assert.equal(await action.publishWebsiteFeatures({dailyMemory:true}),false);
+  const changedStory={...original,en:{...original.en,description:"New story text"}};
+  assert.equal(await action.publishStory(changedStory),true);
+  assert.equal(stored.en.description,"New story text");
+  assert.deepEqual(stored.features,features);
+  assert.equal(await action.publishWebsiteFeatures({...features,galleryShortcuts:true}),true);
+  assert.equal(stored.en.description,"New story text");
+  assert.equal(stored.features.galleryShortcuts,true);
+  assert.equal(await action.publishWebsiteFeatures(features),true);
   assert.deepEqual(stored.features,features);
 });

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import type { WebsiteFeatures } from "../../../../lib/site";
 import { eligibleDailyMemories, type DailyPhoto, type DailyAlbum } from "../../../../lib/dailyMemory";
 import { loadDailyMemoryLedger } from "../../../components/dailyMemoryFeed";
@@ -10,25 +10,26 @@ const switches = [
   { id:"photoFilmstrip", en:"Photo thumbnail strip", km:"ជួររូបថតតូចៗ", noteEn:"Show clickable thumbnails in the photo viewer. Arrows, counter and zoom always remain.", noteKm:"បង្ហាញរូបតូចៗក្នុងកម្មវិធីមើលរូបថត។ ព្រួញ លេខរូប និងពង្រីកនៅតែដំណើរការ។" },
 ] as const;
 
-export default function FeatureControls({ value, update, en, busy = false }: {
-  value: WebsiteFeatures; update: (next: WebsiteFeatures) => void; en: boolean; busy?: boolean;
+export default function FeatureControls({ value, update, en, busy = false, children }: {
+  value: WebsiteFeatures; update: (next: WebsiteFeatures) => void; en: boolean; busy?: boolean; children?: ReactNode;
 }) {
   const [options, setOptions] = useState<{ photo: DailyPhoto; album: DailyAlbum }[]>([]);
   const [state, setState] = useState<"loading"|"ready"|"error">("loading");
+  const [attempt, retry] = useState(0);
   useEffect(() => {
     let active = true;
     loadDailyMemoryLedger().then(data => {
       if (active) { setOptions(eligibleDailyMemories(data.photos, data.albums, data.events)); setState("ready"); }
     }).catch(() => { if (active) setState("error"); });
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
   const missingPin = !!value.dailyMemoryPhotoId && !options.some(item => item.photo.id === value.dailyMemoryPhotoId);
   return (
     <section id="website-features" className="admin-feature-controls" aria-labelledby="website-features-heading">
       <div>
         <p className="admin-feature-kicker">{en ? "Quick control" : "ការគ្រប់គ្រងរហ័ស"}</p>
         <h2 id="website-features-heading">{en ? "Website features" : "មុខងារគេហទំព័រ"}</h2>
-        <p className="text-sm text-slate-300">{en ? "Choose what visitors see. Changes take effect when you publish the website. Nothing is deleted." : "ជ្រើសរើសអ្វីដែលអ្នកទស្សនាអាចមើលឃើញ។ ការផ្លាស់ប្តូរមានប្រសិទ្ធភាពបន្ទាប់ពីផ្សព្វផ្សាយ។ មិនលុបទិន្នន័យទេ។"}</p>
+        <p className="text-sm text-slate-300">{en ? "Choose what visitors see. Save these controls separately from your story and playlist. Nothing is deleted." : "ជ្រើសរើសអ្វីដែលអ្នកទស្សនាអាចមើលឃើញ។ រក្សាទុកការកំណត់នេះដោយឡែកពីរឿងរ៉ាវ និងបទចម្រៀង។ មិនមានអ្វីត្រូវបានលុបឡើយ។"}</p>
       </div>
       <div className="admin-feature-list">
         {switches.map(item => (
@@ -58,11 +59,13 @@ export default function FeatureControls({ value, update, en, busy = false }: {
                    missingPin ? (en ? "That photo is no longer in the visible album list. Visitors will see an automatic memory instead." : "រូបថតនេះលែងមានក្នុងអាល់ប៊ុមដែលបង្ហាញទៀតហើយ។ ប្រើការជ្រើសរើសស្វ័យប្រវត្តិវិញ។") :
                    en ? "Automatic rotates at Cambodian midnight. A selected public photo stays featured until you change it." : "ស្វ័យប្រវត្តិប្តូរនៅពាក់កណ្តាលអធ្រាត្រ។ រូបថតសាធារណៈដែលបានជ្រើសរើសនឹងបង្ហាញរហូតដល់អ្នកផ្លាស់ប្តូរ។"}
                 </p>
+                {state === "error" && <button type="button" className="admin-feature-secondary" onClick={() => { setState("loading"); retry(n => n + 1); }} disabled={busy}>{en ? "Retry photos" : "សាកល្បងរូបថតម្តងទៀត"}</button>}
               </div>
             )}
           </div>
         ))}
       </div>
+      {children}
     </section>
   );
 }

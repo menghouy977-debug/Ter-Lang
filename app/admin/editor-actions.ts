@@ -4,7 +4,7 @@ import { audioFiles, validateMp3 } from "../../lib/audioStorage";
 import { logChange, publishFile } from "../../lib/activity";
 import { readFileData } from "../../lib/privateData";
 import { original } from "../../lib/site";
-import { parseContent, portraits, type Content } from "../../lib/site";
+import { parseContent, parseWebsiteFeatures, portraits, type Content, type WebsiteFeatures } from "../../lib/site";
 
 export async function saveProfile(name: string, portrait: string) {
   const { supabase } = await requireAdmin();
@@ -43,7 +43,7 @@ export async function previewMusic(id: string) {
 export async function publishStory(input: Content) {
   const existing = await loadEditor();
   try {
-    const value = parseContent(input);
+    const value = { ...parseContent(input), features: existing.features };
     for (const track of value.uploads) {
       if (
         !existing.uploads.some((u) => u.id === track.id) &&
@@ -57,6 +57,19 @@ export async function publishStory(input: Content) {
       original,
       "Website, homepage & playlist",
     );
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// Save only these controls, never an unrelated story, photo, or playlist draft.
+export async function publishWebsiteFeatures(input: WebsiteFeatures) {
+  const existing = await loadEditor();
+  try {
+    if (!input || ["dailyMemory", "galleryShortcuts", "photoFilmstrip", "dailyMemoryPhotoId"].some(key => !Object.hasOwn(input, key))) return false;
+    const features = parseWebsiteFeatures(input);
+    await publishFile("published.json", { ...existing, features }, original, "Website feature controls");
     return true;
   } catch {
     return false;
