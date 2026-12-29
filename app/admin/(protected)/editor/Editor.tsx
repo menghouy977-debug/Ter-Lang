@@ -187,8 +187,8 @@ export default function Editor({
         </p>
         {loaded && (
           <>
-            <div className="sm:sticky sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
-              <span role="status" className="mr-auto text-xs text-slate-300">{message || t("Publish wording, story, layout, dates and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
+            <div data-editor-action-bar className="editor-action-bar sticky top-0 sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
+              <span role="status" className="editor-action-status mr-auto text-xs text-slate-300">{message || t("Publish wording, story, layout, dates and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
               <a href="#editor-sections" onClick={event=>{if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0)return;event.preventDefault();pushAdminHash("#editor-sections");}} className="rounded-full border border-white/15 px-3 py-2 text-xs text-slate-200 hover:border-[#d8b576]/40">{t("↑ Sections","↑ ផ្នែកកែសម្រួល")}</a>
               <button disabled={busy} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
               <button
@@ -199,10 +199,10 @@ export default function Editor({
                 {t("Preview homepage", "មើលទំព័រដើម")}
               </button>
             </div>
-            <details id="visitor-copy" className="scroll-mt-4 sm:scroll-mt-64 rounded-xl border border-[#d8b576]/30 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("Visitor page wording", "អត្ថបទសម្រាប់ទំព័រអ្នកទស្សនា")}</summary>
+            <details id="visitor-copy" className="editor-public-section scroll-mt-40 sm:scroll-mt-64 rounded-xl border border-[#d8b576]/30 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("Visitor page wording", "អត្ថបទសម្រាប់ទំព័រអ្នកទស្សនា")}</summary>
               <VisitorCopyEditor value={draft.visitorCopy} update={visitorCopy=>setDraft(previous=>({...previous,visitorCopy}))} en={en} busy={busy}/>
             </details>
-            <details id="editor-story" open className="scroll-mt-4 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("1. Story and names","១. រឿងរ៉ាវ និងឈ្មោះ")}</summary>
+            <details id="editor-story" open className="editor-public-section scroll-mt-40 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("1. Story and names","១. រឿងរ៉ាវ និងឈ្មោះ")}</summary>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               {(["km", "en"] as const).map((l) => (
                 <button
@@ -247,14 +247,14 @@ export default function Editor({
               </label>
             ))}
             </details>
-            <details id="editor-portrait" className="scroll-mt-4 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("2. Homepage photo","២. រូបថតទំព័រដើម")}</summary>
+            <details id="editor-portrait" className="editor-public-section scroll-mt-40 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("2. Homepage photo","២. រូបថតទំព័រដើម")}</summary>
             <h3>{t("Homepage portrait", "រូបថតទំព័រដើម")}</h3>
             <Picker
               value={draft.portrait}
               update={(portrait) => setDraft({ ...draft, portrait })}
             />
             </details>
-            <details id="editor-dates" className="scroll-mt-4 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("3. Special dates","៣. កាលបរិច្ឆេទពិសេស")}</summary>
+            <details id="editor-dates" className="editor-public-section scroll-mt-40 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("3. Special dates","៣. កាលបរិច្ឆេទពិសេស")}</summary>
             <fieldset className="mt-3 grid gap-3">
               <legend>
                 {t(
@@ -287,7 +287,7 @@ export default function Editor({
               update={(birthdays) => setDraft({ ...draft, birthdays })}
             />
             </details>
-            <details id="editor-layout" className="scroll-mt-4 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("4. Homepage layout and music","៤. ទំព័រដើម និងតន្ត្រី")}</summary>
+            <details id="editor-layout" className="editor-public-section scroll-mt-40 sm:scroll-mt-64 rounded-xl border border-white/10 p-4"><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("4. Homepage layout and music","៤. ទំព័រដើម និងតន្ត្រី")}</summary>
             <div className="mt-4"><SiteControls
               draft={draft}
               update={setDraft}
