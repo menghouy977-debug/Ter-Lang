@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import { galleryJson, prefetchAlbum } from "./galleryPrefetch";
+import { matchesGalleryText, normalizeGalleryQuery } from "../../lib/gallerySearch";
 
 type PublicAlbumCard = {point?:[number,number];
   id: string;
@@ -19,7 +20,7 @@ type PublicAlbumCard = {point?:[number,number];
   cover: {focus?:[number,number]; src: string; alt: string } | null;
 };
 
-export default function DynamicAlbumsGallery({ query }: { query: string }) {
+export default function DynamicAlbumsGallery({ query, photoMatches, photoSearchLoading, photoSearchError }: { query: string; photoMatches: ReadonlyMap<string,number>; photoSearchLoading: boolean; photoSearchError: boolean }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const [events, setEvents] = useState<GalleryEvent[]>([]);
@@ -61,23 +62,13 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
   }, []);
 
   const groups = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const q = normalizeGalleryQuery(query);
     const remaining = new Map(albums.map((a) => [a.id, a]));
     const matches = (a: PublicAlbumCard) =>
-      (a.name + " " + a.description).toLowerCase().includes(q);
+      matchesGalleryText(q, a.name, a.description) || photoMatches.has(a.slug);
     const list: { event: GalleryEvent | null; cards: PublicAlbumCard[] }[] = [];
     for (const event of events) {
-      const all = (
-        event.en +
-        " " +
-        event.km +
-        " " +
-        (event.location ?? "") +
-        " " +
-        (event.date ?? "")
-      )
-        .toLowerCase()
-        .includes(q);
+      const all = matchesGalleryText(q, event.en, event.km, event.location, event.date);
       const cards: PublicAlbumCard[] = [];
       for (const id of event.albums) {
         const album = remaining.get(id);
@@ -90,7 +81,8 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
     // Keep unassigned albums searchable and saved, but omit their default section.
     if (other.length && (events.length === 0 || q)) list.push({ event: null, cards: other });
     return list;
-  }, [albums, events, query]);
+  }, [albums, events, query, photoMatches]);
+  const matchCount = groups.reduce((total, group) => total + group.cards.length, 0);
 
   if (loading) {
     return (
@@ -119,7 +111,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
       </section>
     );
   }
-  if (albums.length === 0) return null;
+  if (albums.length === 0 && !query.trim()) return null;
 
   return (
     <section
@@ -142,10 +134,15 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
         </p>
       </header>
 
+      {query.trim() && <p data-gallery-album-results role="status" className="mb-5 text-sm text-[#d8b576]">
+        {isEnglish ? matchCount + (matchCount === 1 ? " matching album" : " matching albums") : "អាល់ប៊ុមដែលត្រូវគ្នា៖ " + matchCount}
+        {photoSearchLoading && (isEnglish ? " · Checking photos…" : " · កំពុងស្វែងរករូបថត…")}
+        {photoSearchError && (isEnglish ? " · Some photo matches could not be loaded." : " · មិនអាចស្វែងរករូបថតខ្លះបាន។")}
+      </p>}
       {groups.length === 0 ? (
         <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-6 text-center text-sm text-slate-400">
           {isEnglish
-            ? "No public albums match your search."
+            ? (photoSearchLoading ? "Checking photo titles and captions…" : "No public albums match your search.")
             : "រកមិនឃើញអាល់ប៊ុមសាធារណៈតាមពាក្យស្វែងរកទេ។"}
         </p>
       ) : (
@@ -210,6 +207,7 @@ export default function DynamicAlbumsGallery({ query }: { query: string }) {
                     <h3 className="font-serif text-2xl text-[#f8f5f0]">
                       {album.name}
                     </h3>
+                    {query.trim() && !!photoMatches.get(album.slug) && <p data-album-photo-matches className="mt-2 text-xs font-medium text-[#d8b576]">{isEnglish ? photoMatches.get(album.slug) + (photoMatches.get(album.slug) === 1 ? " matching photo inside" : " matching photos inside") : "រូបថតដែលត្រូវគ្នា៖ " + photoMatches.get(album.slug)}</p>}
                     {album.description && (
                       <p data-gallery-card-description className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">
                         {album.description}

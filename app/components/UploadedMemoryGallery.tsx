@@ -8,6 +8,7 @@ import type { LightboxPhoto } from "./PhotoLightbox";
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { useLanguage } from "./LanguageContext";
 import type { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
+import { matchesGalleryText, normalizeGalleryQuery } from "../../lib/gallerySearch";
 
 export default function UploadedMemoryGallery({
   query,
@@ -36,7 +37,7 @@ export default function UploadedMemoryGallery({
   const [snapshot, saveSnapshot] = useState<LightboxPhoto[]>([]);
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
-  const normalizedQuery = query.trim().toLocaleLowerCase();
+  const normalizedQuery = normalizeGalleryQuery(query);
   const { saved, toggle } = useFavorites();
   const [favorites, setFavorites] = useState(false);
   const [month, setMonth] = useState("");
@@ -54,9 +55,7 @@ export default function UploadedMemoryGallery({
       (!month || photo.memoryDate?.slice(5, 7) === month) &&
       (!year || photo.memoryDate?.startsWith(year)) &&
       (!date || photo.memoryDate === date) &&
-      `${photo.title} ${photo.description} ${photo.category} ${photo.memoryDate ?? ""}`
-        .toLocaleLowerCase()
-        .includes(normalizedQuery),
+      matchesGalleryText(normalizedQuery, photo.title, photo.description, photo.category, photo.memoryDate),
   );
   const lightboxPhotos: LightboxPhoto[] = visiblePhotos.map((photo) => ({
     src: photo.src,
@@ -266,6 +265,7 @@ export default function UploadedMemoryGallery({
         </p>
       )}
 
+      {normalizedQuery && !loading && !error && <p data-gallery-photo-results role="status" className="mb-5 text-sm text-[#d8b576]">{isEnglish ? visiblePhotos.length + (visiblePhotos.length === 1 ? " matching standalone photo" : " matching standalone photos") : "រូបថតដាច់ដោយឡែកដែលត្រូវគ្នា៖ " + visiblePhotos.length}</p>}
       {visiblePhotos.length > 0 && (
         <div data-gallery-grid="photos" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {visiblePhotos.slice(0, limit).map((photo, photoIndex) => (

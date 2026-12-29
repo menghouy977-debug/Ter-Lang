@@ -1,6 +1,6 @@
 "use client";
 
-import { useContext, useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useStory, StoryReady } from "../components/StoryProvider";
 import { findGalleryReturnY, finishGalleryReturn, getGalleryReturn, rememberGalleryDeparture } from "../components/galleryScroll";
 import { useLanguage } from "../components/LanguageContext";
@@ -13,6 +13,7 @@ import { jumpToGallerySection } from "../components/galleryNavigation";
 import UploadedMemoryGallery from "../components/UploadedMemoryGallery";
 import DynamicAlbumsGallery from "../components/DynamicAlbumsGallery";
 import { isMoreMemoriesAlbum } from "../../lib/photos/destinations";
+import { matchingAlbumPhotoCounts } from "../../lib/gallerySearch";
 
 export default function GalleryPage() {
   const { language } = useLanguage();
@@ -24,6 +25,8 @@ export default function GalleryPage() {
   const standaloneLibrary = { ...library, photos: library.photos.filter((photo) => isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug })) };
   const [query, setQuery] = useState("");
   const mainRef = useRef<HTMLElement>(null);
+  const searchRef = useRef<HTMLInputElement>(null);
+  const albumPhotoMatches = useMemo(() => matchingAlbumPhotoCounts(library.photos.filter(photo => !isMoreMemoriesAlbum({id:photo.albumId,slug:photo.albumSlug})), query), [library.photos, query]);
 
   useEffect(() => {
     if (!storyReady) return;
@@ -116,13 +119,16 @@ export default function GalleryPage() {
             ⌕
           </span>
           <input
+            ref={searchRef}
             type="search"
             value={query}
+            onKeyDown={event => { if (event.key === "Escape" && query) { event.preventDefault(); setQuery(""); } }}
             onChange={(event) => setQuery(event.target.value)}
             aria-label={isEnglish ? "Search memory collections" : "ស្វែងរកបណ្ដុំអនុស្សាវរីយ៍"}
             placeholder={isEnglish ? "Find an event, album or photo…" : "ស្វែងរកព្រឹត្តិការណ៍ អាល់ប៊ុម ឬរូបថត..."}
-            className="collection-search w-full rounded-full border border-white/15 bg-[#151218]/80 py-3.5 pl-12 pr-5 text-sm text-[#f8f5f0] outline-none transition placeholder:text-slate-500 focus:border-[#d8b576]/70 focus:ring-2 focus:ring-[#d8b576]/15"
+            className="collection-search w-full rounded-full border border-white/15 bg-[#151218]/80 py-3.5 pl-12 pr-14 text-sm text-[#f8f5f0] outline-none transition placeholder:text-slate-500 focus:border-[#d8b576]/70 focus:ring-2 focus:ring-[#d8b576]/15"
           />
+          {query && <button type="button" data-gallery-search-clear aria-label={isEnglish ? "Clear gallery search" : "សម្អាតការស្វែងរក"} onClick={() => {setQuery("");searchRef.current?.focus();}} className="absolute right-2 top-1/2 grid size-10 -translate-y-1/2 place-items-center rounded-full text-xl text-[#d8b576] hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d8b576]"><span aria-hidden="true">×</span></button>}
         </div>
         {storyReady && canChooseGalleryDensity(features.galleryLayout) && <GalleryDensityControl density={density} choose={choose} en={isEnglish}/>}
         </div>
@@ -135,7 +141,7 @@ export default function GalleryPage() {
           </div>
         )}
         <div id="gallery-albums" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "Photo albums" : "អាល់ប៊ុមរូបថត"}>
-          <DynamicAlbumsGallery query={query} />
+          <DynamicAlbumsGallery query={query} photoMatches={albumPhotoMatches} photoSearchLoading={library.loading} photoSearchError={library.error} />
         </div>
         <div id="gallery-memories" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម"}>
           <UploadedMemoryGallery library={standaloneLibrary} query={query} />
