@@ -940,3 +940,36 @@ body:has([data-stage-art]) :is(.story-frame,.festival-photo)::after{content:"✿
 @media(max-width:640px){.story-dust i:nth-child(even){display:none}}
 .journey-edit :is(input:not([type=checkbox]),textarea,select){display:block;min-width:0;width:100%;border:1px solid #d8a7b144;border-radius:10px;background:#211922;color:#fff3ed;padding:.65rem}
 .journey-edit summary{cursor:pointer;padding:.7rem 0}
+
+/* A compact, touch-friendly photo filmstrip: always leave space for the photo. */
+.photo-lightbox { padding-top: 5rem; padding-bottom: 7.25rem; }
+.lightbox-stage { max-height: max(100px, calc(100dvh - 12.25rem)); scrollbar-width: thin; scrollbar-color: #b29179 #171319; }
+.lightbox-photo-image { width: auto; height: auto; max-width: min(90vw, 1200px); max-height: max(80px, calc(100dvh - 15.25rem)); }
+.lightbox-filmstrip {
+  padding-bottom: max(1.15rem, env(safe-area-inset-bottom));
+  padding-top: .65rem;
+  background: linear-gradient(0deg, #07080b, #07080be8 70%, transparent);
+}
+.lightbox-filmstrip-tile {
+  width: clamp(42px, 14vw, 64px);
+  aspect-ratio: 4 / 3;
+  opacity: .58;
+}
+.lightbox-filmstrip-tile[aria-current="true"] {
+  opacity: 1;
+  border-color: #f1ccaa;
+  box-shadow: 0 0 0 1px #f1ccaa, 0 4px 18px #edc5cb38;
+}
+@media (hover: hover) {
+  .lightbox-filmstrip-tile:hover { opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox-filmstrip-tile { transition: opacity .18s ease, border-color .18s ease, box-shadow .18s ease; }
+}
+@media (max-height: 520px) {
+  .photo-lightbox { padding-bottom: 2.5rem; }
+  .lightbox-stage { max-height: max(80px, calc(100dvh - 7.5rem)); }
+  .lightbox-photo-image { max-height: max(60px, calc(100dvh - 10rem)); }
+  .lightbox-filmstrip-tiles { display: none; }
+  .lightbox-filmstrip { padding-bottom: max(.3rem, env(safe-area-inset-bottom)); }
+}

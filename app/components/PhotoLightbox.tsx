@@ -1,6 +1,7 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { filmstripIndices, filmstripSource } from "./lightboxFilmstrip";
 import { useFavorites } from "./favorites";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
@@ -20,12 +21,12 @@ function ProgressivePhoto({photo,zoom,playing}: {photo:LightboxPhoto;zoom:boolea
   const detailSrc = publicPhoto && !zoom ? photo.src + "?thumb=1&w=1600" : photo.src;
   const previewSrc = publicPhoto ? (photo.previewSrc ?? photo.src + "?thumb=1") : null;
   const style = zoom ? {width:"180vw",maxWidth:"none",maxHeight:"none",height:"auto"} : undefined;
-  const className = "max-h-[78vh] max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl";
+  const className = "lightbox-photo-image max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl";
   const sizes = "(max-width: 768px) calc(100vw - 2rem), 80vw";
   if (!previewSrc) return <Image src={detailSrc} alt={photo.alt} width={1600} height={1200} unoptimized={photo.unoptimized} loading="eager" sizes={sizes} style={style} data-cinema={playing?"yes":undefined} className={className}/>;
   return <div className="relative w-fit" data-cinema={playing?"yes":undefined}>
     <Image src={previewSrc} alt={photo.alt} width={1600} height={1200} unoptimized loading="eager" sizes={sizes} style={style} className={className}/>
-    <Image src={detailSrc} alt="" aria-hidden width={1600} height={1200} unoptimized loading="eager" sizes={sizes} className={className+" absolute inset-0 h-full w-full transition-opacity duration-200"} style={{maxHeight:"none",maxWidth:"none",opacity:loaded?1:0}} onLoad={()=>setLoaded(true)} />
+    <Image src={detailSrc} alt="" aria-hidden width={1600} height={1200} unoptimized loading="eager" sizes={sizes} className={className+" absolute inset-0 h-full w-full transition-opacity duration-200"} style={{maxHeight:"none",maxWidth:"none",width:"100%",height:"100%",opacity:loaded?1:0}} onLoad={()=>setLoaded(true)} />
   </div>;
 }
 export default function PhotoLightbox({
@@ -43,6 +44,7 @@ export default function PhotoLightbox({
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
+  const reducedMotion = useReducedMotion();
   const { saved, toggle } = useFavorites();
   const [index, setIndex] = useState(initialIndex);
   const [playing, setPlaying] = useState(autoStart);
@@ -80,23 +82,29 @@ export default function PhotoLightbox({
     const trigger = document.activeElement;
     const originalUrl = window.location.href;
     const originalScroll = {left: window.scrollX, top: window.scrollY};
-    const controls = dialog.current?.querySelectorAll("button");
-    controls?.[0]?.focus({ preventScroll: true });
+    const getControls = () => Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []).filter(button => button.getClientRects().length > 0);
+    getControls()[0]?.focus({ preventScroll: true });
     const previousOverflow = document.body.style.overflow;
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Tab" && controls?.length) {
+      const controls = getControls();
+      if (event.key === "Tab" && controls.length) {
         const first = controls[0];
         const last = controls[controls.length - 1];
-        if (document.activeElement === (event.shiftKey ? first : last)) {
+        if (!dialog.current?.contains(document.activeElement) || document.activeElement === (event.shiftKey ? first : last)) {
           event.preventDefault();
           (event.shiftKey ? last : first).focus();
         }
       }
       if (event.key === "Escape") onClose();
+      if (event.key === "Home" || event.key === "End") {
+        event.preventDefault(); setPlaying(false); setZoom(false); setIndex(event.key === "Home" ? 0 : photos.length - 1);
+      }
       if (event.key === "ArrowRight") {
+        event.preventDefault();
         setIndex((current) => (current + 1) % photos.length);
       }
       if (event.key === "ArrowLeft") {
+        event.preventDefault();
         setIndex((current) => (current - 1 + photos.length) % photos.length);
       }
     };
@@ -114,7 +122,9 @@ export default function PhotoLightbox({
 
   if (!open || photos.length === 0) return null;
 
-  const photo = photos[index % photos.length];
+  const currentIndex = ((index % photos.length) + photos.length) % photos.length;
+  const photo = photos[currentIndex];
+  const strip = filmstripIndices(currentIndex, photos.length);
   const showPrevious = () =>
     setIndex((current) => (current - 1 + photos.length) % photos.length);
   const showNext = () => setIndex((current) => (current + 1) % photos.length);
@@ -122,14 +132,14 @@ export default function PhotoLightbox({
   return (
     <AnimatePresence>
       <motion.div
-        initial={{ opacity: 0 }}
+        initial={reducedMotion ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         ref={dialog}
         role="dialog"
         aria-modal="true"
         aria-label={isEnglish ? "Photo viewer" : "កម្មវិធីមើលរូបថត"}
-        className="photo-lightbox fixed inset-0 z-[200] grid place-items-center bg-[#07080b]/95 px-4 py-16 backdrop-blur-xl"
+        className="photo-lightbox fixed inset-0 z-[200] grid place-items-center bg-[#07080b] px-4 backdrop-blur-xl"
         onClick={onClose}
       >
         <button
@@ -197,13 +207,13 @@ export default function PhotoLightbox({
           </button>
         </div>
         <motion.div
-          initial={{ scale: 0.94, opacity: 0 }}
+          initial={reducedMotion ? false : { scale: 0.97, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          exit={{ scale: 0.94, opacity: 0 }}
+          exit={reducedMotion ? { opacity: 1 } : { scale: 0.97, opacity: 0 }}
           className={
             playing
-              ? "relative max-h-[80dvh] max-w-[96vw] overflow-hidden"
-              : "relative max-h-[72dvh] max-w-[92vw] overflow-auto"
+              ? "lightbox-stage relative max-w-[96vw] overflow-hidden"
+              : zoom ? "lightbox-stage relative max-w-[92vw] overflow-auto" : "lightbox-stage relative max-w-[92vw] overflow-y-auto overflow-x-hidden"
           }
           onClick={(event) => event.stopPropagation()}
           onTouchStart={(event) => {
@@ -268,6 +278,36 @@ export default function PhotoLightbox({
             </button>
           </>
         )}
+        <div
+          className="lightbox-filmstrip absolute inset-x-0 bottom-0 z-10 flex flex-col items-center px-3 text-white"
+          onClick={(event) => event.stopPropagation()}
+          aria-label={isEnglish ? "Browse photos" : "ជ្រើសរូបថត"}
+        >
+          <p className="mb-2 text-xs font-semibold tracking-[0.18em] text-[#f4d5bd]" role="status" aria-live={playing ? "off" : "polite"} data-photo-position>
+            {isEnglish ? "PHOTO" : "រូបថត"} {currentIndex + 1} / {photos.length}
+          </p>
+          {photos.length > 1 && (
+            <div className="lightbox-filmstrip-tiles flex items-center justify-center gap-1.5 sm:gap-2" role="group" aria-label={isEnglish ? "Photo thumbnails" : "រូបថតតូចៗ"}>
+              {strip.map((photoIndex) => {
+                const item = photos[photoIndex];
+                const selected = photoIndex === currentIndex;
+                return (
+                  <button
+                    type="button"
+                    key={photoIndex + ":" + item.src}
+                    data-filmstrip-index={photoIndex}
+                    aria-current={selected ? "true" : undefined}
+                    aria-label={(isEnglish ? "View photo " : "មើលរូបថតទី ") + (photoIndex + 1) + ": " + item.alt}
+                    onClick={() => { setPlaying(false); setZoom(false); setIndex(photoIndex); }}
+                    className="lightbox-filmstrip-tile relative overflow-hidden rounded-lg border border-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f5d3aa]"
+                  >
+                    <Image src={filmstripSource(item)} alt="" width={104} height={78} sizes="(max-width: 640px) 45px, 64px" unoptimized={item.unoptimized || item.src.startsWith("/api/gallery/photos/")} loading="lazy" className="h-full w-full object-cover"/>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
       </motion.div>
     </AnimatePresence>
   );
