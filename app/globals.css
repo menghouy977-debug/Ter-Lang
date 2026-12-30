@@ -967,9 +967,9 @@ body:has([data-stage-art]) :is(.story-frame,.festival-photo)::after{content:"✿
   .lightbox-filmstrip-tile { transition: opacity .18s ease, border-color .18s ease, box-shadow .18s ease; }
 }
 @media (max-height: 520px) {
-  .photo-lightbox { padding-bottom: 2.5rem; }
-  .lightbox-stage { max-height: max(80px, calc(100dvh - 7.5rem)); }
-  .lightbox-photo-image { max-height: max(60px, calc(100dvh - 10rem)); }
+  .photo-lightbox { padding-bottom: 3.25rem; }
+  .lightbox-stage { max-height: max(80px, calc(100dvh - 8.25rem)); }
+  .lightbox-photo-image { max-height: max(60px, calc(100dvh - 10.75rem)); }
   .lightbox-filmstrip-tiles { display: none; }
   .lightbox-filmstrip { padding-bottom: max(.3rem, env(safe-area-inset-bottom)); }
 }

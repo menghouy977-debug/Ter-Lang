@@ -3,6 +3,7 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { filmstripIndices, filmstripSource } from "./lightboxFilmstrip";
 import { useFavorites } from "./favorites";
+import type { LightboxReturn } from "./lightboxReturn";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "./LanguageContext";
@@ -63,12 +64,14 @@ export default function PhotoLightbox({
   autoStart = false,
   open,
   onClose,
+  returnOrigin,
 }: {
   photos: LightboxPhoto[];
   initialIndex?: number;
   autoStart?: boolean;
   open: boolean;
   onClose: () => void;
+  returnOrigin?: LightboxReturn | null;
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
@@ -108,9 +111,10 @@ export default function PhotoLightbox({
   useEffect(() => {
     if (!open || photos.length === 0) return;
 
-    const trigger = document.activeElement;
-    const originalUrl = window.location.href;
-    const originalScroll = {left: window.scrollX, top: window.scrollY};
+    // The dynamic viewer can mount after the triggering button loses focus.
+    const trigger = returnOrigin?.button ?? document.activeElement;
+    const originalUrl = returnOrigin?.url ?? window.location.href;
+    const originalScroll = returnOrigin?.scroll ?? {left: window.scrollX, top: window.scrollY};
     const getControls = () => Array.from(dialog.current?.querySelectorAll<HTMLButtonElement>("button:not([disabled])") ?? []).filter(button => button.getClientRects().length > 0);
     getControls()[0]?.focus({ preventScroll: true });
     const previousOverflow = document.body.style.overflow;
@@ -143,11 +147,12 @@ export default function PhotoLightbox({
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      if (trigger instanceof HTMLElement)
-        trigger.focus({ preventScroll: true });
-      if (window.location.href === originalUrl) window.scrollTo({...originalScroll, behavior: "instant"});
+      if (window.location.href === originalUrl) {
+        if (trigger instanceof HTMLElement && trigger.isConnected) trigger.focus({ preventScroll: true });
+        window.scrollTo({...originalScroll, behavior: "instant"});
+      }
     };
-  }, [open, onClose, photos.length]);
+  }, [open, onClose, photos.length, returnOrigin]);
 
   if (!open || photos.length === 0) return null;
 
@@ -174,7 +179,7 @@ export default function PhotoLightbox({
       >
         <button
           type="button"
-          onClick={onClose}
+          onClick={event => { event.stopPropagation(); onClose(); }}
           className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full border border-white/15 text-xl text-white"
           aria-label={isEnglish ? "Close photo viewer" : "បិទកម្មវិធីមើលរូបថត"}
         >

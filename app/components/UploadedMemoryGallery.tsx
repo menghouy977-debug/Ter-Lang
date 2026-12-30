@@ -2,9 +2,10 @@
 import { useFavorites } from "./favorites";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "./PhotoLightbox";
+import { captureLightboxReturn, type LightboxReturn } from "./lightboxReturn";
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { useLanguage } from "./LanguageContext";
 import GalleryRetryButton from "./GalleryRetryButton";
@@ -35,6 +36,8 @@ export default function UploadedMemoryGallery({
   const yearPhotoCount = period ? [...calendar.months.entries()].filter(([month])=>month.startsWith(period.slice(0,4))).reduce((sum,[,count])=>sum+count,0) : 0;
   const [snapshot, saveSnapshot] = useState<LightboxPhoto[]>([]);
   const [open, setOpen] = useState(false);
+  const [opener,setOpener]=useState<LightboxReturn|null>(null);
+  const close=useCallback(()=>setOpen(false),[]);
   const [index, setIndex] = useState(0);
   const normalizedQuery = normalizeGalleryQuery(query);
   const { saved, toggle } = useFavorites();
@@ -108,7 +111,8 @@ export default function UploadedMemoryGallery({
               <p className="text-sm leading-6 text-slate-300">{isEnglish ? "Choose a highlighted day to see the photos from that date." : "ជ្រើសរើសថ្ងៃដែលបានបន្លិច ដើម្បីមើលរូបថតនៅថ្ងៃនោះ។"}</p>
               {date && <div className="flex flex-wrap items-center gap-2 text-sm" data-calendar-selected><span>{formatMemoryCalendarDate(date,isEnglish)}</span><button type="button" className="account-pill px-3" onClick={()=>{setDate("");setLimit(12);}}>{isEnglish?"Clear date":"សម្អាតកាលបរិច្ឆេទ"}</button></div>}
               <button type="button" data-calendar-recap className="account-pill mt-2 px-4"
-              onClick={() => {
+              onClick={event => {
+                setOpener(captureLightboxReturn(event.currentTarget));
                 const slides = photos
                   .filter((p) => p.memoryDate && days.has(p.memoryDate) && p.memoryDate.startsWith(period.slice(0, 4)))
                   .sort((a, b) => a.memoryDate!.localeCompare(b.memoryDate!))
@@ -240,7 +244,8 @@ export default function UploadedMemoryGallery({
             >
               <button
                 type="button"
-                onClick={() => {
+                onClick={event => {
+                  setOpener(captureLightboxReturn(event.currentTarget));
                   saveSnapshot(lightboxPhotos);
                   playYear(false);
                   setIndex(photoIndex);
@@ -308,7 +313,8 @@ export default function UploadedMemoryGallery({
           photos={snapshot}
           initialIndex={index}
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={close}
+          returnOrigin={opener}
         />
       )}
     </section>

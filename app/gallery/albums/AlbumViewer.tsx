@@ -9,6 +9,7 @@ import GalleryRetryButton from "../../components/GalleryRetryButton";
 import { markGalleryReturn } from "../../components/galleryScroll";
 import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "../../components/PhotoLightbox";
+import { captureLightboxReturn, type LightboxReturn } from "../../components/lightboxReturn";
 const Share=dynamic(()=>import("../../components/Share"));
 const PhotoLightbox = dynamic(() => import("../../components/PhotoLightbox"));
 import { useLanguage } from "../../components/LanguageContext";
@@ -56,6 +57,7 @@ export default function AlbumViewer() {
   function retry() { setLoading(true); setError(null); setAttempt(n => n + 1); }
   const [cinema, start] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [lightboxOpener,setLightboxOpener]=useState<LightboxReturn|null>(null);
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const [viewerPhotos,setViewerPhotos]=useState<LightboxPhoto[]>([]);
   const closePhoto = useCallback(() => setLightboxOpen(false), []);
@@ -169,7 +171,8 @@ export default function AlbumViewer() {
                   {visiblePhotos.length > 1 && (
                 <button
                   type="button" data-album-play className="account-pill min-h-11 flex-1 px-4 sm:flex-none"
-                  onClick={() => {
+                  onClick={event => {
+                    setLightboxOpener(captureLightboxReturn(event.currentTarget));
                     start(true);
                     setViewerPhotos(lightboxPhotos);
                     setLightboxIndex(0);
@@ -234,7 +237,8 @@ export default function AlbumViewer() {
                       onPointerEnter={() => prefetchPhotoDetail(photo.src)}
                       onFocus={() => prefetchPhotoDetail(photo.src)}
                       onPointerDown={() => prefetchPhotoDetail(photo.src)}
-                      onClick={() => {
+                      onClick={event => {
+                        setLightboxOpener(captureLightboxReturn(event.currentTarget));
                         start(false);
                         setViewerPhotos(lightboxPhotos);
                         setLightboxIndex(index);
@@ -289,6 +293,7 @@ export default function AlbumViewer() {
           initialIndex={lightboxIndex}
           open={lightboxOpen}
           onClose={closePhoto}
+          returnOrigin={lightboxOpener}
         />
       )}
     </main>

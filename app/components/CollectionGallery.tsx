@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "./PhotoLightbox";
+import { captureLightboxReturn, type LightboxReturn } from "./lightboxReturn";
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
 import GalleryRetryButton from "./GalleryRetryButton";
@@ -28,6 +29,8 @@ export default function CollectionGallery({
   const { saved: favorites, toggle: toggleFavorite } = useFavorites();
   const [snapshot, saveSnapshot] = useState<LightboxPhoto[]>([]);
   const [open, setOpen] = useState(false);
+  const [opener,setOpener]=useState<LightboxReturn|null>(null);
+  const close=useCallback(()=>setOpen(false),[]);
   const [index, setIndex] = useState(0);
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [loadedPhotos, setLoadedPhotos] = useState<Set<string>>(new Set());
@@ -117,7 +120,8 @@ export default function CollectionGallery({
               >
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={event => {
+                    setOpener(captureLightboxReturn(event.currentTarget));
                     setIndex(visibleIndex);
                     saveSnapshot(visiblePhotos);
                     setOpen(true);
@@ -195,7 +199,8 @@ export default function CollectionGallery({
           photos={snapshot}
           initialIndex={index}
           open={open}
-          onClose={() => setOpen(false)}
+          onClose={close}
+          returnOrigin={opener}
         />
       )}
     </main>

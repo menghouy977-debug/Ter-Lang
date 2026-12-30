@@ -1,13 +1,14 @@
 "use client";
 
-import {useState} from "react";
+import {useCallback,useState} from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import {useLanguage} from "./LanguageContext";
 import GalleryRetryButton from "./GalleryRetryButton";
 import {useFavorites} from "./favorites";
 import type {PublicMemoryPhoto} from "./usePublicMemoryPhotos";
-import type {LightboxPhoto} from "./PhotoLightbox";
+import type { LightboxPhoto } from "./PhotoLightbox";
+import { captureLightboxReturn, type LightboxReturn } from "./lightboxReturn";
 import {publicFavoritePhotos} from "../../lib/favoriteCollection";
 const PhotoLightbox = dynamic(()=>import("./PhotoLightbox"));
 
@@ -20,7 +21,10 @@ export default function FavoriteCollection({photos,loading,error,retry}: {photos
   const [expanded,setExpanded]=useState(false);
   const [limit,setLimit]=useState(6);
   const [viewer,setViewer]=useState<{photos:LightboxPhoto[];index:number}|null>(null);
-  function open(index:number) {
+  const [opener,setOpener]=useState<LightboxReturn|null>(null);
+  const close=useCallback(()=>setViewer(null),[]);
+  function open(index:number,button:HTMLButtonElement) {
+    setOpener(captureLightboxReturn(button));
     setViewer({index,photos:favorites.map(photo=>({src:photo.src,alt:photo.title,caption:photo.description||photo.title,unoptimized:true,previewSrc:photo.src+"?thumb=1"}))});
   }
   return <section data-favorite-collection className="mx-auto mt-6 max-w-3xl rounded-[1.35rem] border border-[#d8b576]/25 bg-[#151218] p-3 shadow-sm sm:p-4">
@@ -38,7 +42,7 @@ export default function FavoriteCollection({photos,loading,error,retry}: {photos
         {favorites.length>0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {favorites.slice(0,limit).map((photo,index)=><article key={photo.id} data-favorite-photo={photo.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#1b151c]">
             <div className="relative aspect-[4/3]">
-              <button type="button" data-favorite-open onClick={()=>open(index)} aria-label={t("Open photo","បើករូបថត")+": "+photo.title} className="relative block h-full w-full overflow-hidden"><Image src={photo.src+"?thumb=1&w=480"} alt={photo.title} fill unoptimized loading="lazy" sizes="(max-width: 640px) 50vw, 260px" className="object-cover" style={{objectPosition:photo.focus?photo.focus.join("% ")+"%":undefined}}/></button>
+              <button type="button" data-favorite-open onClick={event=>open(index,event.currentTarget)} aria-label={t("Open photo","បើករូបថត")+": "+photo.title} className="relative block h-full w-full overflow-hidden"><Image src={photo.src+"?thumb=1&w=480"} alt={photo.title} fill unoptimized loading="lazy" sizes="(max-width: 640px) 50vw, 260px" className="object-cover" style={{objectPosition:photo.focus?photo.focus.join("% ")+"%":undefined}}/></button>
               <button type="button" data-favorite-remove aria-label={t("Remove from favorites","ដកចេញពីរូបថតដែលចូលចិត្ត")+": "+photo.title} onClick={()=>toggle(photo.src)} className="absolute right-2 top-2 grid size-10 place-items-center rounded-full border border-white/25 bg-black/65 text-xl text-rose-200">♥</button>
             </div><div className="p-3"><h3 className="line-clamp-2 font-serif text-base text-[#f8f5f0]">{photo.title}</h3><p className="mt-1 line-clamp-1 text-xs text-slate-400">{photo.albumName}</p></div>
           </article>)}
@@ -46,6 +50,6 @@ export default function FavoriteCollection({photos,loading,error,retry}: {photos
         {favorites.length>limit && <button type="button" className="account-pill mx-auto mt-4" onClick={()=>setLimit(n=>n+6)}>{t("Show more favorites","បង្ហាញរូបថតបន្ថែម")}</button>}
       </>}
     </div>
-    {viewer && <PhotoLightbox photos={viewer.photos} initialIndex={viewer.index} open onClose={()=>setViewer(null)}/>}
+    {viewer && <PhotoLightbox photos={viewer.photos} initialIndex={viewer.index} open onClose={close} returnOrigin={opener}/>}
   </section>
 }

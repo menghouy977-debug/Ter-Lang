@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type MouseEvent } from "react";
 import { isMemoryDate, selectDailyMemory } from "../../lib/dailyMemory";
 import { watchCambodiaDay } from "./watchCambodiaDay";
 import { loadDailyMemoryLedger, type DailyMemoryLedger } from "./dailyMemoryFeed";
@@ -12,6 +12,7 @@ import { useLanguage } from "./LanguageContext";
 import { formatStoryDate } from "../data/story";
 import { prefetchPhotoDetail } from "./galleryPrefetch";
 import type { LightboxPhoto } from "./PhotoLightbox";
+import { captureLightboxReturn, type LightboxReturn } from "./lightboxReturn";
 
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 
@@ -27,6 +28,7 @@ export default function DailyMemory() {
   const [unavailable, setUnavailable] = useState(false);
   const [failedPhoto, setFailedPhoto] = useState("");
   const [opened, setOpened] = useState<LightboxPhoto | null>(null);
+  const [opener,setOpener]=useState<LightboxReturn|null>(null);
   const close = useCallback(() => setOpened(null), []);
 
   useEffect(() => {
@@ -78,8 +80,9 @@ export default function DailyMemory() {
   const today = day
     ? formatStoryDate(day, language)
     : "";
-  const show = () => {
+  const show = (event:MouseEvent<HTMLButtonElement>) => {
     if (!photo || !valid) return;
+    setOpener(captureLightboxReturn(event.currentTarget));
     setOpened({ src: photo.src, alt: photo.title, caption: caption || photo.title, unoptimized: true, previewSrc: photo.src + "?thumb=1" });
   };
 
@@ -117,7 +120,7 @@ export default function DailyMemory() {
           <span className="daily-memory-frame-label" aria-hidden="true">{en ? "OUR MEMORIES" : "អនុស្សាវរីយ៍របស់យើង"} <span>·</span> ♡</span>
         </div>
       </div>
-      {opened && <PhotoLightbox photos={[opened]} open onClose={close}/>}
+      {opened && <PhotoLightbox photos={[opened]} open onClose={close} returnOrigin={opener}/>}
     </section>
   );
 }
