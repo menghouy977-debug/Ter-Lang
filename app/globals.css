@@ -1535,3 +1535,17 @@ html[data-festival-motion][data-theme=light] main :is([class*="text-[#d8a7b1]"],
 
 /* Keep the romantic letter readable in the light festival palette. */
 html[data-theme=light][data-festival-motion] :is([data-love-letter-trigger],[data-love-letter-trigger] span){color:#fff0e8!important}
+
+/* The admin music dock can wrap on tablets. Match sticky controls and
+   section jumps to the measured header and editor toolbar, not fixed heights. */
+@media (min-width:640px){
+  .editor .editor-action-bar{top:calc(var(--admin-header-height, 140px) + 4px);}
+  .editor :is(#editor-sections,#editor-profile,#website-features),
+  body:has([data-admin-navigation]) :is(#dashboard-section-start,#upload,#upload-album,#upload-more,#manage){
+    scroll-margin-top:calc(var(--admin-header-height, 140px) + 8px);
+  }
+  .editor .editor-public-section,
+  .editor .editor-public-section :is(input,textarea,select,button){
+    scroll-margin-top:calc(var(--admin-header-height, 140px) + var(--editor-toolbar-height, 120px) + 12px);
+  }
+}

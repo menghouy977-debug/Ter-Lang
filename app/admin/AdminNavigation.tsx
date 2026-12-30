@@ -1,10 +1,12 @@
 "use client";
 
 import Link, { useLinkStatus } from "next/link";
+import { useEffect, useRef } from "react";
 import { pushAdminHash } from "./navigationState";
 import { usePathname } from "next/navigation";
 import { useLanguage } from "../components/LanguageContext";
 import { signOutAdmin } from "./actions";
+import AdminMusicDock from "../components/AdminMusicDock";
 
 function LinkPending({en}: {en:boolean}) {
   const {pending}=useLinkStatus();
@@ -15,6 +17,21 @@ export default function AdminNavigation({ email, preview = false }: { email: str
   const { language, setLanguage } = useLanguage();
   const pathname = usePathname();
   const en = language === "en";
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const header = headerRef.current;
+    if (!header) return;
+    const root = document.documentElement;
+    const update = () => root.style.setProperty("--admin-header-height", `${Math.ceil(header.getBoundingClientRect().height)}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(header);
+    return () => {
+      observer.disconnect();
+      const activeHeader = document.querySelector("[data-admin-navigation]");
+      if (!activeHeader || activeHeader === header) root.style.removeProperty("--admin-header-height");
+    };
+  }, []);
   // Keep section jumps and clean navigation instant; warn only before leaving an edited form.
   const canLeaveEditor = () => pathname !== "/admin/editor" ||
     !document.querySelector('[data-editor-unsaved="true"]') ||
@@ -33,7 +50,7 @@ export default function AdminNavigation({ email, preview = false }: { email: str
     { ...links[1], href: "/preview-admin?photos=1" }
   ] : links;
   return (
-    <header data-admin-navigation className="sm:sticky sm:top-0 z-40 border-b border-[#d8b576]/15 bg-[#120f15]/95 px-4 py-3 shadow-lg shadow-black/15 backdrop-blur-xl sm:px-8">
+    <header ref={headerRef} data-admin-navigation className="sm:sticky sm:top-0 z-40 border-b border-[#d8b576]/15 bg-[#120f15]/95 px-4 py-3 shadow-lg shadow-black/15 backdrop-blur-xl sm:px-8">
       <div className="mx-auto max-w-6xl space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link href={preview ? "/preview-admin" : "/admin/dashboard#overview"} onNavigate={event => guardEditorLink(event, preview ? "/preview-admin" : "/admin/dashboard#overview")} className="flex min-w-0 items-center gap-3">
@@ -49,6 +66,7 @@ export default function AdminNavigation({ email, preview = false }: { email: str
             </div>
             <Link href="/" onNavigate={event => guardEditorLink(event, "/")} className="rounded-lg border border-white/15 px-3 py-2 text-slate-200 hover:bg-white/10">{en ? "View website ↗" : "មើលគេហទំព័រ ↗"}</Link>
             {!preview && <form action={signOutAdmin} onSubmit={event => { if (!canLeaveEditor()) event.preventDefault(); }}><button type="submit" className="rounded-lg border border-rose-300/25 px-3 py-2 text-rose-200 hover:bg-rose-200/10">{en ? "Sign out" : "ចាកចេញ"}</button></form>}
+            <AdminMusicDock className="w-full sm:w-60" />
           </div>
         </div>
         <nav className="grid grid-cols-2 gap-1.5 sm:flex sm:flex-wrap" aria-label={en ? "Admin navigation" : "មុខងារអ្នកគ្រប់គ្រង"}>

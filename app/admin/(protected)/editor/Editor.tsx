@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { editorSectionFromHash, pushAdminHash, type EditorSection } from "../../navigationState";
 import DecorPreview from "./DecorPreview";
 import Dates from "./Dates";
@@ -61,6 +61,18 @@ export default function Editor({
   const [featureDraft, setFeatureDraft] = useState<WebsiteFeatures | null>(null);
   const [saveFailed, setSaveFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
+  const toolbarRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!loaded) return;
+    const bar = toolbarRef.current;
+    const editor = bar?.closest<HTMLElement>(".editor");
+    if (!bar || !editor) return;
+    const update = () => editor.style.setProperty("--editor-toolbar-height", `${Math.ceil(bar.getBoundingClientRect().height)}px`);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(bar);
+    return () => { observer.disconnect(); editor.style.removeProperty("--editor-toolbar-height"); };
+  }, [loaded]);
   const [loadAttempt, retryLoad] = useState(0);
   const [busy, setBusy] = useState(false);
   const [publishing, setPublishing] = useState(false);
@@ -216,7 +228,7 @@ export default function Editor({
         </p>
         {loaded && (
           <>
-            <div data-editor-action-bar data-editor-story-dirty={storyDirty} className="editor-action-bar sticky top-0 sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
+            <div ref={toolbarRef} data-editor-action-bar data-editor-story-dirty={storyDirty} className="editor-action-bar sticky top-0 sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
               <span role="status" className={"editor-action-status mr-auto text-xs " + (saveFailed ? "text-rose-200" : storyDirty ? "text-amber-200" : "text-emerald-200")}>{publishing ? t("Publishing changes…", "កំពុងផ្សព្វផ្សាយ…") : saveFailed ? message : storyDirty ? t(`${storyChanges.length} website ${storyChanges.length === 1 ? "section" : "sections"} unsaved.`, `ផ្នែកគេហទំព័រចំនួន ${storyChanges.length} មិនទាន់រក្សាទុក។`) : message || t("Website content is saved.", "មាតិកាគេហទំព័របានរក្សាទុក។")}</span>
               <a href="#editor-sections" onClick={event=>{if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0)return;event.preventDefault();pushAdminHash("#editor-sections");}} className="rounded-full border border-white/15 px-3 py-2 text-xs text-slate-200 hover:border-[#d8b576]/40">{t("↑ Sections","↑ ផ្នែកកែសម្រួល")}</a>
               <button disabled={busy || !storyDirty} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>

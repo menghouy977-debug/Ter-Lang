@@ -14,6 +14,8 @@ import {useContext} from "react";
 import {visitStart,advance} from "../../lib/playOrder";
 import { parsePlaybackCheckpoint, type PlaybackCheckpoint } from "../../lib/playbackSession";
 import { usePathname } from "next/navigation";
+import { createPortal } from "react-dom";
+import { useAdminMusicDock } from "./AdminMusicDock";
 import { useLanguage } from "./LanguageContext";
 
 import {catalog} from "../../lib/site";
@@ -131,6 +133,8 @@ export default function MusicPlayer() {
 function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
   const { language } = useLanguage();
   const pathname = usePathname();
+  const admin = pathname.startsWith("/admin") || pathname === "/preview-admin";
+  const adminDock = useAdminMusicDock();
   const playerRef = useRef<HTMLDivElement>(null);
   const audioRef = useRef<HTMLAudioElement>(null);
   const dragRef = useRef<DragState | null>(null);
@@ -212,7 +216,7 @@ function Player({playlist}:{playlist:ReturnType<typeof catalog>}) {
   useEffect(()=>{
  if(!autoplayBlocked)return
  const retry=(event:Event)=>{
- if(event.target instanceof Element&&event.target.closest(".music-player-shell"))return
+ if(event.target instanceof Element&&event.target.closest(".music-player-shell, [data-admin-music-controls]"))return
  if(audioRef.current?.paused)void playAudio()
  }
  document.addEventListener("click",retry,true)
@@ -517,7 +521,7 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
   }, [currentIndex, isMuted, mode, position, preferencesLoaded, repeat, shuffle, volume]);
 
   useEffect(() => {
-    if (!preferencesLoaded || positionRef.current) return;
+    if (admin || !preferencesLoaded || positionRef.current) return;
     const frame = window.requestAnimationFrame(() => {
       const panel = playerRef.current;
       if (!panel) return;
@@ -530,10 +534,10 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
       }, true, true);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [applyPosition, mode, preferencesLoaded]);
+  }, [admin, applyPosition, mode, preferencesLoaded]);
 
   useEffect(() => {
-    if (!preferencesLoaded) return;
+    if (admin || !preferencesLoaded) return;
     const frame = window.requestAnimationFrame(() => {
       const panel = playerRef.current;
       const current = positionRef.current;
@@ -547,9 +551,10 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
       }, true, true);
     });
     return () => window.cancelAnimationFrame(frame);
-  }, [applyPosition, audioError, autoplayBlocked, mode, preferencesLoaded]);
+  }, [admin, applyPosition, audioError, autoplayBlocked, mode, preferencesLoaded]);
 
   useEffect(() => {
+    if (admin) return;
     function keepInsideViewport() {
       const current = positionRef.current;
       if (current) applyPosition(current, false, true);
@@ -561,10 +566,10 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
       window.removeEventListener("resize", keepInsideViewport);
       window.visualViewport?.removeEventListener("resize", keepInsideViewport);
     };
-  }, [applyPosition]);
+  }, [admin, applyPosition]);
 
   useEffect(() => {
-    if (!preferencesLoaded || mode === "mini") return;
+    if (admin || !preferencesLoaded || mode === "mini") return;
     let frame = 0;
 
     function avoidPageContent() {
@@ -592,7 +597,7 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
       window.removeEventListener("scroll", afterScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [applyPosition, mode, pathname, preferencesLoaded]);
+  }, [admin, applyPosition, mode, pathname, preferencesLoaded]);
 
   function changeMode(nextMode: PlayerMode) {
     const panel = playerRef.current;
@@ -777,8 +782,8 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
   return (
     <div
       ref={playerRef}
-      className={`music-player-shell fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] left-[calc(env(safe-area-inset-left,0px)+1rem)] z-[80] transition-[width,height] duration-200 ease-out ${shellWidth}`}
-      style={shellPositionStyle}
+      className={admin ? "music-player-shell hidden" : `music-player-shell fixed bottom-[calc(env(safe-area-inset-bottom,0px)+5.25rem)] left-[calc(env(safe-area-inset-left,0px)+1rem)] z-[80] transition-[width,height] duration-200 ease-out ${shellWidth}`}
+      style={admin ? undefined : shellPositionStyle}
     >
       <audio
         ref={audioRef}
@@ -794,7 +799,7 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
         }}
         onPause={() => { setIsPlaying(false); savePlayback(true); }}
         onTimeUpdate={(event) => {
-          if (mode === "full") setCurrentTime(event.currentTarget.currentTime);
+          if (!admin && mode === "full") setCurrentTime(event.currentTarget.currentTime);
           savePlayback();
         }}
         onSeeked={() => savePlayback(true)}
@@ -829,7 +834,25 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
         {playingText}
       </span>
 
-      {mode === "mini" ? (
+      {admin ? (adminDock ? createPortal(
+        <div data-admin-music-controls role="group" aria-label={isEnglish ? "Music controls" : "ការគ្រប់គ្រងតន្ត្រី"} className="flex min-w-0 max-w-full items-center gap-1 rounded-xl border border-[#d8b576]/20 bg-[#211a22] px-2 py-1 text-slate-200">
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-[10px] font-medium text-[#d8b576]">
+              {audioError ? (isEnglish ? "Music unavailable" : "មិនអាចចាក់តន្ត្រី") : isPlaying ? (isEnglish ? "Now playing" : "កំពុងចាក់") : (isEnglish ? "Music paused" : "តន្ត្រីផ្អាក")}
+            </p>
+            <p className="truncate text-xs font-semibold" title={currentSong.title}>{currentSong.title}</p>
+          </div>
+          <button type="button" onClick={togglePlayback} aria-label={isPlaying ? (isEnglish ? "Pause music" : "ផ្អាកតន្ត្រី") : (isEnglish ? "Play music" : "ចាក់តន្ត្រី")} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-[#d8b576] font-bold text-[#21191d] hover:bg-[#f4d9aa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f4d9aa]">
+            <span aria-hidden="true">{isPlaying ? "Ⅱ" : "▶"}</span>
+          </button>
+          <button type="button" onClick={() => changeTrack(chooseNextIndex(1), isPlaying)} aria-label={isEnglish ? "Next song" : "បទបន្ទាប់"} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/10 text-xl hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f4d9aa]">
+            <span aria-hidden="true">›</span>
+          </button>
+          <button type="button" onClick={() => setIsMuted(muted => !muted)} aria-label={isMuted ? (isEnglish ? "Unmute" : "បើកសំឡេង") : (isEnglish ? "Mute" : "បិទសំឡេង")} aria-pressed={isMuted} className="grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-white/10 text-sm hover:bg-white/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f4d9aa]">
+            <span aria-hidden="true">{isMuted ? "×" : "♫"}</span>
+          </button>
+        </div>, adminDock
+      ) : null) : mode === "mini" ? (
         <section
           className="music-player-panel relative rounded-full border border-[#d8a7b1]/35 bg-[#11141b]/95 p-1.5 shadow-2xl shadow-black/40 md:backdrop-blur-xl"
           aria-label={isEnglish ? "Romantic music player" : "កម្មវិធីចាក់តន្ត្រីស្នេហា"}

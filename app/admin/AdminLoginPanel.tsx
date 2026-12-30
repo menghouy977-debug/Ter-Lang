@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useLanguage } from "../components/LanguageContext";
 import AdminLoginForm from "./AdminLoginForm";
+import AdminMusicDock from "../components/AdminMusicDock";
 
 export default function AdminLoginPanel() {
   const { language } = useLanguage();
@@ -30,6 +31,7 @@ export default function AdminLoginPanel() {
             : "ចូលដោយប្រើគណនីដែលបានអនុញ្ញាត ដើម្បីគ្រប់គ្រងរូបថតអនុស្សាវរីយ៍។"}
         </p>
         <AdminLoginForm />
+        <AdminMusicDock className="mt-5 w-full" />
       </section>
     </main>
   );
