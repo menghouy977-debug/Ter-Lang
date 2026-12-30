@@ -17,14 +17,16 @@ export default function FeatureControls({ value, update, en, busy = false, child
 }) {
   const [options, setOptions] = useState<{ photo: DailyPhoto; album: DailyAlbum }[]>([]);
   const [state, setState] = useState<"loading"|"ready"|"error">("loading");
-  const [attempt, retry] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(Boolean(value.dailyMemoryPhotoId));
   useEffect(() => {
+    // Automatic mode needs no gallery ledger until the admin chooses a photo.
+    if (!value.dailyMemory || !pickerOpen || state !== "loading") return;
     let active = true;
     loadDailyMemoryLedger().then(data => {
       if (active) { setOptions(eligibleDailyMemories(data.photos, data.albums, data.events)); setState("ready"); }
     }).catch(() => { if (active) setState("error"); });
     return () => { active = false; };
-  }, [attempt]);
+  }, [value.dailyMemory, pickerOpen, state]);
   const missingPin = !!value.dailyMemoryPhotoId && !options.some(item => item.photo.id === value.dailyMemoryPhotoId);
   return (
     <section id="website-features" className="admin-feature-controls" aria-labelledby="website-features-heading">
@@ -49,19 +51,25 @@ export default function FeatureControls({ value, update, en, busy = false, child
             </div>
             {item.id === "dailyMemory" && value.dailyMemory && (
               <div className="admin-feature-select">
+                {!pickerOpen ? <>
+                  <p className="text-sm font-semibold text-[#f4d9aa]">{en ? "Automatic daily memory" : "អនុស្សាវរីយ៍ប្រចាំថ្ងៃដោយស្វ័យប្រវត្តិ"}</p>
+                  <p className="text-xs text-slate-400">{en ? "A different visible album photo appears each day at Cambodian midnight." : "រូបថតអាល់ប៊ុមដែលអាចមើលឃើញនឹងផ្លាស់ប្តូររាល់ថ្ងៃនៅពាក់កណ្តាលអធ្រាត្រ។"}</p>
+                  <button type="button" data-daily-memory-choose className="admin-feature-secondary" disabled={busy} onClick={() => setPickerOpen(true)}>{en ? "Choose a specific photo" : "ជ្រើសរើសរូបថតជាក់លាក់"}</button>
+                </> : <>
                 <label htmlFor="daily-memory-photo-choice">{en ? "Choose the photo" : "ជ្រើសរើសរូបថត"}</label>
                 <select id="daily-memory-photo-choice" disabled={busy} value={value.dailyMemoryPhotoId} onChange={event => update({...value,dailyMemoryPhotoId:event.target.value})}>
                   <option value="">{en ? "Automatic — a different memory each day" : "ស្វ័យប្រវត្តិ — រូបថតផ្សេងគ្នារៀងរាល់ថ្ងៃ"}</option>
                   {missingPin && <option value={value.dailyMemoryPhotoId}>{en ? "Previously chosen photo" : "រូបថតដែលបានជ្រើសរើសពីមុន"}</option>}
                   {options.map(({photo,album})=><option key={photo.id} value={photo.id}>{album.name} — {photo.title}</option>)}
                 </select>
-                <p className="text-xs text-slate-400" role="status">
+                <p className="text-xs text-slate-400" data-daily-memory-load-state={state} role="status">
                   {state==="loading" ? (en ? "Loading published album photos…" : "កំពុងផ្ទុករូបថតសាធារណៈ…") :
                    state==="error" ? (en ? "Unable to load photos; your saved choice is unchanged." : "មិនអាចផ្ទុករូបថតបានទេ។ ជម្រើសដែលបានរក្សាទុកមិនផ្លាស់ប្តូរ។") :
                    missingPin ? (en ? "That photo is no longer in the visible album list. Visitors will see an automatic memory instead." : "រូបថតនេះលែងមានក្នុងអាល់ប៊ុមដែលបង្ហាញទៀតហើយ។ ប្រើការជ្រើសរើសស្វ័យប្រវត្តិវិញ។") :
                    en ? "Automatic rotates at Cambodian midnight. A selected public photo stays featured until you change it." : "ស្វ័យប្រវត្តិប្តូរនៅពាក់កណ្តាលអធ្រាត្រ។ រូបថតសាធារណៈដែលបានជ្រើសរើសនឹងបង្ហាញរហូតដល់អ្នកផ្លាស់ប្តូរ។"}
                 </p>
-                {state === "error" && <button type="button" className="admin-feature-secondary" onClick={() => { setState("loading"); retry(n => n + 1); }} disabled={busy}>{en ? "Retry photos" : "សាកល្បងរូបថតម្តងទៀត"}</button>}
+                {state === "error" && <button type="button" className="admin-feature-secondary" data-daily-memory-retry onClick={() => setState("loading")} disabled={busy}>{en ? "Retry photos" : "សាកល្បងរូបថតម្តងទៀត"}</button>}
+                </>}
               </div>
             )}
           </div>
