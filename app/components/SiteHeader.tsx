@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll } from "framer-motion";
 import { useLanguage } from "./LanguageContext";
@@ -23,7 +23,6 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
   const [menuOpen, setMenuOpen] = useState(false);
   const path = usePathname();
   const pathname=preview?'/':path;
-  const { scrollYProgress } = useScroll();
   if (!preview && (pathname.startsWith("/admin") && pathname !== "/admin/login" || pathname === "/preview-admin")) return null;
 
   return (
@@ -104,11 +103,7 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
         </div>
       </div>
 
-      <motion.div
-        aria-hidden="true"
-        className="site-header-progress pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-[#d8b576] via-[#edc5cb] to-[#d8b576]"
-        style={{ scaleX: scrollYProgress }}
-      />
+      <ScrollProgress />
 
       <AnimatePresence>
         {menuOpen && (
@@ -148,4 +143,16 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
       </AnimatePresence>
     </header>
   );
+}
+
+const progressClass="site-header-progress pointer-events-none absolute bottom-0 left-0 h-px w-full origin-left bg-gradient-to-r from-[#d8b576] via-[#edc5cb] to-[#d8b576]";
+function LegacyScrollProgress(){
+  const {scrollYProgress}=useScroll();
+  return <motion.div aria-hidden="true" className={progressClass} style={{scaleX:scrollYProgress}}/>;
+}
+const subscribeNativeProgress=()=>()=>{};
+const supportsNativeProgress=()=>typeof CSS!=="undefined"&&CSS.supports("animation-timeline: scroll(root block)");
+function ScrollProgress(){
+  const native=useSyncExternalStore(subscribeNativeProgress, supportsNativeProgress, ()=>true);
+  return native===false?<LegacyScrollProgress/>:<div aria-hidden="true" className={progressClass+" site-header-progress-native"}/>;
 }

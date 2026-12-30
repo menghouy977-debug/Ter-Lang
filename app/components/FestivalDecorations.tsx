@@ -1,8 +1,7 @@
 "use client";
 
 import SpecialDay from "./SpecialDay";
-import { useState } from "react";
-import { useMotionValueEvent, useScroll } from "framer-motion";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 import {
   DISPLAY_THEMES,
@@ -19,13 +18,6 @@ export default function FestivalDecorations() {
   const pathname = usePathname();
   const { mode, activeTheme, activeEvent, currentCambodiaDate, calendarError } =
     useFestivalTheme();
-  const { scrollY } = useScroll();
-  const [atPageTop, setAtPageTop] = useState(true);
-
-  useMotionValueEvent(scrollY, "change", (value) => {
-    if (value < 72 !== atPageTop) setAtPageTop(value < 72);
-  });
-
   if (
 
     pathname.startsWith("/admin") ||
@@ -59,12 +51,7 @@ export default function FestivalDecorations() {
   return (
     <>
       {special}<FestivalStage key={activeTheme} theme={activeTheme} title={title} />
-      <div
-        className={`festival-ribbon ${atPageTop ? "" : "festival-ribbon--hidden"}`}
-        aria-hidden={!atPageTop}
-        data-calendar-unavailable={calendarError}
-        data-current-date={currentCambodiaDate ?? undefined}
-      >
+      <FestivalRibbon calendarError={calendarError} date={currentCambodiaDate??undefined}>
         {activeTheme !== "wedding" &&
           activeTheme !== "engagement" &&
           activeTheme !== "chinese-new-year" && (
@@ -82,7 +69,18 @@ export default function FestivalDecorations() {
             <span className="festival-ribbon-date">{dateStatus}</span>
           )}
         </div>
-      </div>
+      </FestivalRibbon>
     </>
   );
+}
+
+/** Ordinary weekday themes never need the festival scroll listener. */
+const ribbonAtTop=()=>typeof window==="undefined"||window.scrollY<72;
+function subscribeRibbon(notify:()=>void){
+  window.addEventListener("scroll",notify,{passive:true});
+  return ()=>window.removeEventListener("scroll",notify);
+}
+function FestivalRibbon({calendarError,date,children}:{calendarError:boolean;date?:string;children:ReactNode}){
+  const atPageTop=useSyncExternalStore(subscribeRibbon, ribbonAtTop, ()=>true);
+  return <div className={`festival-ribbon ${atPageTop?"":"festival-ribbon--hidden"}`} aria-hidden={!atPageTop} data-calendar-unavailable={calendarError} data-current-date={date}>{children}</div>;
 }

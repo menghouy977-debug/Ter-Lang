@@ -27,8 +27,12 @@ export default function Experience({ children }: { children: ReactNode }) {
       idle = window.setTimeout(resume, 160);
     };
     window.addEventListener("scroll", scrolling, { passive: true });
+    window.addEventListener("wheel", scrolling, { passive: true });
+    window.addEventListener("touchmove", scrolling, { passive: true });
     return () => {
       window.removeEventListener("scroll", scrolling);
+      window.removeEventListener("wheel", scrolling);
+      window.removeEventListener("touchmove", scrolling);
       window.clearTimeout(idle);
       resume();
     };

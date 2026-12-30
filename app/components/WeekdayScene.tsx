@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import type { WeekdayThemeId } from "../../config/festivalThemes";
 import { useStory } from "./StoryProvider";
 import { useIntensity } from "./Intensity";
@@ -25,19 +25,18 @@ export default function WeekdayScene({theme, preview = false}: {theme: WeekdayTh
   const scene = scenes[theme];
   const count = level === "full" ? 24 : level === "light" ? 8 : 16;
   const ref=useRef<HTMLDivElement>(null);
-  const [visible,setVisible]=useState(true);
   useEffect(()=>{
     const elem=ref.current;
     const observerClass=elem?.ownerDocument.defaultView?.IntersectionObserver;
     if (!elem || !observerClass) return;
-    const observer=new observerClass(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"0px",threshold:.04});
+    const observer=new observerClass(([entry])=>{elem.dataset.scenePaused=String(!entry.isIntersecting)},{rootMargin:"0px",threshold:.04});
     observer.observe(elem);
     return ()=>observer.disconnect();
   },[]);
-  return <div ref={ref} aria-hidden="true" data-weekday-scene={scene} data-scene-paused={!visible} data-motion={decor.effect === "still" ? "still" : level} className={styles.scene}>
+  return <div ref={ref} aria-hidden="true" data-weekday-scene={scene} data-scene-paused="false" data-motion={decor.effect === "still" ? "still" : level} className={styles.scene}>
     <WeekdayArtwork kind={scene}/>
     <div className={styles.particles}>
-      {Array.from({length:count}, (_,i) => <i key={i} style={{
+      {Array.from({length:count}, (_,i) => <i key={i} data-weekday-particle style={{
         "--x": (i * 37 + 9) % 100 + "%",
         "--y": (i * 23 + 11) % 96 + "%",
         "--size": (3 + (i * 7) % 8) + "px",

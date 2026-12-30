@@ -1,4 +1,4 @@
-.art {position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none}
+.art {position:absolute;inset:0;width:100%;height:100%;overflow:hidden;pointer-events:none;contain:paint;transform:translateZ(0)}
 .art [data-motion-layer] {transform-box:fill-box;transform-origin:center;animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate;animation-duration:var(--duration,12s);animation-delay:var(--delay,0s)}
 .art [data-motion-layer=twinkle]{animation-name:twinkle}
 .art [data-motion-layer=cloud]{animation-name:cloud}

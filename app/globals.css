@@ -1352,14 +1352,14 @@ html[data-weekday-theme="weekday-sunday"] .story-hero .story-frame::before{borde
 html[data-weekday-theme="weekday-tuesday"] .story-hero .story-frame::before{border:2px solid #f3bbd0;box-shadow:0 0 0 6px #e5a2bc30,0 0 40px #ec9cb36b}
 html[data-weekday-theme="weekday-wednesday"] .story-hero .story-frame::before{border:2px solid #9debe9;box-shadow:0 0 0 6px #86b4ed20,0 0 28px #7feff372,0 0 58px #ad9bfa40}
 @media(prefers-reduced-motion:no-preference){
- html[data-weekday-theme] .story-hero:has([data-weekday-scene]:not([data-motion=still]):not([data-scene-paused=true])) .story-frame {animation:portrait-in .7s cubic-bezier(.18,.72,.23,1) both}
+ html[data-weekday-theme] .story-hero:has([data-weekday-scene]:not([data-motion=still])) .story-frame {animation:portrait-in .7s cubic-bezier(.18,.72,.23,1) both}
  html[data-weekday-theme] .story-hero:has([data-weekday-scene][data-scene-paused=true]) .story-frame::before{animation-play-state:paused}
 }
 
 @media(max-width:759px){html[data-weekday-theme] .story-hero{padding-top:12rem}}
 
 /* Scrolling should be native and responsive even with rich decorative art. */
-html[data-scroll-active] :is([data-weekday-scene],[data-weekday-scene] *,[data-stage-art],[data-stage-art] *, .story-dust i,.discover-link span) {animation-play-state:paused!important}
+html[data-scroll-active] :is([data-weekday-scene] [data-motion-layer],[data-weekday-particle],[data-stage-art],[data-stage-art] *, .story-dust i,.discover-link span) {animation-play-state:paused!important}
 html[data-scroll-active] .story-dust {visibility:hidden}
 html[data-scroll-active] .story-hero .story-frame::before {animation-play-state:paused!important}
 html[data-weekday-theme]:has([data-weekday-scene]) .story-dust{display:none}
@@ -1406,8 +1406,7 @@ html[data-weekday-theme] [data-weekday-panel]::after{width:clamp(65px,10vw,124px
 @media(max-width:759px){html[data-weekday-theme] [data-weekday-panel]::after{width:62px;height:38px;right:.2rem;top:.25rem}}
 @media(prefers-reduced-motion:no-preference){@keyframes weekday-panel-glow{from{opacity:.44;scale:.94}to{opacity:.78;scale:1.06}}}
 
-/* Keep scroll painting simple: page ornaments return after the gesture. */
-html[data-scroll-active] [data-weekday-panel]::after,html[data-scroll-active] [data-weekday-heading]::after{visibility:hidden}
+/* Keep section ornaments visible at their existing animation phase during the gesture. */
 
 /* Compact visitor picker: keep controls reachable and reuse each edition's tiny artwork. */
 .theme-panel-header{position:sticky;top:-1rem;z-index:2;margin:-1rem -1rem 0;padding:1rem 1rem .7rem;background:#15141c;border-bottom:1px solid #ffffff12}
@@ -1472,6 +1471,21 @@ html[data-weekday-motion=still] [data-weekday-atmosphere] i{display:none}
  @keyframes edition-lotus-float{from{transform:translate3d(0,5px,0) rotate(-3deg) scale(.94);opacity:.45}to{transform:translate3d(var(--drift),-7px,0) rotate(3deg) scale(1.04);opacity:.83}}
  @keyframes edition-chandelier-sway{from{transform:translate3d(0,0,0) rotate(-4deg);opacity:.45}to{transform:translate3d(var(--drift),3px,0) rotate(5deg);opacity:.85}}
 }
-html:is([data-scroll-active],[data-weekday-hero-visible]) [data-weekday-atmosphere]{visibility:hidden}
-html:is([data-scroll-active],[data-weekday-hero-visible]) [data-weekday-atmosphere] i{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){[data-weekday-atmosphere] i{animation:none!important;display:none}}
+
+/* Keep the small texture layers continuously moving through finger and wheel
+   scrolling. The complex vector groups hold their current pose until idle. */
+[data-weekday-atmosphere] i{will-change:transform,opacity;backface-visibility:hidden}
+html[data-weekday-theme] .site-header{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background-color:var(--paper)!important}
+html[data-weekday-theme] .story-hero .story-frame figcaption{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:linear-gradient(110deg,#21161ff2,#1c1827ed)}
+html[data-weekday-theme] .story-hero .story-frame{box-shadow:0 12px 28px #07111d45}
+html[data-weekday-theme] .story-hero .story-frame::before{box-shadow:0 0 0 5px color-mix(in srgb,var(--weekday-accent) 12%,transparent),0 0 18px color-mix(in srgb,var(--weekday-accent) 25%,transparent)}
+.site-header-progress-native{transform:scaleX(0)}
+@supports(animation-timeline:scroll(root block)){
+ .site-header-progress-native{animation:reading-progress linear both;animation-timeline:scroll(root block)}
+ @keyframes reading-progress{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+}
+
+/* Two small primary ornaments move even under scroll; extra desktop ornaments
+   keep their pose so four animated textures do not compete with page painting. */
+html[data-scroll-active] [data-weekday-atmosphere] i:nth-child(n+3){animation-play-state:paused}
