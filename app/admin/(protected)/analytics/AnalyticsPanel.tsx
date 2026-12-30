@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../../components/LanguageContext";
-import type { AnalyticsSummary, DeviceFamily } from "../../../../lib/analytics/metrics";
+import { analyticsCsv, type AnalyticsSummary, type DeviceFamily } from "../../../../lib/analytics/metrics";
 
 const names: Record<DeviceFamily,[string,string,string]> = {
  iphone:["iPhone","iPhone","📱"],"android-phone":["Android phone","ទូរស័ព្ទ Android","📱"],ipad:["iPad","iPad","▣"],"android-tablet":["Android tablet","ថេប្លេត Android","▣"],windows:["Windows PC","កុំព្យូទ័រ Windows","▰"],mac:["Mac","Mac","▰"],linux:["Linux / Chromebook","Linux / Chromebook","▰"],other:["Other devices","ឧបករណ៍ផ្សេងៗ","◇"],
@@ -14,9 +14,10 @@ export default function AnalyticsPanel() {
  const data=snapshot?.period===period?snapshot.data:null;
  const latestData=snapshot?.data??null;
  const [loading,setLoading]=useState(true), [saving,setSaving]=useState(false), [error,setError]=useState(false), [saveError,setSaveError]=useState(false);
+ const [exportError,setExportError]=useState(false);
  const token=useRef(0);
  const refresh=useCallback(async()=>{
-   const id=++token.current;setLoading(true);setError(false);
+   const id=++token.current;setLoading(true);setError(false);setExportError(false);
    try {
      const r=await fetch("/api/admin/analytics?days="+period,{cache:"no-store",signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw Error("analytics");
@@ -37,6 +38,17 @@ export default function AnalyticsPanel() {
    }catch{setSaveError(true);}
    finally{setSaving(false);}
  };
+ const exportReport=()=>{
+   if(!data||loading||saving||error)return;
+   setExportError(false);
+   try {
+     const {filename,csv}=analyticsCsv(data,period);
+     const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+     const anchor=document.createElement("a");anchor.href=url;anchor.download=filename;
+     document.body.appendChild(anchor);
+     try {anchor.click();} finally {anchor.remove();window.setTimeout(()=>URL.revokeObjectURL(url),1000);}
+   } catch {setExportError(true);}
+ };
  const fmt=(n:number)=>new Intl.NumberFormat(en?"en":"km").format(n);
  const maximum=Math.max(1,...(data?.daily.map(d=>d.pageViews)??[]));
  return <section data-analytics-panel className="space-y-5">
@@ -49,9 +61,17 @@ export default function AnalyticsPanel() {
    <button role="switch" aria-checked={latestData?.enabled??false} aria-label={en?"Count anonymous visits":"រាប់ការចូលទស្សនាដោយអនាមិក"} type="button" disabled={!data||loading||saving||error} onClick={()=>void toggle()} className={`min-h-11 min-w-28 rounded-full border px-4 font-semibold disabled:opacity-50 ${latestData?.enabled?"border-emerald-300/40 bg-emerald-300/15 text-emerald-200":"border-white/20 bg-white/5 text-slate-300"}`} data-analytics-toggle>{saving?(en?"Saving…":"កំពុងរក្សាទុក…"):!latestData?(loading?(en?"Checking…":"កំពុងពិនិត្យ…"):(en?"Unavailable":"មិនអាចប្រើបាន")):latestData.enabled?(en?"On":"បើក"):(en?"Off":"បិទ")}</button>
   </div>
   {saveError&&<p role="alert" className="text-sm text-rose-200">{en?"Setting could not be saved. Try again.":"មិនអាចរក្សាទុកការកំណត់បានទេ។ សូមសាកល្បងម្តងទៀត។"}</p>}
+   <div className="flex flex-wrap items-center justify-between gap-3">
    <div className="flex flex-wrap gap-2" role="group" aria-label={en?"Date range":"រយៈពេល"}>
     {([["7","7 days","៧ ថ្ងៃ"],["30","30 days","៣០ ថ្ងៃ"],["0","All time","គ្រប់ពេល"]] as const).map(([value,enName,kmName])=><button type="button" key={value} aria-pressed={period===value} onClick={()=>{if(value!==period){invalidate();setLoading(true);setError(false);setPeriod(value);}}} disabled={saving} className={`min-h-11 rounded-full border px-4 text-sm ${period===value?"border-[#d8b576]/40 bg-[#d8b576]/15 text-[#f4d9aa]":"border-white/10 text-slate-300"}`} data-analytics-period={value}>{en?enName:kmName}</button>)}
    </div>
+   <button type="button" onClick={exportReport} disabled={!data||loading||saving||error} data-analytics-export className="min-h-11 inline-flex items-center justify-center gap-2 rounded-lg border border-[#d8b576]/35 bg-[#d8b576]/10 px-4 text-sm font-semibold text-[#f4d9aa] disabled:opacity-50">
+     <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" strokeLinecap="round" strokeLinejoin="round"/></svg>
+     {en?"Download CSV":"ទាញយក CSV"}
+   </button>
+   </div>
+   <p className="text-xs text-slate-400">{en?"Download the selected totals, device groups and daily activity in Excel-compatible CSV. All time includes the last 30 daily rows.":"ទាញយកចំនួនសរុប ប្រភេទឧបករណ៍ និងសកម្មភាពប្រចាំថ្ងៃតាមរយៈពេលដែលបានជ្រើស ជាឯកសារ CSV សម្រាប់ Excel។ គ្រប់ពេលមានទិន្នន័យប្រចាំថ្ងៃ ៣០ ថ្ងៃចុងក្រោយ។"}</p>
+   {exportError&&<p role="alert" className="text-sm text-rose-200">{en?"Could not create the report. Refresh and try again.":"មិនអាចបង្កើតរបាយការណ៍បានទេ។ សូមផ្ទុកឡើងវិញ រួចសាកល្បងម្តងទៀត។"}</p>}
   {error&&<div role="alert" className={card+" text-amber-100"}>{data?(en?"Refresh failed. Showing the last loaded statistics for this date range. Try Refresh again.":"មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ។ កំពុងបង្ហាញស្ថិតិចុងក្រោយសម្រាប់ចន្លោះកាលបរិច្ឆេទនេះ។ សូមចុចធ្វើបច្ចុប្បន្នភាពម្តងទៀត។"):(en?"Could not load this date range. Try Refresh again.":"មិនអាចផ្ទុកស្ថិតិសម្រាប់ចន្លោះកាលបរិច្ឆេទនេះបានទេ។ សូមចុចធ្វើបច្ចុប្បន្នភាពម្តងទៀត។")}</div>}
   {!data&&!error&&<div className={card} role="status">{en?"Loading statistics…":"កំពុងផ្ទុកស្ថិតិ…"}</div>}
   {data&&<>

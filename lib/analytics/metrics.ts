@@ -60,3 +60,29 @@ export function createVisitRecorder(
     return pending;
   };
 }
+
+/** Only the already-loaded admin aggregates are exported. No request or additional tracking. */
+export function analyticsCsv(data: AnalyticsSummary, period: "7" | "30" | "0") {
+  if (!isPeriod(period)) throw Error("Invalid analytics range");
+  const range = period === "0" ? "All time" : period === "7" ? "Last 7 days" : "Last 30 days";
+  const dailyRange = period === "0" ? "Last 30 days" : range;
+  const day = (value: string) => {
+    if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw Error("Invalid date");
+    return value;
+  };
+  const count = (value: number) => {
+    if (!Number.isSafeInteger(value) || value < 0) throw Error("Invalid count");
+    return String(value);
+  };
+  const latestDay = data.daily.length ? day(data.daily[data.daily.length - 1].day) : "";
+  const rows = [["Range", "Type", "Date or device", "Visits", "Page views"]];
+  rows.push([range, "Total", "", count(data.visits), count(data.pageViews)]);
+  rows.push(["Today (Cambodia)", "Total", latestDay, count(data.todayVisits), count(data.todayViews)]);
+  for (const item of data.devices) {
+    if (!DEVICES.includes(item.device)) throw Error("Invalid device");
+    rows.push([range, "Device", item.device, count(item.visits), count(item.pageViews)]);
+  }
+  for (const item of data.daily) rows.push([dailyRange, "Daily (Cambodia)", day(item.day), count(item.visits), count(item.pageViews)]);
+  const filename = "photo-engage-analytics-" + (period === "0" ? "all-time" : period + "-days") + (latestDay ? "-" + latestDay : "") + ".csv";
+  return { filename, csv: "\uFEFF" + rows.map(row => row.join(",")).join("\r\n") + "\r\n" };
+}
