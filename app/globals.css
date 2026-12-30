@@ -1167,3 +1167,9 @@ html[data-theme="light"] [data-gallery-search-clear],html[data-theme="light"] [d
   [data-admin-photos] :is(#upload,#manage,#dates){scroll-margin-top:7.5rem;}
   [data-admin-photos] :is(#upload,#manage) :is(input,select,textarea,button,summary){scroll-margin-top:7.5rem;}
 }
+
+/* Compact dashboard navigation stays within reach on phones. */
+@media(max-width:639px){
+  .admin-dashboard-task-nav{position:sticky;top:0;z-index:30;box-shadow:0 5px 18px #0005;}
+  [data-admin-dashboard] :is(input,select,textarea,button,summary){scroll-margin-top:6rem;}
+}

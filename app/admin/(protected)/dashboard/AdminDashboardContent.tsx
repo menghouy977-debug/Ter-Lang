@@ -55,7 +55,7 @@ export default function AdminDashboardContent({ counts, albums, photos, calendar
   ];
   function open(id:Panel) {
     selectPanel(id);
-    requestAnimationFrame(()=>document.getElementById("admin-dashboard-views")?.scrollIntoView({block:"start",behavior:"instant"}));
+    requestAnimationFrame(()=>document.getElementById("dashboard-section-start")?.scrollIntoView({block:"start",behavior:"instant"}));
   }
   return <main data-admin-dashboard data-admin-panel={panel} className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
     <div className="mx-auto max-w-6xl">
@@ -64,10 +64,22 @@ export default function AdminDashboardContent({ counts, albums, photos, calendar
         <h1 className="mt-2 font-serif text-4xl font-semibold sm:text-5xl">{t("Admin dashboard","ផ្ទាំងគ្រប់គ្រង")}</h1>
         <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-400">{t("Choose one task at a time. Your photos and website settings are managed from here.","ជ្រើសមុខងារមួយម្តងៗ ដើម្បីគ្រប់គ្រងរូបថត និងការកំណត់គេហទំព័រ។")}</p>
       </div>
-      <nav id="admin-dashboard-views" className="mb-6 grid scroll-mt-4 sm:scroll-mt-40 grid-cols-2 gap-2 rounded-2xl border border-white/10 bg-[#171319] p-2 sm:grid-cols-3 lg:grid-cols-6" aria-label={t("Dashboard sections","ផ្នែកគ្រប់គ្រង")}>
+      <div id="dashboard-section-start" aria-hidden="true" className="scroll-mt-4 sm:scroll-mt-40"/>
+      <nav id="admin-dashboard-views" className="admin-dashboard-task-nav mb-6 flex gap-2 rounded-2xl border border-white/10 bg-[#171319] p-2 sm:grid sm:grid-cols-3 lg:grid-cols-6" aria-label={t("Dashboard sections","ផ្នែកគ្រប់គ្រង")}>
+        <div className="flex w-full min-w-0 items-center gap-2 sm:hidden">
+          <label className="min-w-0 flex-1">
+            <span className="sr-only">{t("Dashboard section","ផ្នែកគ្រប់គ្រង")}</span>
+            <select data-dashboard-section-select value={panel} onChange={event=>open(event.target.value as Panel)} className="min-h-11 w-full min-w-0 rounded-xl border border-[#d8b576]/40 bg-[#201a21] px-3 py-2 text-sm font-semibold text-[#f4d9aa]">
+              {panels.map(p=><option key={p.id} value={p.id}>{p.icon} {t(p.en,p.km)}</option>)}
+            </select>
+          </label>
+          {panel!=="overview"&&<button data-dashboard-mobile-back type="button" aria-label={t("Back to overview","ត្រឡប់ទៅទិដ្ឋភាពទូទៅ")} className="min-h-11 max-w-[42%] shrink-0 rounded-xl border border-[#d8b576]/30 px-3 py-2 text-xs font-semibold leading-snug text-[#f4d9aa]" onClick={()=>open("overview")}>{t("← Overview","← ទិដ្ឋភាពទូទៅ")}</button>}
+        </div>
+        <div className="hidden sm:contents">
         {panels.map(p=><button key={p.id} type="button" aria-pressed={panel===p.id} onClick={()=>selectPanel(p.id)} className={`min-h-12 rounded-xl px-3 py-2 text-left text-sm font-semibold transition ${panel===p.id?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"text-slate-300 hover:bg-white/5"}`}><span aria-hidden className="mr-2">{p.icon}</span>{t(p.en,p.km)}</button>)}
+        </div>
       </nav>
-      {panel!=="overview"&&<button type="button" className="admin-section-back" onClick={()=>open("overview")}>{t("← Back to overview","← ត្រឡប់ទៅទិដ្ឋភាពទូទៅ")}</button>}
+      {panel!=="overview"&&<button type="button" className="admin-section-back !hidden sm:!inline-flex" onClick={()=>open("overview")}>{t("← Back to overview","← ត្រឡប់ទៅទិដ្ឋភាពទូទៅ")}</button>}
       <section hidden={panel!=="overview"} className="space-y-7" aria-label={t("Overview","ទិដ្ឋភាពទូទៅ")}>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {stats.map(s=><article key={s.label} className="rounded-2xl border border-white/10 bg-[#171319] p-4 sm:p-5"><p className="text-xs font-medium text-slate-400">{s.label}</p><p className={`mt-2 text-3xl font-bold tabular-nums ${s.accent}`}>{s.value}</p></article>)}
