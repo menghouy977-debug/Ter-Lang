@@ -43,7 +43,7 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
               <span aria-hidden="true" />
               {formatStoryDate(RELATIONSHIP_START_DATE, language)}
             </p>
-            <h1 id="couple" className="font-serif">
+            <h1 id="couple" data-long-names={isEnglish && Math.max(story.first.length, story.second.length) > 24 ? "true" : undefined} className="font-serif">
               {story.first}
               <span>
                 <i>&amp;</i> {story.second}

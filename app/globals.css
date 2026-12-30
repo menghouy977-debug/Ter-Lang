@@ -1182,3 +1182,10 @@ html[data-theme="light"] [data-gallery-search-clear],html[data-theme="light"] [d
  .admin-feature-savebar .admin-feature-save-actions>button{min-width:0;padding:.45rem .35rem;font-size:.74rem;line-height:1.4;overflow-wrap:anywhere;}
  .admin-feature-savebar p{font-size:.76rem;line-height:1.4;}
 }
+
+/* Admin-editable names must never clip at the edge of the portrait spread. */
+html .story-hero h1{overflow-wrap:anywhere;word-break:normal;}
+html:lang(en) .story-hero h1[data-long-names='true']{font-size:clamp(2.2rem,4.6vw,4.8rem);line-height:1.08;letter-spacing:-.035em;}
+@media(max-width:759px){
+ html:lang(en) .story-hero h1[data-long-names='true']{font-size:clamp(2rem,8.4vw,3.35rem);line-height:1.12;}
+}
