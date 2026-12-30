@@ -8,6 +8,7 @@ import {
   type FestivalThemeId,
 } from "../../../../config/festivalThemes";
 import type { FestivalCalendarEvent } from "../../../../lib/supabase/database.types";
+import { calendarMatchesYear, calendarDraftKey, hasCustomFestivalSchedule } from "../../../../lib/festivals/adminDraft";
 import {
   clearFestivalSchedule,
   getFestivalSchedules,
@@ -43,6 +44,8 @@ export default function FestivalCalendarManagement({
   const [year, setYear] = useState(initialYear);
   const [yearInput, setYearInput] = useState(initialYear);
   const [schedules, setSchedules] = useState(initialSchedules);
+  const [calendarLoadError, setCalendarLoadError] = useState(loadError);
+  const [loadingYear, setLoadingYear] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -60,7 +63,7 @@ export default function FestivalCalendarManagement({
     fallbackPriority: number,
   ): ScheduleDraft {
     const saved = schedules.find(
-      (schedule) => schedule.festival_id === festivalId,
+      (schedule) => schedule.applicable_year === year && schedule.festival_id === festivalId,
     );
     const fixed = fixedEvents.find((event) => event.id === festivalId);
     return {
@@ -74,29 +77,49 @@ export default function FestivalCalendarManagement({
   }
 
   async function changeYear(nextYear: number) {
+    if (busy) return;
     if (!Number.isInteger(nextYear) || nextYear < 2000 || nextYear > 2200) {
       setError(isEnglish ? "Choose a year from 2000 to 2200." : "ជ្រើសរើសឆ្នាំពី 2000 ដល់ 2200។");
       return;
     }
-    setYear(nextYear);
     setYearInput(nextYear);
     setError("");
     setNotice("");
     setBusy(true);
-    const result = await getFestivalSchedules(nextYear);
-    setBusy(false);
-    if (!result.ok || !result.data) {
-      setSchedules([]);
-      setError(
-        result.ok
-          ? isEnglish
-            ? "No schedule data was returned."
-            : "មិនមានទិន្នន័យកាលវិភាគទេ។"
-          : result.error,
-      );
-      return;
+    setLoadingYear(nextYear);
+    try {
+      const result = await getFestivalSchedules(nextYear);
+      if (!result.ok || !result.data || !calendarMatchesYear(result.data.events, nextYear)) {
+        setError(result.ok
+          ? isEnglish ? "The selected year could not be loaded. Your current calendar is unchanged. Try again." : "មិនអាចផ្ទុកឆ្នាំដែលបានជ្រើសរើស។ ប្រតិទិនបច្ចុប្បន្នមិនបានផ្លាស់ប្តូរ។ សូមសាកល្បងម្តងទៀត។"
+          : result.error);
+        return;
+      }
+      // Change the active year and all its data together. Never mount a new
+      // editor with the previous year's dates while the request is pending.
+      setSchedules(result.data.events);
+      setYear(nextYear);
+      setCalendarLoadError(null);
+    } catch {
+      setError(isEnglish ? "Unable to load that year. Your current calendar is unchanged. Try again." : "មិនអាចផ្ទុកឆ្នាំនេះបានទេ។ ប្រតិទិនបច្ចុប្បន្នមិនបានផ្លាស់ប្តូរ។ សូមសាកល្បងម្តងទៀត។");
+    } finally {
+      setLoadingYear(null);
+      setBusy(false);
     }
-    setSchedules(result.data.events);
+  }
+
+  async function refreshCurrentYear() {
+    try {
+      const result = await getFestivalSchedules(year);
+      if (result.ok && result.data && calendarMatchesYear(result.data.events, year)) {
+        setSchedules(result.data.events);
+        setCalendarLoadError(null);
+        return;
+      }
+    } catch {}
+    const message = isEnglish ? "The change was saved, but the calendar could not refresh. Reload this year before editing again." : "បានរក្សាទុកការផ្លាស់ប្តូរ ប៉ុន្តែមិនអាចផ្ទុកប្រតិទិនឡើងវិញ។ សូមផ្ទុកឆ្នាំនេះម្តងទៀតមុនបន្តកែប្រែ។";
+    setCalendarLoadError(message);
+    setError(message);
   }
 
   async function save(
@@ -105,35 +128,34 @@ export default function FestivalCalendarManagement({
     verificationStatus: "verified" | "awaiting_confirmation",
     enabled: boolean,
   ) {
+    if (busy || calendarLoadError) return;
     setBusy(true);
     setError("");
     setNotice("");
-    const result = await saveFestivalSchedule({
-      festivalId,
-      year,
-      nameEn: draft.nameEn,
-      nameKm: draft.nameKm,
-      startDate: draft.startDate || null,
-      endDate: draft.endDate || null,
-      sourceUrl: draft.sourceUrl || null,
-      verificationStatus,
-      enabled,
-      priority: draft.priority,
-      confirmPublish: verificationStatus === "verified" && enabled,
-    });
-    setBusy(false);
-    if (!result.ok) {
-      setError(isEnglish ? result.error : "មិនអាចរក្សាទុកប្រតិទិនបានទេ។ សូមពិនិត្យកាលបរិច្ឆេទ និងប្រភព។");
-      return;
-    }
-    setNotice(isEnglish ? "Festival schedule saved." : "បានរក្សាទុកប្រតិទិនពិធីបុណ្យ។");
-    router.refresh();
-    const refreshed = await getFestivalSchedules(year);
-    if (refreshed.ok && refreshed.data) {
-      setSchedules(refreshed.data.events);
-    } else if (!refreshed.ok) {
-      setError(isEnglish ? refreshed.error : "មិនអាចផ្ទុកកាលវិភាគឡើងវិញបានទេ។");
-    }
+    try {
+      const result = await saveFestivalSchedule({
+        festivalId,
+        year,
+        nameEn: draft.nameEn,
+        nameKm: draft.nameKm,
+        startDate: draft.startDate || null,
+        endDate: draft.endDate || null,
+        sourceUrl: draft.sourceUrl || null,
+        verificationStatus,
+        enabled,
+        priority: draft.priority,
+        confirmPublish: verificationStatus === "verified" && enabled,
+      });
+      if (!result.ok) {
+        setError(isEnglish ? result.error : "មិនអាចរក្សាទុកប្រតិទិនបានទេ។ សូមពិនិត្យកាលបរិច្ឆេទ និងប្រភព។");
+        return;
+      }
+      setNotice(isEnglish ? "Festival schedule saved." : "បានរក្សាទុកប្រតិទិនពិធីបុណ្យ។");
+      await refreshCurrentYear();
+      router.refresh();
+    } catch {
+      setError(isEnglish ? "Unable to save the schedule. Please try again." : "មិនអាចរក្សាទុកកាលវិភាគបានទេ។ សូមសាកល្បងម្តងទៀត។");
+    } finally { setBusy(false); }
   }
 
   async function publish(
@@ -159,24 +181,27 @@ export default function FestivalCalendarManagement({
   }
 
   async function clear(festivalId: FestivalThemeId, name: string) {
+    if (busy || calendarLoadError) return;
     const prompt = isEnglish
-      ? `Remove the ${name} schedule for ${year}? Fixed-date festivals will return to their recurring default; other dates will await confirmation.`
-      : `លុបកាលវិភាគ ${name} សម្រាប់ឆ្នាំ ${year} ឬ? ពិធីបុណ្យដែលមានកាលបរិច្ឆេទថេរនឹងត្រឡប់ទៅកាលបរិច្ឆេទដើម។`;
+      ? `Remove the custom ${name} schedule for ${year}? The built-in date will be restored if available; otherwise the date will await confirmation.`
+      : `លុបកាលវិភាគផ្ទាល់ខ្លួន ${name} សម្រាប់ឆ្នាំ ${year} ឬ? កាលបរិច្ឆេទដើមនឹងត្រូវស្ដារវិញប្រសិនបើមាន បើមិនដូច្នេះទេនឹងរង់ចាំការបញ្ជាក់។`;
     if (!window.confirm(prompt)) return;
     setBusy(true);
     setError("");
     setNotice("");
-    const result = await clearFestivalSchedule(festivalId, year);
-    setBusy(false);
-    if (!result.ok) {
-      setError(isEnglish ? result.error : "មិនអាចលុបកាលវិភាគបានទេ។");
-      return;
-    }
-    setSchedules((current) =>
-      current.filter((schedule) => schedule.festival_id !== festivalId),
-    );
-    setNotice(isEnglish ? "Schedule cleared." : "បានលុបកាលវិភាគ។");
-    router.refresh();
+    try {
+      const result = await clearFestivalSchedule(festivalId, year);
+      if (!result.ok) {
+        setError(isEnglish ? result.error : "មិនអាចលុបកាលវិភាគបានទេ។");
+        return;
+      }
+      setNotice(isEnglish ? "Custom schedule cleared." : "បានលុបកាលវិភាគផ្ទាល់ខ្លួន។");
+      // The authoritative read includes built-in dates that clearing restores.
+      await refreshCurrentYear();
+      router.refresh();
+    } catch {
+      setError(isEnglish ? "Unable to clear the schedule. Please try again." : "មិនអាចលុបកាលវិភាគបានទេ។ សូមសាកល្បងម្តងទៀត។");
+    } finally { setBusy(false); }
   }
 
   async function validateImport() {
@@ -212,7 +237,7 @@ export default function FestivalCalendarManagement({
   }
 
   async function publishImport() {
-    if (importRows.length === 0) return;
+    if (busy || calendarLoadError || importRows.length === 0) return;
     const prompt = isEnglish
       ? `Publish ${importRows.length} verified festival schedule(s)? Confirm that every date and source was reviewed.`
       : `បង្ហោះកាលវិភាគពិធីបុណ្យ ${importRows.length} ដែលបានផ្ទៀងផ្ទាត់ឬ? សូមបញ្ជាក់ថាបានពិនិត្យកាលបរិច្ឆេទ និងប្រភពទាំងអស់។`;
@@ -220,25 +245,26 @@ export default function FestivalCalendarManagement({
     setBusy(true);
     setError("");
     setNotice("");
-    const result = await importFestivalSchedules(importRows, true);
-    setBusy(false);
-    if (!result.ok) {
-      setError(isEnglish ? result.error : "មិនអាចនាំចូលកាលវិភាគបានទេ។");
-      return;
-    }
-    setImportRows([]);
-    setImportText("");
-    setNotice(isEnglish ? "Verified schedules imported." : "បាននាំចូលកាលវិភាគដែលបានផ្ទៀងផ្ទាត់។");
-    const refreshed = await getFestivalSchedules(year);
-    if (refreshed.ok && refreshed.data) {
-      setSchedules(refreshed.data.events);
-    }
-    router.refresh();
+    try {
+      const result = await importFestivalSchedules(importRows, true);
+      if (!result.ok) {
+        setError(isEnglish ? result.error : "មិនអាចនាំចូលកាលវិភាគបានទេ។");
+        return;
+      }
+      setImportRows([]);
+      setImportText("");
+      setNotice(isEnglish ? "Verified schedules imported." : "បាននាំចូលកាលវិភាគដែលបានផ្ទៀងផ្ទាត់។");
+      await refreshCurrentYear();
+      router.refresh();
+    } catch {
+      setError(isEnglish ? "Unable to import schedules. Please try again." : "មិនអាចនាំចូលកាលវិភាគបានទេ។ សូមសាកល្បងម្តងទៀត។");
+    } finally { setBusy(false); }
   }
 
   return (
     <section
       aria-labelledby="admin-festival-calendar-heading"
+      data-festival-viewing-year={year}
       className="mt-10 rounded-[1.75rem] border border-[#d8b576]/20 bg-[#171319]/90 p-5 sm:p-8"
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
@@ -267,25 +293,27 @@ export default function FestivalCalendarManagement({
         </label>
         <button
           type="button"
-          disabled={busy || yearInput === year}
+          data-festival-load-year
+          disabled={busy || (yearInput === year && !calendarLoadError)}
           onClick={() => void changeYear(yearInput)}
           className="rounded-full border border-white/15 px-4 py-2.5 text-xs text-slate-200 disabled:opacity-50"
         >
-          {isEnglish ? "Load year" : "ផ្ទុកឆ្នាំ"}
+          {loadingYear !== null ? (isEnglish ? "Loading…" : "កំពុងផ្ទុក…") : (isEnglish ? "Load year" : "ផ្ទុកឆ្នាំ")}
         </button>
       </div>
 
+      <p role="status" className="mt-3 text-xs font-medium text-[#f4d9aa]">{isEnglish ? `Viewing ${year}${loadingYear !== null ? ` · Loading ${loadingYear}…` : ""}` : `កំពុងមើលឆ្នាំ ${year}${loadingYear !== null ? ` · កំពុងផ្ទុក ${loadingYear}…` : ""}`}</p>
       <p className="mt-4 max-w-3xl text-sm leading-6 text-slate-400">
         {isEnglish
           ? "Fixed Gregorian holidays repeat automatically. Cambodian dates stay inactive until you verify an authoritative dated calendar, record its HTTPS source, and explicitly publish them."
           : "ពិធីបុណ្យតាមកាលបរិច្ឆេទគ្រីហ្គោរៀនកើតឡើងវិញដោយស្វ័យប្រវត្តិ។ កាលបរិច្ឆេទពិធីបុណ្យកម្ពុជាមិនដំណើរការទេ រហូតដល់អ្នកផ្ទៀងផ្ទាត់ប្រតិទិនផ្លូវការ កត់តំណ HTTPS និងបញ្ជាក់ការបង្ហោះ។"}
       </p>
 
-      {loadError && (
+      {calendarLoadError && (
         <p role="alert" className="mt-5 rounded-xl border border-rose-200/20 bg-rose-200/[0.05] p-3 text-sm text-rose-100">
           {isEnglish
-            ? "Calendar database unavailable. Apply the festival calendar migration before editing schedules."
-            : "មិនអាចភ្ជាប់ប្រតិទិនបានទេ។ សូមអនុវត្ត migration ប្រតិទិនមុនកែប្រែកាលវិភាគ។"}
+            ? "Calendar unavailable. Load this year again before editing schedules."
+            : "មិនអាចផ្ទុកប្រតិទិនបានទេ។ សូមផ្ទុកឆ្នាំនេះម្តងទៀតមុនកែប្រែកាលវិភាគ។"}
         </p>
       )}
       {error && (
@@ -313,7 +341,7 @@ export default function FestivalCalendarManagement({
           <textarea
             rows={4}
             value={importText}
-            disabled={busy || Boolean(loadError)}
+            disabled={busy || Boolean(calendarLoadError)}
             onChange={(event) => {
               setImportText(event.target.value);
               setImportRows([]);
@@ -325,7 +353,7 @@ export default function FestivalCalendarManagement({
         <div className="mt-3 flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={busy || Boolean(loadError) || !importText.trim()}
+            disabled={busy || Boolean(calendarLoadError) || !importText.trim()}
             onClick={() => void validateImport()}
             className="rounded-full border border-white/15 px-4 py-2 text-xs text-slate-200 disabled:opacity-50"
           >
@@ -334,7 +362,7 @@ export default function FestivalCalendarManagement({
           {importRows.length > 0 && (
             <button
               type="button"
-              disabled={busy || Boolean(loadError)}
+              disabled={busy || Boolean(calendarLoadError)}
               onClick={() => void publishImport()}
               className="rounded-full bg-gradient-to-r from-[#c98092] to-[#d8b576] px-4 py-2 text-xs font-medium text-[#1b1317] disabled:opacity-50"
             >
@@ -364,7 +392,7 @@ export default function FestivalCalendarManagement({
             festival.priority,
           );
           const saved = schedules.find(
-            (schedule) => schedule.festival_id === festival.id,
+            (schedule) => schedule.applicable_year === year && schedule.festival_id === festival.id,
           );
           const isFixed = Boolean(festival.annual);
           const isEnabled = saved
@@ -382,7 +410,7 @@ export default function FestivalCalendarManagement({
 
           return (
             <FestivalScheduleEditor
-              key={`${year}-${festival.id}`}
+              key={calendarDraftKey(year, festival.id, draft, saved)}
               festival={festival}
               draft={draft}
               year={year}
@@ -390,8 +418,8 @@ export default function FestivalCalendarManagement({
               isFixed={isFixed}
               isEnabled={isEnabled}
               status={status}
-              busy={busy || Boolean(loadError)}
-              hasSavedSchedule={Boolean(saved)}
+              busy={busy || Boolean(calendarLoadError)}
+              hasSavedSchedule={hasCustomFestivalSchedule(saved, festival.id, year)}
               lastVerifiedAt={saved?.last_verified_at ?? null}
               onPublish={publish}
               onSavePending={(id, value) =>
@@ -444,7 +472,7 @@ function FestivalScheduleEditor({
   const label = (en: string, km: string) => isEnglish ? en : km;
 
   return (
-    <article className="rounded-2xl border border-white/10 bg-black/15 p-4 sm:p-5">
+    <article data-festival-card={festival.id} className="rounded-2xl border border-white/10 bg-black/15 p-4 sm:p-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h3 className="font-serif text-xl text-[#f4f1ea]">
