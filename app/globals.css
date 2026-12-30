@@ -1160,3 +1160,10 @@ html[data-theme="light"] [data-gallery-search-clear],html[data-theme="light"] [d
   .editor .editor-public-section{scroll-margin-top:10rem;}
   .editor .editor-public-section :is(input,textarea,select,button){scroll-margin-top:10rem;}
 }
+
+/* Keep the two photo tasks within reach on phones, including long upload queues. */
+@media(max-width:639px){
+  .admin-photo-task-nav{position:sticky;top:0;z-index:30;padding:.45rem;background:#171319;border:1px solid #d8b57630;border-radius:.85rem;box-shadow:0 5px 18px #0005;}
+  [data-admin-photos] :is(#upload,#manage,#dates){scroll-margin-top:7.5rem;}
+  [data-admin-photos] :is(#upload,#manage) :is(input,select,textarea,button,summary){scroll-margin-top:7.5rem;}
+}

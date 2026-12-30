@@ -463,9 +463,9 @@ export default function PhotoManagement({
           {isEnglish ? "Photo management" : "ការគ្រប់គ្រងរូបថត"}
         </h1>
 
-        <nav className="mt-5 flex flex-wrap items-center gap-2" aria-label={isEnglish ? "Photo tasks" : "មុខងាររូបថត"}>
-          {(["upload","manage"] as const).map(view=><button key={view} type="button" aria-pressed={photoView===view} onClick={()=>chooseView(view)} className={`rounded-lg px-4 py-2 text-sm font-semibold transition ${photoView===view?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"border border-white/15 text-slate-200 hover:bg-white/5"}`}>{view==="upload"?(isEnglish?"Upload photos":"បង្ហោះរូបថត"):(isEnglish?"Manage existing photos":"គ្រប់គ្រងរូបថត")}</button>)}
-          {uploading&&<span role="status" className="text-sm text-[#d8b576]">{isEnglish?"Upload in progress…":"កំពុងបង្ហោះ..."}</span>}
+        <nav data-photo-task-nav className="admin-photo-task-nav mt-5 grid grid-cols-2 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center" aria-label={isEnglish ? "Photo tasks" : "មុខងាររូបថត"}>
+          {(["upload","manage"] as const).map(view=><button key={view} data-photo-task={view} type="button" aria-controls={view} aria-pressed={photoView===view} onClick={()=>chooseView(view)} className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold leading-snug transition sm:px-4 ${photoView===view?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"border border-white/15 text-slate-200 hover:bg-white/5"}`}>{view==="upload"?(isEnglish?"Upload photos":"បង្ហោះរូបថត"):(isEnglish?"Manage existing photos":"គ្រប់គ្រងរូបថត")}</button>)}
+          {uploading&&<span role="status" className="col-span-2 text-xs text-[#d8b576] sm:text-sm">{isEnglish?"Upload in progress…":"កំពុងបង្ហោះ..."}</span>}
         </nav>
         <section
           id="upload" hidden={photoView!=="upload"}
