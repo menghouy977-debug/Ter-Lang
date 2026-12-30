@@ -4,11 +4,14 @@ import dynamic from "next/dynamic";
 import type { Content } from "../../../../lib/site";
 import {
   DISPLAY_THEMES,
+  WEEKDAY_THEMES,
+  resolveWeekdayTheme,
   getCambodiaDate,
   scheduledTheme,
   type FestivalScheduleRow,
 } from "../../../../config/festivalThemes";
 import { useLanguage } from "../../../components/LanguageContext";
+import { RELATIONSHIP_START_DATE } from "../../../data/story";
 const HomePreview = dynamic(() => import("./HomePreview"), { ssr: false });
 const Stage = dynamic(() => import("../../../components/FestivalStage"));
 export default function DecorPreview({
@@ -63,6 +66,9 @@ export default function DecorPreview({
     (f) => f.id === (theme || active?.themeId),
   );
   const d = draft.decor;
+  const weekdayId = theme ? WEEKDAY_THEMES.find(f => f.id === theme)?.id :
+    day && ok ? resolveWeekdayTheme(day, { enabled: d.weekly, hasEvent: !!active, birthdays: draft.birthdays, relationshipStart: RELATIONSHIP_START_DATE }) : null;
+  const weekday = WEEKDAY_THEMES.find(f => f.id === weekdayId);
   return (
     <fieldset className="space-y-4 rounded-2xl border border-amber-200/25 p-4">
       {open && (
@@ -71,6 +77,7 @@ export default function DecorPreview({
           initialLanguage={lang}
           close={close}
           theme={selected?.id}
+          weekday={weekday?.id}
           day={day || getCambodiaDate(new Date())}
         />
       )}
@@ -100,6 +107,18 @@ export default function DecorPreview({
           )}
         </p>
       )}
+      <div className="rounded-xl border border-white/15 bg-white/5 p-4">
+        <label className="flex min-h-12 items-center justify-between gap-3 font-semibold">
+          <span>{t("Automatic weekday themes", "រូបរាងស្វ័យប្រវត្តិតាមថ្ងៃ")}</span>
+          <input type="checkbox" className="size-5 shrink-0" data-weekday-toggle checked={d.weekly} onChange={e => update({...d, weekly:e.target.checked})} />
+        </label>
+        <p className="mt-2 text-sm text-slate-300">{t("Seven curated looks rotate at Cambodian midnight on ordinary days. Festivals, birthdays and anniversaries take priority. Turn off to keep the original romantic design.", "រូបរាងប្រាំពីរប្តូរតាមថ្ងៃនៅពាក់កណ្ដាលអធ្រាត្រកម្ពុជា។ ពិធីបុណ្យ ថ្ងៃកំណើត និងថ្ងៃខួបមានអាទិភាព។ បិទដើម្បីរក្សារូបរាងដើម។")}</p>
+        <div className="mt-3 grid grid-cols-1 gap-2 min-[390px]:grid-cols-2 sm:grid-cols-4">
+          {WEEKDAY_THEMES.map(f => <button key={f.id} type="button" aria-pressed={weekday?.id===f.id} onClick={() => setTheme(f.id)} className="flex min-h-12 items-center gap-2 rounded-lg border border-white/15 px-2 py-2 text-left text-xs" style={{borderColor:weekday?.id===f.id?f.swatch:undefined}}>
+            <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full text-[#171319]" style={{background:f.swatch}}>{f.icon}</span>{f[language]}
+          </button>)}
+        </div>
+      </div>
       <div className="flex flex-wrap gap-4">
         <label>
           {t("Preview date", "កាលបរិច្ឆេទ")}{" "}
@@ -113,11 +132,15 @@ export default function DecorPreview({
           />
         </label>
         <select
-          aria-label={t("Preview only", "មើលជាមុន")}
+          className="min-h-11 max-w-full" aria-label={t("Preview only", "មើលជាមុន")}
           value={theme}
           onChange={(e) => setTheme(e.target.value)}
         >
-          <option value="">Auto</option>
+          <option value="">{t("Auto", "ស្វ័យប្រវត្តិ")}</option>
+          <option value="original">{t("Original", "ដើម")}</option>
+          <optgroup label={t("Weekday themes", "រូបរាងតាមថ្ងៃ")}>
+            {WEEKDAY_THEMES.map(f => <option key={f.id} value={f.id}>{f[language]}</option>)}
+          </optgroup>
           {DISPLAY_THEMES.map((f) => (
             <option key={f.id} value={f.id}>
               {f[language]}
@@ -131,6 +154,11 @@ export default function DecorPreview({
             <Stage key={selected.id} theme={selected.id} preview={d} />
             <strong>{selected[language]}</strong>
           </>
+        ) : weekday ? (
+          <div data-weekday-preview={weekday.id} className="weekday-mini-preview">
+            <span aria-hidden="true">{weekday.icon}</span>
+            <strong>{weekday[language]}</strong>
+          </div>
         ) : (
           t("Original", "ដើម")
         )}

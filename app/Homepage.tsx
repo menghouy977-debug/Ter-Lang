@@ -14,10 +14,14 @@ import WelcomeExperience from "./components/WelcomeExperience";
 import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
 import { relationshipDuration } from "../lib/relationshipClock";
 import { watchCambodiaDay } from "./components/watchCambodiaDay";
+import { useFestivalTheme } from "./components/FestivalThemeContext";
+import { WEEKDAY_THEMES, type WeekdayThemeId } from "../config/festivalThemes";
 
-export default function Homepage({ previewDay }: { previewDay?: string }) {
+export default function Homepage({ previewDay, previewWeekday }: { previewDay?: string; previewWeekday?: WeekdayThemeId }) {
   const { language } = useLanguage();
   const story = useStory();
+  const {activeWeekday} = useFestivalTheme();
+  const edition = WEEKDAY_THEMES.find(theme => theme.id === (previewDay ? previewWeekday : activeWeekday));
   const storyReady = useContext(StoryReady);
   const [daysTogether, setDaysTogether] = useState<number|null>(null);
   const isEnglish = language === "en";
@@ -36,6 +40,7 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
       <section className="story-hero" aria-labelledby="couple">
         <div className="story-spread">
           <div className="story-intro">
+            {edition && <p className="weekday-edition" data-weekday-edition={edition.id}><span aria-hidden="true">{edition.icon}</span>{edition[language]}</p>}
             <p className="story-date">
               {isEnglish ? "Our story" : "រឿងរ៉ាវរបស់យើង"}
               <span aria-hidden="true" />

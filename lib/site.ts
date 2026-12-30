@@ -115,7 +115,7 @@ export const original = {
   portrait: aboutUsConfig.featuredPhoto,
   music: tracks.map((_, index) => index),
   musicCatalogSize: tracks.length,
-  decor: { effect:"theme",color: "", level: "normal", before: 0, after: 0 },
+  decor: { effect:"theme",color: "", level: "normal", before: 0, after: 0, weekly: true },
   engagement: "",
   wedding: "",
   birthdays: ["", ""],
@@ -172,7 +172,10 @@ export function parseContent(input: unknown): Content {
       ![before, after].every((n) => Number.isInteger(n) && n >= 0 && n <= 7)
     )
       throw Error();
-    const effect=data.decor.effect??"theme";if(!["theme","sparkle","hearts","petals","still"].includes(effect))throw Error();result.decor = { effect,color, level, before, after };
+    const effect=data.decor.effect??"theme";if(!["theme","sparkle","hearts","petals","still"].includes(effect))throw Error();
+    const weekly = data.decor.weekly === undefined ? true : data.decor.weekly;
+    if (typeof weekly !== "boolean") throw Error("Invalid weekly themes switch");
+    result.decor = { effect,color, level, before, after, weekly };
   }
   for (const key of ["engagement", "wedding"] as const) {
     const value = data[key] ?? "";

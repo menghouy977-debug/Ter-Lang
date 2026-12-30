@@ -216,3 +216,21 @@ test("admin lead and extension preserve the actual celebration date", () => {
   assert.equal(get("2027-06-11"), null);
   assert.equal(get("2026-12-31").themeId, "international-new-year");
 });
+
+test("ordinary days cycle through seven distinct Khmer-time weekday designs", () => {
+  const options = { enabled: true, hasEvent: false, birthdays: [], relationshipStart: "2025-07-14" };
+  const week = ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"];
+  for (const [index, name] of week.entries()) {
+    const date = new Date(Date.UTC(2026, 11, 14 + index));
+    assert.equal(calendar.resolveWeekdayTheme(calendar.getCambodiaDate(date), options), "weekday-" + name);
+  }
+  assert.equal(calendar.resolveWeekdayTheme(calendar.getCambodiaDate(new Date("2026-12-13T16:59:59Z")), options), "weekday-sunday");
+  assert.equal(calendar.resolveWeekdayTheme(calendar.getCambodiaDate(new Date("2026-12-13T17:00:00Z")), options), "weekday-monday");
+  assert.equal(calendar.resolveWeekdayTheme("2026-12-14", {...options, enabled:false}), null);
+  assert.equal(calendar.resolveWeekdayTheme("2026-12-14", {...options, hasEvent:true}), null);
+  assert.equal(calendar.resolveWeekdayTheme("2026-12-14", {...options, birthdays:["12-14"]}), null);
+  assert.equal(calendar.resolveWeekdayTheme("2026-07-14", options), null);
+  assert.equal(calendar.resolveWeekdayTheme("2025-10-22", options), null);
+  assert.equal(calendar.resolveWeekdayTheme("2026-02-30", options), null);
+  assert.equal(new Set(calendar.WEEKDAY_THEMES.map(v=>v.swatch)).size, 7);
+});

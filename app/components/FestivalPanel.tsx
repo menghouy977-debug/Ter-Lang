@@ -4,6 +4,7 @@ import Intensity from "./Intensity";
 import { motion } from "framer-motion";
 import {
   DISPLAY_THEMES,
+  WEEKDAY_THEMES,
   formatFestivalEndDate,
   getRemainingFestivalDays,
   type ManualThemeId,
@@ -23,8 +24,8 @@ const modes: {
     id: "auto",
     en: "Auto",
     km: "ស្វ័យប្រវត្តិ",
-    descriptionEn: "Follow Cambodia's festival calendar",
-    descriptionKm: "ប្តូរតាមប្រតិទិនពិធីបុណ្យកម្ពុជា",
+    descriptionEn: "Celebrate special dates; enjoy a new weekday look on ordinary days",
+    descriptionKm: "តាមប្រតិទិនពិធីបុណ្យ និងប្តូររូបរាងរាល់ថ្ងៃធម្មតា",
   },
   {
     id: "original",
@@ -53,6 +54,7 @@ export default function FestivalPanel({
     mode,
     manualTheme,
     activeTheme,
+    activeWeekday,
     activeEvent,
     currentCambodiaDate,
     awaitingConfirmation,
@@ -63,7 +65,9 @@ export default function FestivalPanel({
     backToOriginal,
   } = useFestivalTheme();
   const selectedTheme: ManualThemeId = activeTheme ?? "original";
+  const weekday = WEEKDAY_THEMES.find(theme => theme.id === activeWeekday);
   const currentName =
+    weekday?.[isEnglish ? "en" : "km"] ??
     DISPLAY_THEMES.find((theme) => theme.id === activeTheme)?.[
       isEnglish ? "en" : "km"
     ] ?? (isEnglish ? "Original Romantic Design" : "រចនាបថរ៉ូមែនទិកដើម");

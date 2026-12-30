@@ -3,6 +3,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
   DISPLAY_THEMES,
+  WEEKDAY_THEMES,
+  type WeekdayThemeId,
   type DisplayThemeId,
 } from "../../../../config/festivalThemes";
 import type { Content } from "../../../../lib/site";
@@ -27,6 +29,7 @@ type Props = {
   close: () => void;
   day: string;
   theme?: DisplayThemeId;
+  weekday?: WeekdayThemeId;
 };
 const devices = [
   { en: "Mobile", km: "ទូរស័ព្ទ", width: 390, height: 844 },
@@ -39,6 +42,7 @@ export default function HomePreview({
   close,
   day,
   theme,
+  weekday,
 }: Props) {
   const { language: ui } = useLanguage();
   const en = ui === "en";
@@ -55,7 +59,7 @@ export default function HomePreview({
   const frame = useRef<HTMLIFrameElement>(null);
   const { width, height } = devices[device];
   const scale = zoom ? 1 : Math.min(1, size.w / width, size.h / height);
-  const title = DISPLAY_THEMES.find((f) => f.id === theme)?.[language];
+  const title = DISPLAY_THEMES.find((f) => f.id === theme)?.[language] ?? WEEKDAY_THEMES.find(f => f.id === weekday)?.[language];
   const heading = en ? "Homepage preview" : "មើលទំព័រដើម";
   useLayoutEffect(() => {
     const modal = dialog.current!,
@@ -103,7 +107,9 @@ export default function HomePreview({
     root.setAttribute("lang", language);
     root.setAttribute("data-theme", light ? "light" : "dark");
     root.setAttribute("data-festival-theme", theme ?? "original");
-  }, [doc, language, theme, light]);
+    if (weekday && !theme) root.setAttribute("data-weekday-theme", weekday);
+    else root.removeAttribute("data-weekday-theme");
+  }, [doc, language, theme, weekday, light]);
   return createPortal(
     <dialog
       ref={dialog}
@@ -227,7 +233,7 @@ export default function HomePreview({
                       ♫
                     </span>
                   </div>
-                  <Homepage previewDay={day} />
+                  <Homepage previewDay={day} previewWeekday={weekday} />
                 </div>
               </ThemeContext.Provider>
             </LanguageContext.Provider>

@@ -17,6 +17,8 @@ import {
   getCambodiaDate,
   getCambodiaYear,
   scheduledTheme,
+  resolveWeekdayTheme,
+  type WeekdayThemeId,
   type FestivalScheduleRow,
   type DisplayThemeId,
   type ManualThemeId,
@@ -25,6 +27,7 @@ import {
 
 type FestivalThemeContextValue = FestivalPreferences & {
   activeTheme: DisplayThemeId | null;
+  activeWeekday: WeekdayThemeId | null;
   activeEvent: ReturnType<typeof scheduledTheme>;
   currentCambodiaDate: string | null;
   awaitingConfirmation: string[];
@@ -125,13 +128,19 @@ function persistPreferences(preferences: FestivalPreferences) {
   window.dispatchEvent(new Event(FESTIVAL_PREFERENCES_EVENT));
 }
 
-import { useStory } from "./StoryProvider";
+import { StoryReady, useStory } from "./StoryProvider";
+import { RELATIONSHIP_START_DATE } from "../data/story";
+import { usePathname } from "next/navigation";
+import { watchCambodiaDay } from "./watchCambodiaDay";
 export function FestivalThemeProvider({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const { engagement, wedding, decor } = useStory();
+  const { engagement, wedding, birthdays, decor } = useStory();
+  const storyReady = useContext(StoryReady);
+  const path = usePathname();
+  const admin = path.startsWith("/admin") || path === "/preview-admin";
   const snapshot = useSyncExternalStore(
     subscribeToPreferences,
     getPreferenceSnapshot,
@@ -172,21 +181,19 @@ export function FestivalThemeProvider({
           ? null
           : preferences.manualTheme
         : (activeEvent?.themeId ?? null);
+  const activeWeekday =
+    preferences.mode === "auto" && currentCambodiaDate && storyReady && !calendarLoading
+      ? resolveWeekdayTheme(currentCambodiaDate, { enabled: decor.weekly, hasEvent: !!activeEvent, birthdays, relationshipStart: RELATIONSHIP_START_DATE })
+      : null;
 
   useEffect(() => {
-    const updateTime = () => {
-      document.documentElement.toggleAttribute(
-        "data-tab-hidden",
-        document.hidden,
-      );
-      setNow(Date.now());
-    };
-    document.addEventListener("visibilitychange", updateTime);
-    updateTime();
-    const timer = window.setInterval(updateTime, 60_000);
+    const visibility = () => document.documentElement.toggleAttribute("data-tab-hidden", document.hidden);
+    document.addEventListener("visibilitychange", visibility);
+    visibility();
+    const stop = watchCambodiaDay(() => setNow(Date.now()));
     return () => {
-      document.removeEventListener("visibilitychange", updateTime);
-      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", visibility);
+      stop();
     };
   }, []);
 
@@ -244,7 +251,9 @@ export function FestivalThemeProvider({
     root.dataset.festivalMode = preferences.mode;
     if (preferences.mode === "auto" && now === null) return;
     root.dataset.festivalTheme = activeTheme ?? "original";
-  }, [activeTheme, now, preferences.mode]);
+    if (activeWeekday && !admin) root.dataset.weekdayTheme = activeWeekday;
+    else delete root.dataset.weekdayTheme;
+  }, [activeTheme, activeWeekday, admin, now, preferences.mode]);
 
   const awaitingConfirmation = useMemo(
     () =>
@@ -265,6 +274,7 @@ export function FestivalThemeProvider({
     () => ({
       ...preferences,
       activeTheme,
+      activeWeekday,
       activeEvent,
       currentCambodiaDate,
       awaitingConfirmation,
@@ -279,6 +289,7 @@ export function FestivalThemeProvider({
     [
       activeEvent,
       activeTheme,
+      activeWeekday,
       awaitingConfirmation,
       calendarError,
       calendarLoading,

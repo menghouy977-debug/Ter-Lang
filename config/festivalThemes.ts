@@ -242,6 +242,32 @@ export function scheduledTheme(
   }
   return null;
 }
+/** Everyday looks are independent of the festival calendar and never appear as events. */
+export const WEEKDAY_THEMES = [
+  { id: "weekday-monday", en: "Monday · Golden Dawn", km: "ថ្ងៃចន្ទ · ពន្លឺព្រឹកពណ៌មាស", icon: "☀", swatch: "#f1c878" },
+  { id: "weekday-tuesday", en: "Tuesday · Rose Reverie", km: "ថ្ងៃអង្គារ · ក្តីស្រមៃពណ៌ផ្កាឈូក", icon: "❀", swatch: "#eda8b7" },
+  { id: "weekday-wednesday", en: "Wednesday · Jade Garden", km: "ថ្ងៃពុធ · សួនបៃតង", icon: "❧", swatch: "#99d5b6" },
+  { id: "weekday-thursday", en: "Thursday · Lavender Dusk", km: "ថ្ងៃព្រហស្បតិ៍ · ពន្លឺល្ងាចពណ៌ស្វាយ", icon: "☾", swatch: "#c5b2ed" },
+  { id: "weekday-friday", en: "Friday · Sapphire Night", km: "ថ្ងៃសុក្រ · រាត្រីពណ៌ខៀវ", icon: "✦", swatch: "#91c6f1" },
+  { id: "weekday-saturday", en: "Saturday · Sunset Peach", km: "ថ្ងៃសៅរ៍ · ពន្លឺថ្ងៃលិច", icon: "◇", swatch: "#f2b093" },
+  { id: "weekday-sunday", en: "Sunday · Pearl & Champagne", km: "ថ្ងៃអាទិត្យ · គុជខ្យង និងពណ៌មាសស្រាល", icon: "✧", swatch: "#e8d7ba" },
+] as const;
+export type WeekdayThemeId = (typeof WEEKDAY_THEMES)[number]["id"];
+
+export function resolveWeekdayTheme(day: string, options: {
+  enabled: boolean; hasEvent: boolean; birthdays: readonly string[]; relationshipStart: string;
+}): WeekdayThemeId | null {
+  if (!options.enabled || options.hasEvent || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return null;
+  const date = new Date(day + "T00:00:00Z");
+  if (!Number.isFinite(date.valueOf()) || date.toISOString().slice(0, 10) !== day) return null;
+  const md = day.slice(5);
+  const elapsed = (date.valueOf() - Date.parse(options.relationshipStart)) / 86_400_000;
+  if (options.birthdays.includes(md) ||
+      (day > options.relationshipStart && md === options.relationshipStart.slice(5)) ||
+      [100, 500, 1000, 2000, 3000, 4000, 5000].includes(elapsed)) return null;
+  return WEEKDAY_THEMES[(date.getUTCDay() + 6) % 7].id;
+}
+
 export type ManualThemeId = DisplayThemeId | "original";
 export type VisitorThemeMode = "auto" | "original" | "manual";
 
