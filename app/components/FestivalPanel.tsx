@@ -1,6 +1,7 @@
 "use client";
 
 import Intensity from "./Intensity";
+import { useEffect, useRef } from "react";
 import { motion } from "framer-motion";
 import {
   DISPLAY_THEMES,
@@ -44,10 +45,14 @@ const modes: {
 ];
 
 export default function FestivalPanel({
-  setOpen,
+  onClose,
 }: {
-  setOpen: (open: boolean) => void;
+  onClose: () => void;
 }) {
+  const closeButton = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    closeButton.current?.focus({ preventScroll: true });
+  }, []);
   const { language } = useLanguage();
   const isEnglish = language === "en";
   const {
@@ -112,7 +117,8 @@ export default function FestivalPanel({
         </div>
         <button
           type="button"
-          onClick={() => setOpen(false)}
+          ref={closeButton}
+          onClick={onClose}
           aria-label={isEnglish ? "Close theme settings" : "បិទការកំណត់រូបរាង"}
           className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 text-xl text-white/90 hover:bg-white/10"
         >
