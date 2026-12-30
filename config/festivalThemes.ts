@@ -295,6 +295,60 @@ export type FestivalScheduleRow = {
   enabled: boolean;
 };
 
+// Only the already-public verified calendar is cached. Refresh it on every
+// visit; the bounded cache bridges slow or temporarily unavailable networks.
+export const FESTIVAL_CALENDAR_CACHE_KEY = "our-memories-festival-calendar-v1";
+export const FESTIVAL_CALENDAR_CACHE_MAX_AGE = 6 * 60 * 60_000;
+
+export function verifiedFestivalRows(value: unknown, year: number): FestivalScheduleRow[] | null {
+  if (!Array.isArray(value) || value.length > 50) return null;
+  const valid = value.every((item: unknown) => {
+    if (typeof item !== "object" || item === null) return false;
+    const row = item as Record<string, unknown>;
+    return (
+      typeof row.id === "string" &&
+      FESTIVAL_THEMES.some(theme => theme.id === row.festival_id) &&
+      row.theme_id === row.festival_id &&
+      typeof row.name_en === "string" && typeof row.name_km === "string" &&
+      (row.start_date === null || typeof row.start_date === "string") &&
+      (row.end_date === null || typeof row.end_date === "string") &&
+      row.applicable_year === year &&
+      (row.source_url === null || typeof row.source_url === "string") &&
+      row.verification_status === "verified" &&
+      (row.last_verified_at === null || typeof row.last_verified_at === "string") &&
+      typeof row.priority === "number" && Number.isFinite(row.priority) &&
+      typeof row.enabled === "boolean"
+    );
+  });
+  if (!valid) return null;
+  // Copy only public calendar fields, not unexpected values in the response.
+  return (value as FestivalScheduleRow[]).map(row => ({
+    id: row.id, festival_id: row.festival_id, theme_id: row.theme_id,
+    name_en: row.name_en, name_km: row.name_km, applicable_year: row.applicable_year,
+    start_date: row.start_date, end_date: row.end_date, source_url: row.source_url,
+    priority: row.priority, verification_status: row.verification_status,
+    last_verified_at: row.last_verified_at, enabled: row.enabled,
+  }));
+}
+
+export type CachedFestivalCalendar = {
+  year: number; savedAt: number; events: FestivalScheduleRow[];
+};
+
+export function readFestivalCalendarCache(raw: string | null, year: number, now: number): CachedFestivalCalendar | null {
+  if (!raw) return null;
+  try {
+    const value: unknown = JSON.parse(raw);
+    if (!value || typeof value !== "object") return null;
+    const cache = value as Record<string, unknown>;
+    if (cache.year !== year || typeof cache.savedAt !== "number" ||
+        !Number.isFinite(cache.savedAt) || cache.savedAt > now ||
+        now - cache.savedAt > FESTIVAL_CALENDAR_CACHE_MAX_AGE) return null;
+    const events = verifiedFestivalRows(cache.events, year);
+    return events === null ? null : { year, savedAt: cache.savedAt, events };
+  } catch { return null; }
+}
+
 export type FestivalOccurrence = {
   id: FestivalThemeId;
   themeId: FestivalThemeId;

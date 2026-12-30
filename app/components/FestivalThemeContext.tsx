@@ -12,6 +12,11 @@ import {
   DEFAULT_FESTIVAL_PREFERENCES,
   FESTIVAL_PREFERENCES_EVENT,
   FESTIVAL_PREFERENCES_KEY,
+  FESTIVAL_CALENDAR_CACHE_KEY,
+  FESTIVAL_CALENDAR_CACHE_MAX_AGE,
+  readFestivalCalendarCache,
+  verifiedFestivalRows,
+  type CachedFestivalCalendar,
   DISPLAY_THEMES,
   FESTIVAL_THEMES,
   getCambodiaDate,
@@ -99,28 +104,6 @@ function parsePreferences(value: string): FestivalPreferences {
   }
 }
 
-function isScheduleRow(value: unknown): value is FestivalScheduleRow {
-  if (typeof value !== "object" || value === null) return false;
-  const record = value as Record<string, unknown>;
-  return (
-    typeof record.id === "string" &&
-    typeof record.festival_id === "string" &&
-    FESTIVAL_THEMES.some((theme) => theme.id === record.festival_id) &&
-    record.theme_id === record.festival_id &&
-    typeof record.name_en === "string" &&
-    typeof record.name_km === "string" &&
-    (record.start_date === null || typeof record.start_date === "string") &&
-    (record.end_date === null || typeof record.end_date === "string") &&
-    typeof record.applicable_year === "number" &&
-    (record.source_url === null || typeof record.source_url === "string") &&
-    record.verification_status === "verified" &&
-    (record.last_verified_at === null ||
-      typeof record.last_verified_at === "string") &&
-    typeof record.priority === "number" &&
-    typeof record.enabled === "boolean"
-  );
-}
-
 function persistPreferences(preferences: FestivalPreferences) {
   window.localStorage.setItem(
     FESTIVAL_PREFERENCES_KEY,
@@ -202,34 +185,58 @@ export function FestivalThemeProvider({
   useEffect(() => {
     if (currentYear === null) return;
     let active = true;
+    let latest: CachedFestivalCalendar | null = null;
+    try {
+      latest = readFestivalCalendarCache(window.localStorage.getItem(FESTIVAL_CALENDAR_CACHE_KEY), currentYear, Date.now());
+    } catch { /* Browser storage may be unavailable. */ }
+    const cached = latest;
+    if (cached) queueMicrotask(() => {
+      if (!active) return;
+      setCalendarEvents(cached.events);
+      setCalendarYearLoaded(currentYear);
+      setCalendarErrorYear(null);
+    });
 
     let sequence = 0;
+    let pending: AbortController | null = null;
     async function loadCalendar() {
       const request = ++sequence;
+      pending?.abort();
+      const controller = new AbortController();
+      pending = controller;
+      const timeout = window.setTimeout(() => controller.abort(), 5000);
       try {
         const response = await fetch(
           `/api/festival-calendar?year=${currentYear}`,
-          { cache: "no-store" },
+          { cache: "no-store", signal: controller.signal },
         );
         if (!response.ok) throw new Error("Festival calendar request failed.");
         const result: unknown = await response.json();
-        if (
-          typeof result !== "object" ||
-          result === null ||
-          !Array.isArray((result as { events?: unknown }).events) ||
-          !(result as { events: unknown[] }).events.every(isScheduleRow)
-        ) {
-          throw new Error("Festival calendar response was invalid.");
-        }
+        const events = result && typeof result === "object"
+          ? verifiedFestivalRows((result as { events?: unknown }).events, currentYear!)
+          : null;
+        if (events === null) throw new Error("Festival calendar response was invalid.");
         if (!active || request !== sequence) return;
-        setCalendarEvents((result as { events: FestivalScheduleRow[] }).events);
+        latest = { year: currentYear!, savedAt: Date.now(), events };
+        setCalendarEvents(events);
         setCalendarErrorYear(null);
+        try { window.localStorage.setItem(FESTIVAL_CALENDAR_CACHE_KEY, JSON.stringify(latest)); } catch {}
       } catch {
         if (!active || request !== sequence) return;
-        // Retain the last successfully verified schedule during transient failures.
+        // A recent verified response is safe as a short bridge. Never guess
+        // a managed celebration or continue using an expired cached schedule.
+        const now = Date.now();
+        if (!latest || latest.savedAt > now || now - latest.savedAt > FESTIVAL_CALENDAR_CACHE_MAX_AGE) {
+          latest = null;
+          setCalendarEvents([]);
+        }
         setCalendarErrorYear(currentYear);
       } finally {
-        if (active && request === sequence) setCalendarYearLoaded(currentYear);
+        window.clearTimeout(timeout);
+        if (active && request === sequence) {
+          pending = null;
+          setCalendarYearLoaded(currentYear);
+        }
       }
     }
 
@@ -243,6 +250,7 @@ export function FestivalThemeProvider({
     }, 5 * 60_000);
     return () => {
       active = false;
+      pending?.abort();
       document.removeEventListener("visibilitychange", wake);
       window.clearInterval(refresh);
     };

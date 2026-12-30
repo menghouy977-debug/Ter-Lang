@@ -249,8 +249,8 @@ export default function FestivalPanel({
         {calendarError && (
           <p role="status" className="mt-3 text-xs leading-5 text-amber-100">
             {isEnglish
-              ? "Verified Cambodian dates are temporarily unavailable. Recurring fixed-date festivals still work."
-              : "កាលបរិច្ឆេទពិធីបុណ្យកម្ពុជាដែលបានផ្ទៀងផ្ទាត់ មិនអាចប្រើបានបណ្ដោះអាសន្នទេ។ ពិធីបុណ្យដែលមានកាលបរិច្ឆេទថេរ នៅតែដំណើរការ។"}
+              ? "Could not refresh the festival calendar. Recent verified dates and recurring fixed-date festivals still work."
+              : "មិនអាចធ្វើបច្ចុប្បន្នភាពប្រតិទិនពិធីបុណ្យបានទេ។ កាលបរិច្ឆេទដែលបានផ្ទៀងផ្ទាត់ថ្មីៗ និងពិធីបុណ្យកាលបរិច្ឆេទថេរ នៅតែដំណើរការ។"}
           </p>
         )}
         {!calendarError && !calendarLoading && awaitingNames.length > 0 && (

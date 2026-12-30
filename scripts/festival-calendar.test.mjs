@@ -242,3 +242,26 @@ test("manual weekday identifiers are separate from real festival identifiers", (
   }
   for (const invalid of ["original", "christmas", "weekday-fake", null, 4]) assert.equal(calendar.isWeekdayTheme(invalid), false);
 });
+
+test("only recent, verified public schedules can be reused while offline", () => {
+  const now = 100 * 3600_000;
+  const row = managedSchedule({ unexpectedPrivateField: "not public" });
+  const raw = JSON.stringify({ year: 2027, savedAt: now - 1000, events: [row] });
+  const cache = calendar.readFestivalCalendarCache(raw, 2027, now);
+  assert(cache);
+  assert.equal(cache.events[0].unexpectedPrivateField, undefined);
+  assert.equal(calendar.resolveFestivalEvent(day("2027-09-29"), cache.events)?.id, "pchum-ben");
+  assert.equal(calendar.readFestivalCalendarCache(raw, 2028, now), null);
+  assert.equal(calendar.readFestivalCalendarCache(raw, 2027, now + 7 * 3600_000), null);
+  assert.equal(calendar.readFestivalCalendarCache(raw, 2027, now - 2000), null);
+  assert.equal(calendar.readFestivalCalendarCache("invalid", 2027, now), null);
+  assert.equal(calendar.verifiedFestivalRows([managedSchedule({ verification_status:"awaiting_confirmation" })], 2027), null);
+  assert.equal(calendar.verifiedFestivalRows([managedSchedule({ applicable_year: 2026 })], 2027), null);
+});
+test("fresh disabled or empty schedules can replace a cached event", () => {
+  const now = Date.now();
+  const raw = JSON.stringify({ year: 2027, savedAt: now, events: [managedSchedule({ enabled:false })] });
+  const cache = calendar.readFestivalCalendarCache(raw, 2027, now);
+  assert.equal(calendar.resolveFestivalEvent(day("2027-09-29"), cache.events), null);
+  assert.deepEqual(calendar.readFestivalCalendarCache(JSON.stringify({ year:2027,savedAt:now,events:[] }), 2027, now).events, []);
+});
