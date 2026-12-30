@@ -9,6 +9,7 @@ import { FestivalThemeProvider } from "./components/FestivalThemeContext";
 import { LanguageProvider } from "./components/LanguageContext";
 import LanguageSwitcher from "./components/LanguageSwitcher";
 import MusicPlayer from "./components/MusicPlayer";
+import VisitorAnalytics from "./components/VisitorAnalytics";
 import PageTransition from "./components/PageTransition";
 import OwnerCredit from "./components/OwnerCredit";
 import StoryProvider from "./components/StoryProvider";
@@ -66,7 +67,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <Experience><FestivalDecorations />
                     <SiteHeader />
                     <LanguageSwitcher />
-                    <MusicPlayer />
+                    <MusicPlayer /><VisitorAnalytics />
                     <PageTransition>{children}</PageTransition><OwnerCredit /></Experience>
                   </div>
                 </div>

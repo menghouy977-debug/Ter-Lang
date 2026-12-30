@@ -1,0 +1,41 @@
+export const DEVICES = ["iphone", "android-phone", "ipad", "android-tablet", "windows", "mac", "linux", "other"] as const;
+export type DeviceFamily = (typeof DEVICES)[number];
+export const PUBLIC_PATHS = ["/", "/about", "/about-us", "/contact", "/events", "/gallery", "/gallery/albums", "/gallery/future", "/gallery/graduation", "/gallery/trip", "/invitation", "/journey", "/surprise"] as const;
+export const VISIT_IDLE_MS = 30 * 60 * 1000;
+export function isPublicPath(path: unknown): path is string {
+  return typeof path === "string" && (PUBLIC_PATHS as readonly string[]).includes(path);
+}
+export function classifyDevice(ua: string, touchPoints = 0): DeviceFamily {
+  if (/iPad/i.test(ua) || (/Macintosh/i.test(ua) && touchPoints > 1)) return "ipad";
+  if (/iPhone|iPod/i.test(ua)) return "iphone";
+  if (/Android/i.test(ua)) return /Mobile/i.test(ua) ? "android-phone" : "android-tablet";
+  if (/Windows/i.test(ua)) return "windows";
+  if (/Macintosh|Mac OS X/i.test(ua)) return "mac";
+  if (/Linux|CrOS/i.test(ua)) return "linux";
+  return "other";
+}
+export function isRobot(ua: string) { return !ua || /bot|crawler|spider|headless|preview|curl|wget|python-requests|facebookexternalhit|slurp/i.test(ua); }
+export function newVisit(last: number, now: number) {
+  return !Number.isFinite(last) || last <= 0 || now < last || now - last >= VISIT_IDLE_MS;
+}
+export type AnalyticsSummary = {
+ enabled: boolean; since: string; visits: number; pageViews: number; todayVisits: number; todayViews: number;
+ devices: {device: DeviceFamily; visits: number; pageViews: number}[];
+ daily: {day: string; visits: number; pageViews: number}[];
+};
+export function isPeriod(value: unknown): value is "7" | "30" | "0" { return value === "7" || value === "30" || value === "0"; }
+
+export function isSameOrigin(request: Request) {
+  // Next may normalize the internal URL to localhost; the incoming Host is authoritative.
+  try {
+    const url = new URL(request.url);
+    const originHeader = request.headers.get("origin");
+    if (!originHeader) return false;
+    const origin = new URL(originHeader);
+    const host = request.headers.get("host") ?? url.host;
+    const forwarded = request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim();
+    const protocol = forwarded === "https" || forwarded === "http" ? forwarded + ":" : url.protocol;
+    return originHeader === origin.origin && origin.host.toLowerCase() === host.toLowerCase() &&
+      origin.protocol === protocol && request.headers.get("sec-fetch-site") !== "cross-site";
+  } catch { return false; }
+}

@@ -45,6 +45,7 @@ export default function AdminNavigation({ email, preview = false }: { email: str
     { href: "/admin/events", en: "Gallery events", km: "ព្រឹត្តិការណ៍", icon: "▤" },
     { href: "/admin/editor", en: "Website editor", km: "កែគេហទំព័រ", icon: "✎" },
   ];
+  links.push({ href: "/admin/analytics", en: "Analytics", km: "ស្ថិតិអ្នកចូលទស្សនា", icon: "▥" });
   const entries = preview ? [
     { ...links[0], href: "/preview-admin" },
     { ...links[1], href: "/preview-admin?photos=1" }

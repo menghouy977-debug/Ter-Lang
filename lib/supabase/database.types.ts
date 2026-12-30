@@ -101,6 +101,9 @@ export type Database = {
     };
     Views: Record<string, never>;
     Functions: {
+      record_site_analytics: { Args: {p_device:string;p_visit:boolean}; Returns:boolean };
+      site_analytics_summary: { Args: {p_days:number}; Returns:import("../analytics/metrics").AnalyticsSummary };
+      set_site_analytics_enabled: { Args: {p_enabled:boolean}; Returns:boolean };
       admin_reorder_memory_albums: {
         Args: { album_ids: string[] };
         Returns: undefined;
