@@ -4,11 +4,14 @@ import { usePathname } from "next/navigation";
 import { defaults } from "../../lib/journey";
 import { useLanguage } from "./LanguageContext";
 import Link from "next/link";
+import ThemePageMotion from "./ThemePageMotion";
+import { useFestivalTheme } from "./FestivalThemeContext";
 export const ExperienceContext = createContext(defaults);
 export default function Experience({ children }: { children: ReactNode }) {
   const path = usePathname(),
     admin = path.startsWith("/admin") || path === "/preview-admin";
   const en = useLanguage().language === "en";
+  const {activeWeekday}=useFestivalTheme();
   const [settings, set] = useState(defaults),
     [closed, dismiss] = useState(false);
   // Never run decorative loops over a finger scroll. A passive listener marks only
@@ -124,6 +127,7 @@ export default function Experience({ children }: { children: ReactNode }) {
     );
   return (
     <ExperienceContext.Provider value={settings}>
+      {!admin && activeWeekday && <ThemePageMotion weekday={activeWeekday}/> }
       {!admin && settings.background && (
         <div className="story-dust" aria-hidden>
           {Array.from({ length: 15 }, (_, i) => (

@@ -21,6 +21,7 @@ import LanguageSwitcher from "../../../components/LanguageSwitcher";
 import SpecialDay from "../../../components/SpecialDay";
 import FestivalStage from "../../../components/FestivalStage";
 import FestivalArtwork from "../../../components/FestivalArtwork";
+import ThemePageMotion from "../../../components/ThemePageMotion";
 import styles from "./HomePreview.module.css";
 
 type Props = {
@@ -198,6 +199,7 @@ export default function HomePreview({
                   }}
                   onAuxClickCapture={(e) => e.preventDefault()}
                 >
+                  {weekday && !theme && <ThemePageMotion weekday={weekday} preview />}
                   <SpecialDay date={day} theme={theme}/>
                   {theme && (
                     <>

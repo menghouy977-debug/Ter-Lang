@@ -109,7 +109,7 @@ export default function DecorPreview({
             <select className="min-h-12 w-full min-w-0" aria-label={t("Effects","បែបផែន")} value={d.effect} onChange={e=>update({...d,effect:e.target.value})}>{["theme","sparkle","hearts","petals","still"].map((k,i)=><option key={k} value={k}>{en?["Theme effects","Starlight","Hearts","Blossoms","Still / no particles"][i]:["តាមប្រធានបទ","ផ្កាយ","បេះដូង","ផ្កា","រូបភាពស្ងៀម"][i]}</option>)}</select>
           </label>
         </div>
-        <p className="text-xs leading-5 text-slate-300">{t("All seven weekday scenes have their own art. Still mode stops their motion; visitors can set a personal intensity in theme settings.","រូបរាងប្រចាំថ្ងៃទាំងប្រាំពីរមានសិល្បៈផ្ទាល់ខ្លួន។ រូបភាពស្ងៀមបញ្ឈប់ចលនា ហើយអ្នកទស្សនាអាចកំណត់កម្រិតផ្ទាល់ខ្លួន។")}</p>
+        <p className="text-xs leading-5 text-slate-300">{t("The theme follows every public page. Still mode stops decorative motion throughout the site; visitors can set their personal animation intensity.","រូបរាងអនុវត្តលើទំព័រសាធារណៈទាំងអស់។ រូបភាពស្ងៀមបញ្ឈប់ចលនាទូទាំងគេហទំព័រ។ អ្នកទស្សនាអាចកំណត់កម្រិតផ្ទាល់ខ្លួន។")}</p>
         <div className="border-t border-white/10 pt-4">
           <h4 className="mb-3 text-sm font-semibold">{t("Festival timing & color","ពេលវេលា និងពណ៌ពិធីបុណ្យ")}</h4>
           <div className="grid grid-cols-2 gap-3">

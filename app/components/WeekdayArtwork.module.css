@@ -81,3 +81,11 @@
  .art [data-motion-layer=twinkle]:not(:nth-of-type(3n)),
  .art [data-motion-detail=extra]{animation:none!important}
 }
+
+.art [data-motion-layer=flame]{animation-name:flame;transform-origin:center bottom;animation-duration:2.6s}
+.art [data-motion-layer=flame-glow]{animation-name:flameGlow;animation-duration:5s}
+.art [data-motion-layer=letter]{animation-name:letter}
+@keyframes flame{from{scale:.86 1;rotate:-5deg;opacity:.8}to{scale:1.12 .89;rotate:5deg;opacity:1}}
+@keyframes flameGlow{from{scale:.9;opacity:.35}to{scale:1.12;opacity:.72}}
+@keyframes letter{from{rotate:-7deg;translate:-12px 6px}to{rotate:7deg;translate:9px -15px}}
+@media(max-width:759px){.art [data-motion-detail=extra] [data-motion-layer]{animation:none!important}}

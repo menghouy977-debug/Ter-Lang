@@ -244,13 +244,13 @@ export function scheduledTheme(
 }
 /** Everyday looks are independent of the festival calendar and never appear as events. */
 export const WEEKDAY_THEMES = [
-  { id: "weekday-monday", en: "Monday · Golden Dawn", km: "ថ្ងៃចន្ទ · ពន្លឺព្រឹកពណ៌មាស", icon: "☀", swatch: "#f1c878" },
+  { id: "weekday-monday", en: "Monday · Golden Bouquet", km: "ថ្ងៃចន្ទ · បាច់ផ្កាពណ៌មាស", icon: "☀", swatch: "#f1c878" },
   { id: "weekday-tuesday", en: "Tuesday · Rose Reverie", km: "ថ្ងៃអង្គារ · ក្តីស្រមៃពណ៌ផ្កាឈូក", icon: "❀", swatch: "#eda8b7" },
-  { id: "weekday-wednesday", en: "Wednesday · Aurora Dream", km: "ថ្ងៃពុធ · ពន្លឺអូរ៉ូរ៉ា", icon: "≋", swatch: "#88cddd" },
+  { id: "weekday-wednesday", en: "Wednesday · Blue Butterfly", km: "ថ្ងៃពុធ · មេអំបៅពណ៌ខៀវ", icon: "❦", swatch: "#88cddd" },
   { id: "weekday-thursday", en: "Thursday · Lavender Dusk", km: "ថ្ងៃព្រហស្បតិ៍ · ពន្លឺល្ងាចពណ៌ស្វាយ", icon: "☾", swatch: "#c5b2ed" },
-  { id: "weekday-friday", en: "Friday · Sapphire Night", km: "ថ្ងៃសុក្រ · រាត្រីពណ៌ខៀវ", icon: "✦", swatch: "#91c6f1" },
-  { id: "weekday-saturday", en: "Saturday · Sunset Peach", km: "ថ្ងៃសៅរ៍ · ពន្លឺថ្ងៃលិច", icon: "◇", swatch: "#f2b093" },
-  { id: "weekday-sunday", en: "Sunday · Pearl & Champagne", km: "ថ្ងៃអាទិត្យ · គុជខ្យង និងពណ៌មាសស្រាល", icon: "✧", swatch: "#e8d7ba" },
+  { id: "weekday-friday", en: "Friday · Candlelight Serenade", km: "ថ្ងៃសុក្រ · ពន្លឺទៀនរ៉ូមែនទិក", icon: "✦", swatch: "#e6bd92" },
+  { id: "weekday-saturday", en: "Saturday · Love Letters", km: "ថ្ងៃសៅរ៍ · សំបុត្រស្នេហា", icon: "♡", swatch: "#efa1b2" },
+  { id: "weekday-sunday", en: "Sunday · Ivory Chandelier", km: "ថ្ងៃអាទិត្យ · ចង្កៀងគ្រីស្តាល់", icon: "✧", swatch: "#e8d7ba" },
 ] as const;
 export type WeekdayThemeId = (typeof WEEKDAY_THEMES)[number]["id"];
 
