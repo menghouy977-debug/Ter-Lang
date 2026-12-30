@@ -93,6 +93,7 @@ export default function RomanticSections({ section }: { section: string }) {
                 type="button"
                 whileHover={{ y: -5, rotate: -1 }}
                 whileTap={{ scale: 0.97 }}
+                data-love-letter-trigger
                 onClick={() => setLetterOpen(true)}
                 className="relative mx-auto mt-8 flex h-36 w-52 flex-col items-center justify-center overflow-hidden rounded-xl border border-[#d8a7b1]/40 bg-gradient-to-br from-[#4a2935] via-[#291a25] to-[#19141c] text-[#edc5cb] shadow-[0_20px_60px_rgba(0,0,0,.35)] transition-shadow hover:shadow-lg hover:shadow-rose-300/10"
                 aria-label={isEnglish ? "Open love letter" : "បើកសំបុត្រស្នេហា"}

@@ -1,339 +1,79 @@
-.stage {
-  position: fixed;
-  inset: 5rem 0 0;
-  z-index: 9;
-  overflow: hidden;
-  pointer-events: none;
+/* Photograph-based assets: small independent compositor layers. */
+.stage{position:fixed;inset:5rem 0 0;z-index:9;overflow:hidden;pointer-events:none}
+.stage[data-sample]{position:absolute;inset:0;z-index:1}
+.stage[data-sample] .edgeProp{width:94px;height:94px;top:10%;left:0;right:auto}
+.stage[data-sample] .edgeProp:nth-child(2){top:auto;bottom:4%;left:auto;right:0}
+.stage[data-sample] .edgeProp:nth-child(n+3){display:none}
+.hero{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none;contain:paint;isolation:isolate;background:var(--paper)}
+.scenery{position:absolute;inset:0;background:radial-gradient(ellipse at 83% 15%,color-mix(in srgb,var(--fest-tint) 36%,transparent),transparent 44%),radial-gradient(ellipse at 12% 90%,color-mix(in srgb,var(--fest-shade) 52%,transparent),transparent 56%),linear-gradient(135deg,var(--paper),var(--background))}
+.hero .veil{position:absolute;inset:0;background:linear-gradient(90deg,color-mix(in srgb,var(--paper) 75%,transparent),transparent 52%),linear-gradient(0deg,var(--background),transparent 29%);pointer-events:none}
+.edgeProp,.heroProp{position:absolute;display:block;background-image:var(--fest-prop);background-repeat:no-repeat;background-position:center;background-size:contain;pointer-events:none;contain:paint;will-change:transform,opacity;--shift:13px;--delay:0s;--duration:7s;animation-name:gentleFloat}
+.edgeProp{width:clamp(76px,8vw,96px);height:clamp(76px,8vw,96px);opacity:.84;top:22%;left:-14px}
+.edgeProp:nth-child(2){left:auto;right:-14px;top:60%;--delay:-3.4s;--shift:-13px;--duration:8.5s}
+.edgeProp:nth-child(3){left:auto;right:0;top:8%;width:45px;height:45px;opacity:.57;background-image:var(--fest-extra-prop);--delay:-1.5s}
+.edgeProp:nth-child(4){left:0;top:78%;width:40px;height:40px;opacity:.56;background-image:var(--fest-extra-prop);--shift:8px;--delay:-4s}
+.heroProp{width:clamp(118px,22vw,270px);height:clamp(118px,22vw,270px);left:3%;top:6%;opacity:.78;--shift:28px;--duration:9s}
+.heroProp:nth-of-type(2){left:auto;right:5%;top:5%;width:clamp(155px,24vw,285px);height:clamp(155px,24vw,285px);--shift:-24px;--delay:-4.2s;--duration:11s}
+.heroProp:nth-of-type(3){left:auto;right:4%;top:auto;bottom:4%;width:clamp(38px,7vw,85px);height:clamp(38px,7vw,85px);opacity:.55;background-image:var(--fest-extra-prop);--shift:-12px;--delay:-2s}
+.halo{position:absolute;top:13%;right:10%;width:min(26vw,280px);height:min(26vw,280px);background:radial-gradient(circle,color-mix(in srgb,var(--fest-tint) 35%,transparent),transparent 68%);opacity:.55;pointer-events:none;will-change:transform,opacity}
+.detail{position:absolute;left:var(--left);top:var(--top);width:var(--size);height:var(--size);display:block;background:var(--fest-detail) center/contain no-repeat;opacity:.72;pointer-events:none;contain:paint;will-change:transform,opacity;animation-name:emberRise}
+.detail[data-festival-detail=petal]{animation-name:petalFall}
+.detail[data-festival-detail=snow]{animation-name:snowFall}
+.detail[data-festival-detail=droplet]{animation-name:dropletFall;background:radial-gradient(ellipse at 32% 24%,#ffffffea 0 8%,#b9e7ffae 17%,#4db7df85 55%,#a8e5ff70 72%,transparent 78%);border-radius:50% 50% 50% 8%;rotate:-42deg}
+.detail[data-festival-heart]{animation-name:petalFall;background:none;color:var(--fest-tint);font:700 var(--size)/1 Georgia,serif;text-align:center}
+[data-stage-motion=lantern] :is(.edgeProp,.heroProp){animation-name:lanternSwing;transform-origin:50% 6%}
+[data-stage-motion=boat] :is(.edgeProp,.heroProp){animation-name:boatDrift;--duration:9s}
+[data-stage-motion=water] :is(.edgeProp,.heroProp){animation-name:waterFloat}
+[data-stage-motion=rice] :is(.edgeProp,.heroProp){animation-name:riceSway;transform-origin:50% 85%}
+[data-stage-motion=roses] :is(.edgeProp,.heroProp){animation-name:roseSway;transform-origin:50% 85%}
+[data-stage-motion=candle] :is(.edgeProp,.heroProp){animation-name:candleBreathe}
+[data-stage-motion=lotus] :is(.edgeProp,.heroProp){animation-name:lotusFloat}
+[data-stage-motion=pumpkin] :is(.edgeProp,.heroProp){animation-name:pumpkinGlow}
+[data-stage-motion=snow] :is(.edgeProp,.heroProp){animation-name:baubleSwing;transform-origin:50% 6%}
+[data-stage-motion=fireworks] :is(.edgeProp,.heroProp){animation-name:fireworkBloom;--duration:5.4s}
+[data-stage-motion=diamond] :is(.edgeProp,.heroProp){animation-name:diamondShine}
+[data-stage-motion=rings] :is(.edgeProp,.heroProp){animation-name:ringFloat}
+[data-level=light] :is(.edgeProp,.heroProp):nth-of-type(n+2),[data-level=light] .detail:nth-child(n+5){display:none}
+[data-level=normal] .edgeProp:nth-child(n+3){display:none}
+[data-effect=still] :is(.detail,.halo){display:none}
+:global(body:has(.welcome-overlay,.photo-lightbox)) .stage{visibility:hidden}
+@media(prefers-reduced-motion:no-preference){
+ :is(.stage,.hero):not([data-effect=still]) :is(.edgeProp,.heroProp){animation-duration:var(--duration);animation-delay:var(--delay);animation-timing-function:ease-in-out;animation-iteration-count:infinite;animation-direction:alternate}
+ :is(.stage,.hero):not([data-effect=still]) .detail{animation-duration:var(--duration);animation-delay:var(--delay);animation-timing-function:linear;animation-iteration-count:infinite}
+ .hero:not([data-effect=still]) .halo{animation:flameLight 4s ease-in-out infinite alternate}
+ :global(html[data-scroll-active]) :is(.stage,.hero) [data-festival-extra]{animation-play-state:paused!important}
+ .hero[data-hero-offscreen=true] *{animation-play-state:paused!important}
 }
-.side {
-  position: absolute;
-  inset: 0;
+@keyframes gentleFloat{0%{transform:translate3d(0,7px,0) rotate(-3deg);opacity:.65}100%{transform:translate3d(var(--shift),-10px,0) rotate(4deg);opacity:.94}}
+@keyframes lanternSwing{0%,100%{transform:translate3d(0,0,0) rotate(-7deg);opacity:.85}50%{transform:translate3d(calc(var(--shift)*.5),4px,0) rotate(6deg);opacity:1}}
+@keyframes boatDrift{0%{transform:translate3d(0,6px,0) rotate(-3deg)}45%{transform:translate3d(var(--shift),-6px,0) rotate(2deg)}100%{transform:translate3d(calc(var(--shift)*2),5px,0) rotate(-2deg)}}
+@keyframes waterFloat{from{transform:translate3d(0,5px,0) rotate(-2deg)}to{transform:translate3d(var(--shift),-5px,0) rotate(3deg)}}
+@keyframes riceSway{from{transform:rotate(-6deg) translate3d(0,0,0)}to{transform:rotate(7deg) translate3d(var(--shift),-3px,0)}}
+@keyframes roseSway{from{transform:rotate(-5deg) translate3d(0,3px,0) scale(.96)}to{transform:rotate(6deg) translate3d(var(--shift),-9px,0) scale(1.03)}}
+@keyframes candleBreathe{0%,100%{transform:translate3d(0,0,0);opacity:.78}45%{transform:translate3d(calc(var(--shift)*.2),-4px,0);opacity:1}67%{opacity:.9}80%{opacity:.97}}
+@keyframes lotusFloat{from{transform:translate3d(0,6px,0) rotate(-2deg) scale(.97)}to{transform:translate3d(var(--shift),-10px,0) rotate(3deg) scale(1.04)}}
+@keyframes pumpkinGlow{0%,100%{transform:translate3d(0,2px,0) scale(.97);opacity:.76}50%{transform:translate3d(calc(var(--shift)*.3),-5px,0) scale(1.03);opacity:1}}
+@keyframes baubleSwing{from{transform:translate3d(0,0,0) rotate(-7deg)}to{transform:translate3d(var(--shift),6px,0) rotate(7deg)}}
+@keyframes fireworkBloom{0%{transform:scale(.4);opacity:.35}25%{transform:scale(.95);opacity:1}65%{transform:scale(1.22);opacity:.75}100%{transform:scale(1.42);opacity:.15}}
+@keyframes diamondShine{0%,100%{transform:translate3d(0,5px,0) rotate(-3deg);opacity:.7}55%{transform:translate3d(var(--shift),-7px,0) rotate(4deg);opacity:1}}
+@keyframes ringFloat{from{transform:translate3d(0,7px,0) rotate(-3deg)}to{transform:translate3d(var(--shift),-9px,0) rotate(4deg)}}
+@keyframes flameLight{from{transform:scale(.92);opacity:.36}to{transform:scale(1.08);opacity:.73}}
+@keyframes emberRise{0%{transform:translate3d(0,22px,0) scale(.5);opacity:0}20%{opacity:.85}82%{opacity:.65}100%{transform:translate3d(var(--drift),-90px,0) scale(.8);opacity:0}}
+@keyframes petalFall{0%{transform:translate3d(0,-65px,0) rotate(0);opacity:0}18%{opacity:.85}80%{opacity:.7}100%{transform:translate3d(var(--drift),95px,0) rotate(var(--spin));opacity:0}}
+@keyframes snowFall{0%{transform:translate3d(0,-50px,0) rotate(0);opacity:0}20%{opacity:.95}85%{opacity:.65}100%{transform:translate3d(var(--drift),130px,0) rotate(var(--spin));opacity:0}}
+@keyframes dropletFall{0%{transform:translate3d(0,-55px,0) scale(.7);opacity:0}15%{opacity:1}85%{opacity:.85}100%{transform:translate3d(var(--drift),100px,0) scale(.9);opacity:0}}
+@media(max-width:759px){
+ .stage .edgeProp{width:54px;height:54px;left:-15px;--shift:5px}
+ .stage .edgeProp:nth-child(2){left:auto;right:-15px;--shift:-5px}
+ .stage .edgeProp:nth-child(n+3),.stage .detail[data-festival-extra]{display:none}
+ .heroProp{left:-8px;top:6%;width:115px;height:115px;--shift:10px;opacity:.8}
+ .heroProp:nth-of-type(2){right:-6px;top:3%;width:140px;height:140px;--shift:-10px}
+ .heroProp:nth-of-type(3){display:none}
+ .hero .detail[data-festival-extra]{display:none}
+ .hero .veil{background:linear-gradient(0deg,var(--background) 0%,color-mix(in srgb,var(--paper) 78%,transparent) 30%,transparent 76%)}
+ .hero .halo{width:135px;height:135px;right:3%;top:5%}
 }
-.crown,
-.spray {
-  position: absolute;
-  left: 0;
-  width: min(17vw, 29vh, 270px);
-  filter: drop-shadow(0 4px 6px #35180940);
-}
-.crown {
-  top: 0;
-}
-.spray {
-  bottom: -6px;
-  width: min(12vw, 18vh, 170px);
-}
-.swing {
-  animation: sway 6s ease-in-out infinite alternate;
-}
-.turn {
-  animation: spin 32s linear infinite;
-}
-.pulse {
-  animation: glow 2s ease-in-out infinite alternate;
-}
-.join {
-  animation: vows 5s ease-in-out infinite;
-}
-.burst {
-  animation: burst 3s ease-out infinite;
-}
-.wave {
-  animation: ripple 2s ease-in-out infinite alternate;
-}
-.stage i {
-  position: absolute;
-  top: -30px;
-  font-style: normal;
-  color: var(--fest);
-  text-shadow: 0 0 7px var(--shade);
-  animation: float linear infinite;
-}
-.stage i:nth-child(3n) {
-  color: #ffda84;
-}
-@keyframes float {
-  0% {
-    opacity: 0;
-  }
-  20%,
-  80% {
-    opacity: 0.58;
-  }
-  50% {
-    transform: translate(2vw, 50vh) rotate(95deg);
-    opacity: 0.26;
-  }
-  100% {
-    transform: translate(-1vw, 105vh) rotate(220deg);
-    opacity: 0;
-  }
-}
-@keyframes sway {
-  from {
-    transform: rotate(-4deg);
-  }
-  to {
-    transform: rotate(5deg);
-  }
-}
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-@keyframes glow {
-  to {
-    transform: scale(1.09);
-    filter: drop-shadow(0 0 6px #fff4cd);
-  }
-}
-@keyframes vows {
-  0%,
-  100% {
-    transform: translateX(var(--dx));
-  }
-  35%,
-  75% {
-    transform: translateX(0);
-    filter: drop-shadow(0 0 4px #ffd685);
-  }
-}
-@keyframes burst {
-  0% {
-    transform: scale(0.05);
-  }
-  55% {
-    opacity: 1;
-  }
-  100% {
-    transform: scale(1.4);
-    opacity: 0;
-  }
-}
-@keyframes ripple {
-  to {
-    translate: 6px 3px;
-    opacity: 0.5;
-  }
-}
-@media (max-width: 760px) {
-  .crown {
-    top: 2.5rem;
-    width: clamp(86px, 20vw, 130px);
-  }
-  .spray {
-    width: 65px;
-    left: -14px;
-    bottom: 67px;
-  }
-  .stage i:nth-child(even) {
-    display: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stage * {
-    animation: none !important;
-  }
-}
-:global(body:has(.welcome-overlay, .photo-lightbox)) .stage {
-  visibility: hidden;
-}
+@media(max-width:370px){.stage .edgeProp{width:51px;height:51px;opacity:.7}}
+@media(prefers-reduced-motion:reduce){.stage *,.hero *{animation:none!important}.detail,.halo{display:none!important}}
 
-.stage {
-  background:
-    radial-gradient(
-      ellipse at var(--origin, 0%) 15%,
-      color-mix(in srgb, var(--fest) 15%, transparent),
-      transparent 38%
-    ),
-    radial-gradient(
-      ellipse at 95% 96%,
-      color-mix(in srgb, var(--shade) 24%, transparent),
-      transparent 36%
-    ),
-    linear-gradient(
-      90deg,
-      color-mix(in srgb, var(--shade) 14%, transparent),
-      transparent 12% 88%,
-      color-mix(in srgb, var(--shade) 14%, transparent)
-    );
-}
-.stage:is(
-    [data-stage-art="christmas"],
-    [data-stage-art="water-festival"],
-    [data-stage-art="meak-bochea"]
-  ) {
-  --origin: 76%;
-}
-.stage:is(
-    [data-stage-art="halloween"],
-    [data-stage-art="international-new-year"]
-  ) {
-  --origin: 50%;
-}
-.stage[data-sample] {
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-}
-.stage[data-sample] .crown {
-  width: 110px;
-  top: 0;
-}
-.stage[data-sample] .spray {
-  width: 68px;
-  bottom: 0;
-}
-.stage[data-level="light"] :is(.spray, .turn, .pulse) {
-  animation: none;
-  filter: none;
-}
-.stage[data-level="light"] .spray {
-  display: none;
-}
-.stage[data-level="full"] .crown {
-  filter: drop-shadow(0 0 10px var(--fest));
-}
-.arrival {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-content: center;
-  text-align: center;
-  padding: 10%;
-  font: clamp(2rem, 6vw, 5rem) / 1.6 serif;
-  color: #fff4df;
-  text-shadow: 0 0 32px var(--fest);
-  background: radial-gradient(ellipse, #160f18ee, transparent 85%);
-  animation: appear 2.25s both;
-}
-.arrival span {
-  font-size: 0.55em;
-  color: var(--fest);
-}
-@keyframes appear {
-  0%,
-  100% {
-    opacity: 0;
-  }
-  10%,
-  76% {
-    opacity: 1;
-  }
-  from {
-    transform: scale(0.9);
-  }
-  to {
-    transform: scale(1.06);
-  }
-}
-@media (max-width: 540px) {
-  .stage:not([data-level="full"]) i:nth-child(3n) {
-    display: none;
-  }
-  .crown {
-    left: -5px;
-  }
-  .stage:not([data-level="full"]) .spray {
-    opacity: 0.65;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .arrival {
-    display: none;
-  }
-}
-
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  opacity: 0.14;
-  background: var(--scene);
-  mask-image: linear-gradient(90deg, #000, transparent 24% 76%, #000);
-}
-.stage[data-stage-art="water-festival"] {
-  --scene: repeating-radial-gradient(
-    ellipse at 50% 120%,
-    transparent 0 24px,
-    var(--fest) 25px,
-    transparent 27px 40px
-  );
-}
-.stage[data-stage-art="christmas"] {
-  --scene:
-    radial-gradient(ellipse at top left, #36deb8, transparent 45%),
-    radial-gradient(ellipse at top right, #ff6378, transparent 40%);
-}
-.stage[data-stage-art="halloween"] {
-  --scene: repeating-conic-gradient(
-    at top left,
-    #ffc399 0deg 1deg,
-    transparent 1deg 14deg
-  );
-}
-.stage[data-stage-art="chinese-new-year"] {
-  --scene: repeating-radial-gradient(
-    circle at right center,
-    transparent 0 23px,
-    #ffc44d 24px 25px,
-    transparent 26px 34px
-  );
-}
-.stage[data-stage-art="khmer-new-year"] {
-  --scene:
-    repeating-linear-gradient(
-      45deg,
-      transparent 0 27px,
-      #e5c170 28px,
-      transparent 29px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      transparent 0 27px,
-      #ffe3a7 28px,
-      transparent 29px
-    );
-}
-.stage[data-stage-art="wedding"] {
-  --scene: radial-gradient(ellipse at 50% 110%, #fff, transparent 70%);
-}
-.stage[data-stage-art="engagement"] {
-  --scene: conic-gradient(
-    from 45deg at 50% 0%,
-    #fff,
-    transparent,
-    #baeaff,
-    transparent,
-    #fff
-  );
-}
-.stage[data-stage-art="valentines-day"] {
-  --scene: radial-gradient(circle at 90% 50%, #ffa9ce, transparent 32%);
-}
-.stage[data-stage-art="royal-ploughing-ceremony"] {
-  --scene: linear-gradient(0deg, #d8c669, transparent 35%);
-}
-.stage[data-stage-art="visak-bochea"] {
-  --scene: repeating-conic-gradient(
-    at 50% 80%,
-    #ffd249,
-    transparent 8deg,
-    #ffd249 16deg
-  );
-}
-.stage[data-stage-art="meak-bochea"] {
-  --scene: radial-gradient(circle at 6% 30%, #e7d4ff, transparent 25%);
-}
-.stage[data-stage-art="pchum-ben"] {
-  --scene: radial-gradient(ellipse at bottom left, #ff9139, transparent 50%);
-}
-.stage[data-stage-art="international-new-year"] {
-  --scene: repeating-conic-gradient(
-    at 95% 23%,
-    transparent 0 11deg,
-    #ffda70 12deg,
-    transparent 13deg
-  );
-}
+:is(.stage,.hero)[data-effect=still] *{animation:none!important}

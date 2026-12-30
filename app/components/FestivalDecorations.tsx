@@ -52,11 +52,7 @@ export default function FestivalDecorations() {
     <>
       {special}<FestivalStage key={activeTheme} theme={activeTheme} title={title} />
       <FestivalRibbon calendarError={calendarError} date={currentCambodiaDate??undefined}>
-        {activeTheme !== "wedding" &&
-          activeTheme !== "engagement" &&
-          activeTheme !== "chinese-new-year" && (
-            <FestivalArtwork theme={activeTheme} />
-          )}
+        <FestivalArtwork theme={activeTheme} />
         <div className="festival-ribbon-label" role="status" aria-live="polite">
           <span className="festival-ribbon-title">
             {preview

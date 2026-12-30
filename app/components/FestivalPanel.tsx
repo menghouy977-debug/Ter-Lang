@@ -198,9 +198,7 @@ export default function FestivalPanel({
                     : "border-white/10 bg-white/[0.025] text-white/80 hover:border-white/20"
                 }`}
               >
-                <span className="mr-1.5" aria-hidden="true">
-                  {theme.icon}
-                </span>
+                <span aria-hidden="true" className="festival-choice-prop" style={{backgroundImage:'url("/festival-natural/'+theme.id+'.png")'}}/>
                 {isEnglish ? theme.en : theme.km}
               </button>
             ))}

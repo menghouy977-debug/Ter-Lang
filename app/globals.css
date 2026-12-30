@@ -1359,7 +1359,7 @@ html[data-weekday-theme="weekday-wednesday"] .story-hero .story-frame::before{bo
 @media(max-width:759px){html[data-weekday-theme] .story-hero{padding-top:12rem}}
 
 /* Scrolling should be native and responsive even with rich decorative art. */
-html[data-scroll-active] :is([data-weekday-scene] [data-motion-layer],[data-weekday-particle],[data-stage-art],[data-stage-art] *, .story-dust i,.discover-link span) {animation-play-state:paused!important}
+html[data-scroll-active] :is([data-weekday-scene] [data-motion-layer],[data-weekday-particle], .story-dust i,.discover-link span) {animation-play-state:paused!important}
 html[data-scroll-active] .story-dust {visibility:hidden}
 html[data-scroll-active] .story-hero .story-frame::before {animation-play-state:paused!important}
 html[data-weekday-theme]:has([data-weekday-scene]) .story-dust{display:none}
@@ -1489,3 +1489,49 @@ html[data-weekday-theme] .story-hero .story-frame::before{box-shadow:0 0 0 5px c
 /* Two small primary ornaments move even under scroll; extra desktop ornaments
    keep their pose so four animated textures do not compete with page painting. */
 html[data-scroll-active] [data-weekday-atmosphere] i:nth-child(n+3){animation-play-state:paused}
+
+/* Realistic event editions: every public surface inherits the same palette.
+   Root marker is installed only by a live/full-preview festival, not the admin mini sample. */
+html[data-festival-motion][data-festival-theme]:not([data-festival-theme=original]){
+ --rose:var(--festival-accent);--rule:var(--festival-border);--paper:color-mix(in srgb,#1b1720 86%,var(--festival-accent));
+ --background:color-mix(in srgb,#110f18 91%,var(--festival-accent));--aura:var(--festival-glow);
+}
+html[data-theme=light][data-festival-motion][data-festival-theme]:not([data-festival-theme=original]){
+ --rose:color-mix(in srgb,var(--festival-accent) 22%,#432b37);
+ --rule:color-mix(in srgb,var(--rose) 30%,transparent);--paper:color-mix(in srgb,#fffaf4 90%,var(--festival-accent));
+ --background:color-mix(in srgb,#fffdf9 94%,var(--festival-accent));--aura:color-mix(in srgb,var(--festival-accent) 20%,transparent);
+}
+html[data-festival-motion][data-festival-theme]:not([data-festival-theme=original]) main{
+ background-color:var(--background)!important;
+ background-image:linear-gradient(90deg,color-mix(in srgb,var(--festival-live-color,var(--festival-accent)) 10%,transparent),transparent 22% 78%,color-mix(in srgb,var(--festival-live-color,var(--festival-accent)) 12%,transparent)),radial-gradient(ellipse at center top,color-mix(in srgb,var(--festival-accent) 15%,transparent),transparent 70%);
+ background-size:100% 1px,100% 28rem;background-repeat:repeat-y,no-repeat;
+}
+html[data-festival-motion] .story-hero .story-spread{position:relative;z-index:1}
+html[data-festival-motion] .story-hero .story-frame{box-shadow:0 14px 32px color-mix(in srgb,var(--festival-accent) 22%,#140c172a)}
+html[data-festival-motion] .story-hero .story-frame::before{border-color:var(--rose);box-shadow:0 0 0 5px color-mix(in srgb,var(--festival-accent) 13%,transparent),0 0 21px color-mix(in srgb,var(--festival-accent) 26%,transparent)}
+html[data-festival-motion] .story-hero .story-frame::after{display:none}
+html[data-festival-motion] .site-header{background-color:var(--paper)!important;background-image:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-festival-motion] .story-hero .story-frame figcaption{background:linear-gradient(110deg,#21161ff4,#1c1827f0);backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html[data-festival-motion] main :is([data-gallery-card],[data-album-photo],[data-favorite-photo],[data-memory-calendar],[data-calendar-month],.gallery-quick-card,.daily-memory-card){border-color:var(--rule)}
+html[data-festival-motion] main :is(input[type=range],input[type=checkbox],input[type=radio],progress){accent-color:var(--rose)}
+html[data-festival-motion] [data-owner-credit]{background:linear-gradient(105deg,var(--background),var(--paper),var(--background));color:var(--ink);border-color:var(--rule)}
+html[data-festival-motion] [data-owner-credit]>span:first-child{color:var(--rose)}
+html[data-festival-motion][data-theme=light] main :is([class*="text-[#d8a7b1]"],[class*="text-[#edc5cb]"],[class*="text-[#f0d7bc]"]){color:var(--rose)!important}
+.festival-ribbon-natural{background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--festival-accent) 10%,transparent),transparent)}
+.festival-ribbon-natural :is(i,b){position:absolute;display:block;pointer-events:none;background-position:center;background-repeat:no-repeat;background-size:contain}
+.festival-ribbon-natural i{top:1px;left:9%;width:46px;height:46px;background-image:var(--ribbon-prop);will-change:transform,opacity}
+.festival-ribbon-natural i:nth-child(2){left:auto;right:9%;animation-delay:-2.5s!important}
+.festival-ribbon-natural b{top:14px;left:20%;width:18px;height:18px;background-image:url("/festival-natural/spark.png")}
+.festival-ribbon-natural b:nth-child(4){left:auto;right:20%}
+@media(prefers-reduced-motion:no-preference){
+ html[data-festival-motion]:not([data-festival-motion=still]) .festival-ribbon-natural i{animation:natural-ribbon-sway 5s ease-in-out infinite alternate}
+ html[data-festival-motion]:not([data-festival-motion=still]) .festival-ribbon-natural b{animation:natural-ribbon-shine 2.2s ease-in-out infinite alternate}
+ @keyframes natural-ribbon-sway{from{transform:translate3d(0,1px,0) rotate(-5deg)}to{transform:translate3d(5px,-1px,0) rotate(5deg)}}
+ @keyframes natural-ribbon-shine{from{opacity:.2;scale:.6}to{opacity:.95;scale:1.08}}
+}
+@media(max-width:540px){.festival-ribbon-natural i{left:0;width:35px;height:35px;top:6px}.festival-ribbon-natural i:nth-child(2){right:0}.festival-ribbon-natural b{display:none}}
+
+.festival-choice-prop{display:inline-block;width:1.8rem;height:1.8rem;vertical-align:middle;margin-right:.35rem;background-size:contain;background-position:center;background-repeat:no-repeat}
+
+/* Keep the romantic letter readable in the light festival palette. */
+html[data-theme=light][data-festival-motion] :is([data-love-letter-trigger],[data-love-letter-trigger] span){color:#fff0e8!important}

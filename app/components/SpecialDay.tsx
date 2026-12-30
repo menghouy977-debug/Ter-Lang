@@ -52,7 +52,7 @@ export default function SpecialDay({
         {title}
         <small>{date.split("-").reverse().join(" · ")}</small>
       </div>
-      {decor.effect !== "still" &&
+      {!theme && decor.effect !== "still" &&
         Array.from(
           {
             length:

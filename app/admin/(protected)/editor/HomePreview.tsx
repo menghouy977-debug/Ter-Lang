@@ -209,11 +209,7 @@ export default function HomePreview({
                       />
                       {!scrolled && (
                         <div className="festival-ribbon">
-                          {theme !== "wedding" &&
-                            theme !== "engagement" &&
-                            theme !== "chinese-new-year" && (
-                              <FestivalArtwork theme={theme} />
-                            )}
+                          <FestivalArtwork theme={theme} />
                           <div className="festival-ribbon-label">
                             <span className="festival-ribbon-title">
                               {title}
@@ -235,7 +231,7 @@ export default function HomePreview({
                       ♫
                     </span>
                   </div>
-                  <Homepage previewDay={day} previewWeekday={weekday} />
+                  <Homepage previewDay={day} previewWeekday={weekday} previewFestival={theme} />
                 </div>
               </ThemeContext.Provider>
             </LanguageContext.Provider>

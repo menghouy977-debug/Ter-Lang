@@ -12,16 +12,18 @@ import PublicGalleryStats from "./components/PublicGalleryStats";
 import DailyMemory from "./components/DailyMemory";
 import WelcomeExperience from "./components/WelcomeExperience";
 import WeekdayScene from "./components/WeekdayScene";
+import {FestivalHeroScene} from "./components/FestivalStage";
 import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
 import { relationshipDuration } from "../lib/relationshipClock";
 import { watchCambodiaDay } from "./components/watchCambodiaDay";
 import { useFestivalTheme } from "./components/FestivalThemeContext";
-import { WEEKDAY_THEMES, type WeekdayThemeId } from "../config/festivalThemes";
+import { WEEKDAY_THEMES, type WeekdayThemeId, type DisplayThemeId } from "../config/festivalThemes";
 
-export default function Homepage({ previewDay, previewWeekday }: { previewDay?: string; previewWeekday?: WeekdayThemeId }) {
+export default function Homepage({ previewDay, previewWeekday, previewFestival }: { previewDay?: string; previewWeekday?: WeekdayThemeId; previewFestival?: DisplayThemeId }) {
   const { language } = useLanguage();
   const story = useStory();
-  const {activeWeekday} = useFestivalTheme();
+  const {activeWeekday,activeTheme} = useFestivalTheme();
+  const festival=previewDay?previewFestival:activeTheme;
   const edition = WEEKDAY_THEMES.find(theme => theme.id === (previewDay ? previewWeekday : activeWeekday));
   const storyReady = useContext(StoryReady);
   const [daysTogether, setDaysTogether] = useState<number|null>(null);
@@ -39,7 +41,7 @@ export default function Homepage({ previewDay, previewWeekday }: { previewDay?: 
     <main className="min-h-screen bg-[#0b0d12] text-[#f4f1ea]">
       {!previewDay && <WelcomeExperience />}
       <section className="story-hero" aria-labelledby="couple">
-        {edition && <WeekdayScene key={edition.id} theme={edition.id} preview={!!previewDay} />}
+        {festival ? <FestivalHeroScene key={festival} theme={festival} preview={!!previewDay}/> : edition && <WeekdayScene key={edition.id} theme={edition.id} preview={!!previewDay} />}
         <div className="story-spread">
           <div className="story-intro">
             {edition && <p className="weekday-edition" data-weekday-edition={edition.id}><span aria-hidden="true">{edition.icon}</span>{edition[language]}</p>}
