@@ -39,3 +39,24 @@ export function isSameOrigin(request: Request) {
       origin.protocol === protocol && request.headers.get("sec-fetch-site") !== "cross-site";
   } catch { return false; }
 }
+
+/** Serialize navigation records so only the first accepted view opens a session.
+ * A disabled/excluded/failed request must not consume a new visit. */
+export function createVisitRecorder(
+  readLast: () => number,
+  writeLast: (now: number) => void,
+  send: (path: string, device: DeviceFamily, visit: boolean) => Promise<boolean>,
+) {
+  let pending = Promise.resolve();
+  return (path: string, device: DeviceFamily, now: number) => {
+    const record = async () => {
+      try {
+        if (await send(path, device, newVisit(readLast(), now))) writeLast(now);
+      } catch {
+        // Best effort: never block navigation or retry an uncertain request.
+      }
+    };
+    pending = pending.then(record);
+    return pending;
+  };
+}
