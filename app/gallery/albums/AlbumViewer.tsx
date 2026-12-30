@@ -106,7 +106,7 @@ export default function AlbumViewer() {
     }));
 
   return (
-    <main className="min-h-screen bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
+    <main data-album-view className="min-h-screen bg-[#100d12] px-5 pb-20 pt-32 text-[#f8f5f0] sm:px-8 lg:px-10">
       <div className="mx-auto max-w-7xl">
         <Link
           href="/gallery"
