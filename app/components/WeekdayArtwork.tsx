@@ -11,8 +11,8 @@ const colors: Record<SceneKind,[string,string,string,string]> = {
   petals:["#ffdbda","#e398af","#925d91","#47273e"],
   aurora:["#bbe9ff","#78bada","#a8a4e9","#202b49"],
   moon:["#f1d2fe","#a783e7","#6e5fcb","#292040"],
-  cosmos:["#fce0b8","#bc8868","#985d83","#251a34"],
-  sunset:["#ffd6c0","#d26777","#a63f6a","#3e1f34"],
+  cosmos:["#dddfff","#94acd4","#7887bd","#16263d"],
+  sunset:["#ffe2bd","#dba28c","#bd8791","#39252d"],
   pearls:["#fff6df","#dbb88e","#c899a8","#4b3848"],
 };
 
@@ -60,11 +60,29 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <g data-motion-layer="flutter" data-wing="right"><path d="M0 0C12-48 65-86 76-47C92-8 44 6 22 9C59 5 58 49 33 45Q8 32 0 0Z" fill={url("petal")} stroke={a} strokeWidth="1.2"/><path d="M5 0Q32-30 66-44M18 8Q39 25 40 39M23-14Q44-18 65-9" stroke={url("gold")} strokeWidth="1.2" fill="none"/></g><path d="M0-11V29M0-9Q-8-24-18-22M0-9Q8-24 18-22" stroke="#e8d4bb" strokeWidth="2" strokeLinecap="round" fill="none"/>
     </g>
   </g>;
-  const candle=(x:number,y:number,s:number,i:number)=><g key={i} transform={"translate("+x+" "+y+") scale("+s+")"}>
-    <ellipse cx="0" cy="-73" rx="59" ry="74" fill={url("sun")} opacity=".55" data-motion-layer="flame-glow" data-motion-detail={i%2?"extra":"key"} style={phase(i,5)}/>
-    <rect x="-14" y="-55" width="28" height="102" rx="5" fill={url("gold")}/><ellipse cy="-55" rx="14" ry="5" fill="#fff0d1"/><path d="M-8-50V-16Q-3-4 0-18V-41M5-48V-30" stroke="#fff5df" strokeWidth="3" strokeLinecap="round"/>
-    <path d="M0-58C-22-82 3-106 4-117C9-95 25-81 0-58Z" fill="#ffca7b" data-motion-layer="flame" data-motion-detail={i%2?"extra":"key"} style={phase(i,2)}/><path d="M0-58Q-8-75 1-88Q8-75 0-58Z" fill="#fff8dc"/>
-    <ellipse cy="48" rx="27" ry="5" fill={url("gold")}/><path d="M0 49V82M-22 84H22" stroke={url("gold")} strokeWidth="7" strokeLinecap="round"/>
+  const lotus=(x:number,y:number,size:number,i:number,royal=false)=><g key={i} transform={"translate("+x+" "+y+") scale("+size+")"}>
+    <g data-motion-layer="lotus-sway" data-motion-detail={i%2?"extra":"key"} style={phase(i,9)}>
+      {!royal&&<><ellipse cy="19" rx="80" ry="15" fill="#396f83" opacity=".8"/><path d="M0 19L53 13Q71 25 80 19Q65 36 0 33Z" fill="#5b9ea2" opacity=".6"/><path d="M-65 20Q-10 6 49 18" fill="none" stroke="#91d5ce" strokeWidth="1.1" opacity=".55"/></>}
+      <g stroke={a} strokeWidth=".65" fill={url("petal")} opacity=".94">
+        {[-69,-48,-27,0,27,48,69].map((rot,n)=><path key={n} transform={"rotate("+rot+" 0 12)"} d="M0 13C-27 2-24-27 0-61C24-27 27 2 0 13Z"/>)}
+      </g>
+      <g fill={url("lotusInner")} stroke="#efe5ff" strokeWidth=".55">
+        {[-64,-34,0,34,64].map((rot,n)=><path key={n} transform={"rotate("+rot+" 0 18)"} d="M0 18C-21 8-18-14 0-42C18-14 21 8 0 18Z"/>)}
+      </g>
+      <path d="M-9 13Q0-3 9 13Q9 21 0 22Q-9 21-9 13Z" fill="#fff0b7" stroke="#dfc88f" strokeWidth=".7"/>
+      <circle cx="-3" cy="12" r="1.3" fill="#f1c878"/><circle cx="2" cy="10" r="1.2" fill="#f1c878"/>
+    </g>
+  </g>;
+  const orchid=(x:number,y:number,size:number,angle:number,i:number)=><g key={i} transform={"translate("+x+" "+y+") rotate("+angle+") scale("+size+")"}>
+    <g data-motion-layer={i%5===0?"orchid-sway":undefined} style={phase(i,8)}>
+      <path d="M0 4C-12-24-9-51 1-55C12-48 15-19 0 4Z" fill={url("orchidPetal")} stroke="#eac2a2" strokeWidth=".8"/>
+      <path d="M0 6C-47-29-69-8-49 19Q-29 37 0 6Z" fill={url("orchidPetal")} stroke="#eac2a2" strokeWidth=".8"/>
+      <path d="M0 6C47-29 69-8 49 19Q29 37 0 6Z" fill={url("orchidPetal")} stroke="#eac2a2" strokeWidth=".8"/>
+      <path d="M0 6Q-42 14-31 39Q-18 50 0 18Q18 50 31 39Q42 14 0 6Z" fill={url("petal")} stroke="#ffe6d3" strokeWidth=".7"/>
+      <path d="M-9 8Q-20 27 0 37Q20 27 9 8Q0 17-9 8Z" fill={url("orchidLip")} stroke="#f9c4bd" strokeWidth=".8"/>
+      <g stroke="#d89396" opacity=".7" fill="none" strokeWidth=".9"><path d="M0 4Q-20-5-41 4M0 4Q20-5 41 4M0 0V-37M-5 12Q-7 23 0 29M5 12Q7 23 0 29"/></g>
+      <circle cy="7" r="4.3" fill="#fff1c9"/><circle cy="7" r="1.5" fill="#d08b76"/>
+    </g>
   </g>;
   const heart=(x:number,y:number,s:number,i:number)=><g key={i} transform={"translate("+x+" "+y+") scale("+s+")"}>
     <path d="M0 32C-29 9-45-19-26-31Q-10-40 0-20Q10-40 26-31C45-19 29 9 0 32Z" fill={url("petal")} stroke={url("gold")} strokeWidth="1.5" data-motion-layer="pearl" data-motion-detail={i%2?"extra":"key"} style={phase(i,10)}/>
@@ -82,6 +100,9 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <radialGradient id={gradient("planet")} cx=".3" cy=".27"><stop stopColor="#e4f5ff"/><stop offset=".25" stopColor={a}/><stop offset=".62" stopColor={b}/><stop offset="1" stopColor={d}/></radialGradient>
       <radialGradient id={gradient("pearl")} cx=".28" cy=".24"><stop stopColor="#ffffff"/><stop offset=".24" stopColor="#fff8eb"/><stop offset=".58" stopColor={b}/><stop offset=".85" stopColor={c}/><stop offset="1" stopColor={d}/></radialGradient>
       <linearGradient id={gradient("gold")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#946741"/><stop offset=".24" stopColor="#fdf0c6"/><stop offset=".5" stopColor="#b78e55"/><stop offset=".75" stopColor="#fff4d1"/><stop offset="1" stopColor="#c4965d"/></linearGradient>
+      <radialGradient id={gradient("lotusInner")} cx=".33" cy=".25"><stop stopColor="#fffaf9"/><stop offset=".38" stopColor="#f6d5ee"/><stop offset="1" stopColor="#a998d7"/></radialGradient>
+      <radialGradient id={gradient("orchidPetal")} cx=".32" cy=".24"><stop stopColor="#fff7e8"/><stop offset=".43" stopColor="#ffd1b4"/><stop offset=".78" stopColor="#e7a498"/><stop offset="1" stopColor="#b8757e"/></radialGradient>
+      <linearGradient id={gradient("orchidLip")} x1="0" x2="0" y1="0" y2="1"><stop stopColor="#fff1cf"/><stop offset=".48" stopColor="#eeb0a1"/><stop offset="1" stopColor="#b7748b"/></linearGradient>
     </defs>
     <rect width="1440" height="900" fill={url("sky")} opacity=".72"/>
     {kind==="sunrise" && <>
@@ -123,19 +144,38 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
     </>}
     {kind==="cosmos" && <>
       {stars}
-      <g stroke={url("gold")} fill="none" opacity=".65"><path d="M0 0Q220 160 440 55Q720 180 1000 55Q1220 160 1440 0" strokeWidth="2"/><path d="M0 28Q220 185 440 78Q720 204 1000 78Q1220 185 1440 28" strokeWidth="1"/></g>
-      <path d="M0 0H340Q165 169 0 365ZM1440 0H1100Q1275 169 1440 365Z" fill={url("branch")} opacity=".64"/>
-      <g transform="translate(720 100)" data-motion-layer="bokeh"><path d="M0 65C-55 20-93-20-56-49Q-22-70 0-22Q22-70 56-49C93-20 55 20 0 65Z" fill="none" stroke={url("gold")} strokeWidth="2.4"/><circle r="105" fill={url("sun")} opacity=".3"/></g>
-      {candle(205,500,.9,0)}{candle(1235,500,.9,1)}{candle(640,160,.66,2)}{candle(800,160,.66,3)}{candle(90,650,.8,4)}{candle(1350,650,.8,5)}
-      <g data-motion-layer="reflection" fill="none" stroke={url("gold")} opacity=".45">{seq(5).map(i=><path key={i} d={"M-10 "+(765+i*20)+"Q360 "+(708+i*23)+" 720 "+(765+i*20)+"T1450 "+(765+i*20)} strokeWidth="1.5"/>)}</g>
-      {seq(7).map(i=>heart(variation(i,4)*1440,300+variation(i,6)*450,.18+variation(i,3)*.13,i))}
+      <g transform="translate(720 160)">
+        <circle r="140" fill={url("sun")} opacity=".42"/>
+        <g stroke="#cfdbff" opacity=".5" fill="none" data-motion-layer="lotus-halo" style={phase(0,20)}><circle r="102" strokeWidth="1"/><circle r="119" strokeWidth=".6" strokeDasharray="3 9"/>{seq(12).map(i=><path key={i} transform={"rotate("+i*30+")"} d="M0-109Q-8-119 0-128Q8-119 0-109Z" fill="#e7dfff" strokeWidth=".5"/>)}</g>
+        {lotus(0,-3,1.1,0,true)}
+      </g>
+      <g transform="translate(0 20)" opacity=".82" fill="none" stroke="#8aa6d0">
+        <path d="M0 40Q190 160 372 56T742 62T1100 56T1440 44" strokeWidth="1.25"/>
+        <path d="M0 64Q190 184 372 80T742 86T1100 80T1440 68" strokeWidth=".65"/>
+      </g>
+      <g opacity=".55">{seq(15).map(i=><circle key={i} cx={50+variation(i,7)*1340} cy={55+variation(i,9)*590} r={6+variation(i,3)*24} fill={url("sun")}/>)}</g>
+      <path d="M0 635Q200 603 415 651T840 632T1440 640V900H0Z" fill={url("water")} opacity=".78"/>
+      <g data-motion-layer="lotus-ripple" style={phase(1,8)} stroke="#a6cbea" strokeLinecap="round" fill="none" opacity=".58">
+        {seq(8).map(i=><path key={i} d={"M-30 "+(665+i*29)+"Q180 "+(643+i*29)+" 390 "+(665+i*29)+"T830 "+(665+i*29)+"T1250 "+(665+i*29)+"T1500 "+(665+i*29)} strokeWidth={i%3===0?2:1}/>)}
+      </g>
+      {lotus(175,730,1.05,1)}{lotus(405,850,.72,2)}{lotus(730,779,.82,3)}{lotus(1050,844,.95,4)}{lotus(1290,697,1.20,5)}
+      {seq(10).map(i=><g key={i} transform={"translate("+(100+variation(i,11)*1240)+" "+(250+variation(i,6)*480)+")"}><g data-motion-layer="firefly" data-motion-detail={i%2?"extra":"key"} style={phase(i,8)}><circle r="13" fill={url("sun")} opacity=".5"/><circle r="2.1" fill="#fff4c9"/></g></g>)}
     </>}
     {kind==="sunset" && <>
-      <g data-motion-layer="curtain" style={phase(0,12)}><path d="M-180 3Q260 350 610 105T1510 100L1510 170Q1180-10 850 205T-180 100Z" fill={url("aurora")} stroke={url("gold")} strokeWidth="1.2" opacity=".9"/></g>
-      <g data-motion-layer="curtain2" style={phase(1,13)}><path d="M-80 660Q340 375 710 680T1510 610L1510 704Q1100 845 710 764T-80 760Z" fill={url("aurora2")} opacity=".54"/></g>
-      {seq(5).map(i=><g key={i} transform={"translate("+(160+i*280)+" "+(75+(i%2)*55)+") scale("+(i===2?.92:.55)+")"}><g data-motion-layer="letter" data-motion-detail={i%2?"extra":"key"} style={phase(i,8)}><rect x="-70" y="-43" width="140" height="92" rx="11" fill="#f9e5ce" stroke={url("gold")} strokeWidth="2"/><path d="M-67-37L0 10L67-37M-67 42L-11 1M67 42L11 1" fill="none" stroke="#a97869" strokeWidth="1.5"/><circle r="18" cy="10" fill="#a73858" stroke="#d9a381" strokeWidth="2"/><path d="M0 20Q-19 4-8 1Q-1-2 0 5Q1-2 8 1Q19 4 0 20Z" fill="#ffd3b7"/></g></g>)}
-      {seq(14).map(i=>heart(variation(i,5)*1440,100+variation(i,9)*720,.25+variation(i,2)*.35,i))}
-      <g opacity=".8">{peony(115,735,.9,0)}{peony(190,780,.66,1)}{peony(1325,735,.9,2)}{peony(1250,785,.66,3)}</g>
+      <g data-motion-layer="bokeh" style={phase(1,12)}>{seq(18).map(i=><circle key={i} cx={variation(i,3)*1440} cy={variation(i,8)*900} r={15+variation(i,5)*70} fill={url("sun")} opacity=".33"/>)}</g>
+      <g data-motion-layer="orchid-canopy" style={phase(0,11)} fill="none" stroke={url("gold")} opacity=".9">
+        <path d="M-60 56Q230 165 440 44Q720 176 1000 44Q1210 165 1500 56" strokeWidth="2.4"/>
+        <path d="M-40 87Q230 192 440 75Q720 208 1000 75Q1210 192 1480 87" strokeWidth="1.05"/>
+        {seq(15).map(i=>{const x=40+i*97,y=45+Math.abs(i-7)*6;return <g key={i} transform={"translate("+x+" "+y+")"}><path d="M0 0Q-14 28 9 91" strokeWidth="1.6"/><path d="M-5 27Q-34 12-29 39Q-18 49-5 27ZM3 53Q30 39 27 65Q14 75 3 53Z" fill={url("gold")} opacity=".62"/>{orchid(8,85,.55+(i%3)*.1,Math.sin(i)*18,i)}{orchid(-8,50,.38,20,i+20)}</g>})}
+      </g>
+      <g transform="translate(720 120)" data-motion-layer="orchid-canopy" style={phase(4,13)}>
+        <path d="M-163-12Q0-75 163-12Q96 46 0 12Q-96 46-163-12Z" stroke={url("gold")} strokeWidth="1.7" fill="none"/>
+        {orchid(-72,2,.92,-22,40)}{orchid(55,2,.92,22,41)}{orchid(-8,40,1.12,0,42)}
+      </g>
+      <g data-motion-layer="orchid-silk" style={phase(2,12)}><path d="M-130 402Q160 223 372 402T860 378T1540 372L1540 450Q1110 620 840 454T370 466Q160 282-130 486Z" fill={url("aurora")} opacity=".36"/><path d="M-130 486Q160 282 370 466T840 454T1540 450" fill="none" stroke={url("gold")} strokeWidth="1.7" opacity=".76"/></g>
+      <g stroke={url("gold")} fill="none" opacity=".57"><path d="M0 860Q110 680 255 752T680 858T1160 774T1440 742" strokeWidth="2"/><path d="M0 882Q120 710 265 775T680 879T1160 796T1440 764" strokeWidth="1"/></g>
+      {orchid(122,760,.96,-25,50)}{orchid(220,802,.72,12,51)}{orchid(1318,760,.96,25,52)}{orchid(1210,802,.72,-12,53)}
+      {seq(12).map(i=><g key={i} transform={"translate("+(60+variation(i,5)*1320)+" "+(180+variation(i,7)*640)+")"}><g data-motion-layer="orchid-petal" data-motion-detail={i%2?"extra":"key"} style={phase(i,13)}><path d="M0-11C19-17 22-1 7 9Q0 18-7 9Q-19-1 0-11Z" fill={url("orchidPetal")} stroke="#f9d4bf" strokeWidth=".6"/></g></g>)}
     </>}
     {kind==="pearls" && <>
       <g data-motion-layer="bokeh">{seq(18).map(i=><circle key={i} cx={variation(i,3)*1440} cy={variation(i,8)*900} r={15+variation(i,5)*64} fill={url("sun")} opacity=".35"/>)}</g>

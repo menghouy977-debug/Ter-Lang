@@ -89,3 +89,19 @@
 @keyframes flameGlow{from{scale:.9;opacity:.35}to{scale:1.12;opacity:.72}}
 @keyframes letter{from{rotate:-7deg;translate:-12px 6px}to{rotate:7deg;translate:9px -15px}}
 @media(max-width:759px){.art [data-motion-detail=extra] [data-motion-layer]{animation:none!important}}
+
+.art [data-motion-layer=lotus-sway]{animation-name:lotusSway}
+.art [data-motion-layer=lotus-halo]{animation-name:lotusHalo;animation-direction:normal;animation-timing-function:linear;animation-duration:32s}
+.art [data-motion-layer=lotus-ripple]{animation-name:lotusRipple}
+.art [data-motion-layer=firefly]{animation-name:firefly}
+.art [data-motion-layer=orchid-canopy]{animation-name:orchidCanopy;transform-origin:center top}
+.art [data-motion-layer=orchid-sway]{animation-name:orchidSway}
+.art [data-motion-layer=orchid-silk]{animation-name:orchidSilk}
+.art [data-motion-layer=orchid-petal]{animation-name:fall;animation-direction:normal;animation-timing-function:linear}
+@keyframes lotusSway{from{translate:-5px 6px;rotate:-2deg}to{translate:6px -5px;rotate:2deg}}
+@keyframes lotusHalo{to{rotate:360deg}}
+@keyframes lotusRipple{from{translate:-14px -2px;opacity:.42}to{translate:16px 5px;opacity:.72}}
+@keyframes firefly{from{translate:-14px 9px;opacity:.2;scale:.68}to{translate:19px -19px;opacity:.95;scale:1.14}}
+@keyframes orchidCanopy{from{rotate:-1.5deg;translate:-3px 1px}to{rotate:1.1deg;translate:4px 5px}}
+@keyframes orchidSway{from{rotate:-4deg}to{rotate:5deg}}
+@keyframes orchidSilk{from{translate:-18px 4px;scale:1 .96}to{translate:21px -3px;scale:1 1.04}}
