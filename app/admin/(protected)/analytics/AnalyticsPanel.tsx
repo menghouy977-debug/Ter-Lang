@@ -10,7 +10,9 @@ const card="rounded-2xl border border-[#d8b576]/15 bg-[#19141d] p-4 sm:p-6";
 export default function AnalyticsPanel() {
  const {language}=useLanguage(), en=language==="en";
  const [period,setPeriod]=useState<"7"|"30"|"0">("7");
- const [data,setData]=useState<AnalyticsSummary|null>(null);
+ const [snapshot,setSnapshot]=useState<{period:"7"|"30"|"0";data:AnalyticsSummary}|null>(null);
+ const data=snapshot?.period===period?snapshot.data:null;
+ const latestData=snapshot?.data??null;
  const [loading,setLoading]=useState(true), [saving,setSaving]=useState(false), [error,setError]=useState(false), [saveError,setSaveError]=useState(false);
  const token=useRef(0);
  const refresh=useCallback(async()=>{
@@ -19,7 +21,7 @@ export default function AnalyticsPanel() {
      const r=await fetch("/api/admin/analytics?days="+period,{cache:"no-store",signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw Error("analytics");
      const result=await r.json() as AnalyticsSummary;
-     if(id===token.current)setData(result);
+     if(id===token.current)setSnapshot({period,data:result});
    }catch{if(id===token.current)setError(true);}
    finally{if(id===token.current)setLoading(false);}
  },[period]);
@@ -31,7 +33,7 @@ export default function AnalyticsPanel() {
    try{
      const r=await fetch("/api/admin/analytics",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({enabled:!data.enabled}),signal:AbortSignal.timeout(8000)});
      if(!r.ok)throw Error("save");
-     const v=await r.json();setData(d=>d?{...d,enabled:v.enabled}:d);await refresh();
+     const v=await r.json();setSnapshot(s=>s?{...s,data:{...s.data,enabled:v.enabled}}:s);await refresh();
    }catch{setSaveError(true);}
    finally{setSaving(false);}
  };
@@ -44,15 +46,15 @@ export default function AnalyticsPanel() {
   </header>
   <div className={card+" flex flex-wrap items-center justify-between gap-4"}>
    <div><p className="text-lg font-semibold">{en?"Count anonymous visits":"រាប់ការចូលទស្សនាដោយអនាមិក"}</p><p className="mt-1 text-sm text-slate-300">{en?"Only totals and device categories are saved. No IP addresses or unique device IDs.":"រក្សាទុកតែចំនួនសរុប និងប្រភេទឧបករណ៍។ មិនរក្សាទុកអាសយដ្ឋាន IP ឬលេខសម្គាល់ឧបករណ៍។"}</p></div>
-   <button role="switch" aria-checked={data?.enabled??false} aria-label={en?"Count anonymous visits":"រាប់ការចូលទស្សនាដោយអនាមិក"} type="button" disabled={!data||loading||saving||error} onClick={()=>void toggle()} className={`min-h-11 min-w-28 rounded-full border px-4 font-semibold disabled:opacity-50 ${data?.enabled?"border-emerald-300/40 bg-emerald-300/15 text-emerald-200":"border-white/20 bg-white/5 text-slate-300"}`} data-analytics-toggle>{saving?(en?"Saving…":"កំពុងរក្សាទុក…"):data?.enabled?(en?"On":"បើក"):(en?"Off":"បិទ")}</button>
+   <button role="switch" aria-checked={latestData?.enabled??false} aria-label={en?"Count anonymous visits":"រាប់ការចូលទស្សនាដោយអនាមិក"} type="button" disabled={!data||loading||saving||error} onClick={()=>void toggle()} className={`min-h-11 min-w-28 rounded-full border px-4 font-semibold disabled:opacity-50 ${latestData?.enabled?"border-emerald-300/40 bg-emerald-300/15 text-emerald-200":"border-white/20 bg-white/5 text-slate-300"}`} data-analytics-toggle>{saving?(en?"Saving…":"កំពុងរក្សាទុក…"):!latestData?(loading?(en?"Checking…":"កំពុងពិនិត្យ…"):(en?"Unavailable":"មិនអាចប្រើបាន")):latestData.enabled?(en?"On":"បើក"):(en?"Off":"បិទ")}</button>
   </div>
   {saveError&&<p role="alert" className="text-sm text-rose-200">{en?"Setting could not be saved. Try again.":"មិនអាចរក្សាទុកការកំណត់បានទេ។ សូមសាកល្បងម្តងទៀត។"}</p>}
-  {error&&<div role="alert" className={card+" text-amber-100"}>{en?"Analytics could not load. Check the database setup or try Refresh.":"មិនអាចផ្ទុកស្ថិតិបានទេ។ សូមពិនិត្យមូលដ្ឋានទិន្នន័យ ឬផ្ទុកឡើងវិញ។"}</div>}
+   <div className="flex flex-wrap gap-2" role="group" aria-label={en?"Date range":"រយៈពេល"}>
+    {([["7","7 days","៧ ថ្ងៃ"],["30","30 days","៣០ ថ្ងៃ"],["0","All time","គ្រប់ពេល"]] as const).map(([value,enName,kmName])=><button type="button" key={value} aria-pressed={period===value} onClick={()=>{if(value!==period){invalidate();setLoading(true);setError(false);setPeriod(value);}}} disabled={saving} className={`min-h-11 rounded-full border px-4 text-sm ${period===value?"border-[#d8b576]/40 bg-[#d8b576]/15 text-[#f4d9aa]":"border-white/10 text-slate-300"}`} data-analytics-period={value}>{en?enName:kmName}</button>)}
+   </div>
+  {error&&<div role="alert" className={card+" text-amber-100"}>{data?(en?"Refresh failed. Showing the last loaded statistics for this date range. Try Refresh again.":"មិនអាចធ្វើបច្ចុប្បន្នភាពបានទេ។ កំពុងបង្ហាញស្ថិតិចុងក្រោយសម្រាប់ចន្លោះកាលបរិច្ឆេទនេះ។ សូមចុចធ្វើបច្ចុប្បន្នភាពម្តងទៀត។"):(en?"Could not load this date range. Try Refresh again.":"មិនអាចផ្ទុកស្ថិតិសម្រាប់ចន្លោះកាលបរិច្ឆេទនេះបានទេ។ សូមចុចធ្វើបច្ចុប្បន្នភាពម្តងទៀត។")}</div>}
   {!data&&!error&&<div className={card} role="status">{en?"Loading statistics…":"កំពុងផ្ទុកស្ថិតិ…"}</div>}
   {data&&<>
-   <div className="flex flex-wrap gap-2" role="group" aria-label={en?"Date range":"រយៈពេល"}>
-    {([["7","7 days","៧ ថ្ងៃ"],["30","30 days","៣០ ថ្ងៃ"],["0","All time","គ្រប់ពេល"]] as const).map(([value,enName,kmName])=><button type="button" key={value} aria-pressed={period===value} onClick={()=>setPeriod(value)} disabled={saving} className={`min-h-11 rounded-full border px-4 text-sm ${period===value?"border-[#d8b576]/40 bg-[#d8b576]/15 text-[#f4d9aa]":"border-white/10 text-slate-300"}`} data-analytics-period={value}>{en?enName:kmName}</button>)}
-   </div>
    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4" aria-busy={loading}>
     {([["visits",en?"Visits":"ការចូលទស្សនា",data.visits],["views",en?"Page views":"ការមើលទំព័រ",data.pageViews],["today-visits",en?"Today's visits":"ការចូលទស្សនាថ្ងៃនេះ",data.todayVisits],["today-views",en?"Today's page views":"ការមើលទំព័រថ្ងៃនេះ",data.todayViews]] as const).map(([key,label,value])=><div className={card} key={key}><p className="text-xs text-slate-300 sm:text-sm">{label}</p><p className="mt-2 text-2xl font-bold tabular-nums text-[#f4d9aa] sm:text-4xl" data-analytics-count={key}>{fmt(value)}</p></div>)}
    </div>
