@@ -216,7 +216,7 @@ export default function AboutUsPage() {
               <span aria-hidden="true">↗</span>
             </a>
           </div>
-          <div className="relative mt-7 aspect-[4/3] min-h-64 overflow-hidden rounded-3xl border border-white/10 bg-[#11141b] shadow-2xl shadow-black/20 sm:aspect-video">
+          <div className="relative mt-7 w-full min-w-0 max-w-full aspect-[4/3] min-h-64 overflow-hidden rounded-3xl border border-white/10 bg-[#11141b] shadow-2xl shadow-black/20 sm:aspect-video">
             <iframe
               allowFullScreen
               className="absolute inset-0 h-full w-full border-0"
