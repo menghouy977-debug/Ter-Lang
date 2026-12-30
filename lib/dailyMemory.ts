@@ -14,6 +14,13 @@ export function cambodiaMemoryDay(now = new Date()): string {
   const get = (type: string) => pieces.find(p => p.type === type)?.value ?? "";
   return [get("year"), get("month"), get("day")].join("-");
 }
+/** Cambodia's current civil timezone is UTC+07:00, without daylight saving. */
+export function millisecondsUntilCambodiaMidnight(now = new Date()): number {
+  const dayMs = 86_400_000;
+  const localMs = now.getTime() + 7 * 3_600_000;
+  return dayMs - ((localMs % dayMs + dayMs) % dayMs);
+}
+
 export function isMemoryDate(date: unknown): date is string {
   if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return false;
   const parsed = new Date(date + "T00:00:00Z");

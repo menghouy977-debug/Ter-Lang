@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { cambodiaMemoryDay, isMemoryDate, selectDailyMemory } from "../../lib/dailyMemory";
+import { isMemoryDate, selectDailyMemory } from "../../lib/dailyMemory";
+import { watchCambodiaDay } from "./watchCambodiaDay";
 import { loadDailyMemoryLedger, type DailyMemoryLedger } from "./dailyMemoryFeed";
 import { useStory } from "./StoryProvider";
 import { useLanguage } from "./LanguageContext";
@@ -46,11 +47,7 @@ export default function DailyMemory() {
 
   useEffect(() => {
     if (!near) return;
-    const update = () => setDay(cambodiaMemoryDay());
-    update();
-    const timer = window.setInterval(() => { if (!document.hidden) update(); }, 60_000);
-    document.addEventListener("visibilitychange", update);
-    return () => { window.clearInterval(timer); document.removeEventListener("visibilitychange", update); };
+    return watchCambodiaDay(setDay);
   }, [near]);
 
   useEffect(() => {

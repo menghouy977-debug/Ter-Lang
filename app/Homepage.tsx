@@ -13,6 +13,7 @@ import DailyMemory from "./components/DailyMemory";
 import WelcomeExperience from "./components/WelcomeExperience";
 import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
 import { relationshipDuration } from "../lib/relationshipClock";
+import { watchCambodiaDay } from "./components/watchCambodiaDay";
 
 export default function Homepage({ previewDay }: { previewDay?: string }) {
   const { language } = useLanguage();
@@ -26,10 +27,7 @@ export default function Homepage({ previewDay }: { previewDay?: string }) {
     return () => window.clearTimeout(timeout);
   }, [previewDay]);
   useEffect(() => {
-    const updateCounter = () => setDaysTogether(relationshipDuration(RELATIONSHIP_START_DATE).totalDays);
-    updateCounter();
-    const timer = window.setInterval(updateCounter, 1000);
-    return () => window.clearInterval(timer);
+    return watchCambodiaDay(() => setDaysTogether(relationshipDuration(RELATIONSHIP_START_DATE).totalDays));
   }, []);
 
   return (

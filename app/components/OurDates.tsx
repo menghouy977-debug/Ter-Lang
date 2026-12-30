@@ -7,7 +7,7 @@ import { useStory } from "./StoryProvider";
 import { nextDate, celebrationDate } from "../../lib/celebrationDates";
 import Celebration from "./Celebration";
 import { RELATIONSHIP_START_DATE, formatStoryDate } from "../data/story";
-import { cambodiaMemoryDay } from "../../lib/dailyMemory";
+import { watchCambodiaDay } from "./watchCambodiaDay";
 import { memoryGalleryHref } from "../../lib/photos/destinations";
 import type { PublicMemoryPhoto } from "./usePublicMemoryPhotos";
 
@@ -24,9 +24,7 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
   const memory = memories[index];
   useEffect(() => {
     if (previewDay) return;
-    const update = () => setToday(cambodiaMemoryDay());
-    update();
-    const timer = setInterval(update, 1000);
+    const stopWatching = watchCambodiaDay(setToday);
     const ready = (e: Event) => {
       e.preventDefault();
       setInstall(e as InstallEvent);
@@ -35,7 +33,7 @@ export default function OurDates({ previewDay }: { previewDay?: string }) {
     if (process.env.NODE_ENV === "production" && "serviceWorker" in navigator)
       navigator.serviceWorker.register("/sw.js").catch(() => {});
     return () => {
-      clearInterval(timer);
+      stopWatching();
       window.removeEventListener("beforeinstallprompt", ready);
     };
   }, [previewDay]);
