@@ -1357,3 +1357,14 @@ html[data-weekday-theme="weekday-wednesday"] .story-hero .story-frame::before{bo
 }
 
 @media(max-width:759px){html[data-weekday-theme] .story-hero{padding-top:12rem}}
+
+/* Scrolling should be native and responsive even with rich decorative art. */
+html[data-scroll-active] :is([data-weekday-scene],[data-weekday-scene] *,[data-stage-art],[data-stage-art] *, .story-dust i,.discover-link span) {animation-play-state:paused!important}
+html[data-scroll-active] .story-dust {visibility:hidden}
+html[data-scroll-active] .story-hero .story-frame::before {animation-play-state:paused!important}
+html[data-weekday-theme]:has([data-weekday-scene]) .story-dust{display:none}
+@media(max-width:759px){
+  html .site-header{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background-color:var(--paper)!important}
+  .story-hero .story-frame figcaption{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:linear-gradient(110deg,#21161ff2,#21161eeb)}
+  .story-dust i:nth-child(n+9){display:none}
+}

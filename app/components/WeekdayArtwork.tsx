@@ -85,7 +85,7 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <g data-motion-layer="bokeh">{seq(28).map(i=><circle key={i} cx={variation(i,2)*1440} cy={variation(i,5)*900} r={8+variation(i,4)*80} fill={url("sun")} opacity={.18+variation(i,6)*.35}/>)}</g>
       <path d="M0 900V680Q125 560 240 700T530 760T860 710T1200 690L1440 575V900Z" fill={c} opacity=".5"/>
       {branch(0)}{branch(1)}
-      {seq(14).map(i=><g key={i} transform={"translate("+(variation(i,9)*1440)+" "+(40+variation(i,12)*800)+")"}><g data-motion-layer="fall" style={phase(i,12)}><path d="M0-17C18-24 26-7 11 8Q0 24-11 9Q-26-7 0-17Z" fill={url("petal")} stroke={a} strokeWidth=".8"/><path d="M0-14Q-2-1 2 10" stroke={c} strokeWidth=".8" fill="none"/></g></g>)}
+      {seq(14).map(i=><g key={i} transform={"translate("+(variation(i,9)*1440)+" "+(40+variation(i,12)*800)+")"}><g data-motion-layer="fall" data-motion-detail={i%2?"extra":"key"} style={phase(i,12)}><path d="M0-17C18-24 26-7 11 8Q0 24-11 9Q-26-7 0-17Z" fill={url("petal")} stroke={a} strokeWidth=".8"/><path d="M0-14Q-2-1 2 10" stroke={c} strokeWidth=".8" fill="none"/></g></g>)}
       <g data-motion-layer="butterfly" style={phase(2,10)} transform="translate(720 236)"><g fill={url("petal")} stroke={a} strokeWidth="1.5"><path data-motion-layer="flutter" data-wing="left" d="M0 0C-46-58-88-10-46 20Q-18 46 0 0Z"/><path data-motion-layer="flutter" data-wing="right" d="M0 0C46-58 88-10 46 20Q18 46 0 0Z"/></g><path stroke={d} strokeWidth="3" d="M0-9V14"/></g>
     </>}
     {kind==="aurora" && <>
@@ -103,14 +103,14 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       {cloud(380,320,1.05,1)}{cloud(1050,440,1.4,2)}
       {mountain(c,748,.5)}
       <path d="M0 760Q220 655 450 815T935 761T1440 695V900H0Z" fill={d} opacity=".9"/>
-      {seq(7).map(i=>{const x=105+i*205,y=45+(i%3)*50;return <g key={i} transform={"translate("+x+" "+y+")"}><g data-motion-layer="lantern" style={phase(i,7)}><path d="M0-70V8" stroke="#d9c1f3" strokeWidth="1.2"/><ellipse cy="68" rx="43" ry="50" fill={url("sun")} opacity=".6"/><path d="M-24 28Q0 8 24 28L16 82Q0 92-16 82Z" fill={url("gold")} opacity=".9"/><path d="M-17 35L-10 78M0 31V82M17 35L10 78" stroke="#644b71" strokeWidth="1.6"/><path d="M-27 29H27M-19 83H19M0 85V103" stroke={a} strokeWidth="2" fill="none"/><path d="M-4 103L0 117L4 103Z" fill="#dfb98a"/></g></g>})}
+      {seq(7).map(i=>{const x=105+i*205,y=45+(i%3)*50;return <g key={i} transform={"translate("+x+" "+y+")"}><g data-motion-layer="lantern" data-motion-detail={i%2?"extra":"key"} style={phase(i,7)}><path d="M0-70V8" stroke="#d9c1f3" strokeWidth="1.2"/><ellipse cy="68" rx="43" ry="50" fill={url("sun")} opacity=".6"/><path d="M-24 28Q0 8 24 28L16 82Q0 92-16 82Z" fill={url("gold")} opacity=".9"/><path d="M-17 35L-10 78M0 31V82M17 35L10 78" stroke="#644b71" strokeWidth="1.6"/><path d="M-27 29H27M-19 83H19M0 85V103" stroke={a} strokeWidth="2" fill="none"/><path d="M-4 103L0 117L4 103Z" fill="#dfb98a"/></g></g>})}
     </>}
     {kind==="cosmos" && <>
       {stars}
       <g data-motion-layer="nebula" transform="translate(810 400)"><ellipse rx="610" ry="260" fill={url("sun")} opacity=".24" transform="rotate(-26)"/>{seq(20).map(i=><ellipse key={i} rx={110+i*25} ry={42+i*8} transform={"rotate("+(-40+i*2.2)+")"} stroke={i%3===0?a:c} strokeWidth={i%3===0?2:.65} opacity={.09+i*.012} fill="none"/>)}</g>
       <g data-mobile-anchor="planet" transform="translate(1080 235)"><g data-motion-layer="planet" style={phase(1,13)}><circle r="114" fill={url("planet")}/><path d="M-108-16Q-15 25 106-18M-91 51Q0 68 92 40" fill="none" stroke={a} strokeWidth="7" opacity=".25"/><ellipse rx="193" ry="42" transform="rotate(-26)" fill="none" stroke={url("gold")} strokeWidth="11"/><ellipse rx="212" ry="54" transform="rotate(-26)" fill="none" stroke={a} strokeWidth="1.5" opacity=".55"/></g></g>
       <g transform="translate(320 250)"><g data-motion-layer="satellite" style={phase(2,17)}><circle r="35" fill={url("planet")}/><circle r="60" fill={url("sun")} opacity=".22"/></g></g>
-      {seq(5).map(i=><g key={i} transform={"translate("+(variation(i,5)*1390)+" "+(50+variation(i,3)*510)+")"}><g data-motion-layer="meteor" style={phase(i,10)}><path d="M-180 80L0 0" stroke={a} strokeWidth="2" opacity=".65"/><circle r="3.5" fill="#fff"/></g></g>)}
+      {seq(5).map(i=><g key={i} transform={"translate("+(variation(i,5)*1390)+" "+(50+variation(i,3)*510)+")"}><g data-motion-layer="meteor" data-motion-detail={i%3?"extra":"key"} style={phase(i,10)}><path d="M-180 80L0 0" stroke={a} strokeWidth="2" opacity=".65"/><circle r="3.5" fill="#fff"/></g></g>)}
       <path d="M0 850Q720 650 1440 850V900H0Z" fill={d} opacity=".7"/>
     </>}
     {kind==="sunset" && <>
@@ -118,7 +118,7 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       {cloud(340,195,1.15,0)}{cloud(1160,198,.8,2)}
       <path d="M0 575Q300 560 690 578T1440 572V900H0Z" fill={url("water")}/>
       <ellipse data-motion-layer="reflection" cx="1010" cy="690" rx="225" ry="120" fill={url("sun")} opacity=".7"/>
-      {seq(11).map(i=><g key={i} data-motion-layer={i%2?"wave":"wave2"} style={phase(i,9)}><path d={"M-100 "+(598+i*29)+"Q70 "+(576+i*29)+" 260 "+(598+i*29)+"T680 "+(598+i*29)+"T1100 "+(598+i*29)+"T1540 "+(598+i*29)} stroke={i%2?a:b} strokeWidth={i%3===0?3:1.5} fill="none" opacity={.28+i*.03}/></g>)}
+      {seq(11).map(i=><g key={i} data-motion-layer={i%2?"wave":"wave2"} data-motion-detail={i%3?"extra":"key"} style={phase(i,9)}><path d={"M-100 "+(598+i*29)+"Q70 "+(576+i*29)+" 260 "+(598+i*29)+"T680 "+(598+i*29)+"T1100 "+(598+i*29)+"T1540 "+(598+i*29)} stroke={i%2?a:b} strokeWidth={i%3===0?3:1.5} fill="none" opacity={.28+i*.03}/></g>)}
       <g data-motion-layer="sail" style={phase(1,15)} transform="translate(720 585)"><path d="M-60 22Q0 50 67 22Z" fill={d}/><path d="M0-68V22" stroke={a} strokeWidth="2"/><path d="M-4-64L-4 16H-50Z" fill="#fff0d9"/><path d="M4-48V16H44Z" fill={b}/></g>
       <path d="M0 827Q240 788 410 861Q680 906 920 851T1440 810V900H0Z" fill={d}/>
       {palms(113,588,1.07,1)}{palms(41,666,.76,2)}<g transform="translate(1440 0) scale(-1 1)">{palms(90,608,.94,3)}</g>
@@ -127,7 +127,7 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <g data-motion-layer="bokeh">{seq(25).map(i=><circle key={i} cx={variation(i,3)*1440} cy={variation(i,8)*900} r={12+variation(i,5)*78} fill={url("sun")} opacity=".35"/>)}</g>
       <g fill="none" stroke={url("gold")} opacity=".7">{seq(7).map(i=><path key={i} strokeWidth={i%2===0?1.8:.6} d={"M"+(80+i*24)+" 910V"+(370+i*10)+"Q"+(80+i*24)+" "+(70+i*22)+" 720 "+(25+i*25)+"Q"+(1360-i*24)+" "+(70+i*22)+" "+(1360-i*24)+" "+(370+i*10)+"V910"}/>)}</g>
       <g data-motion-layer="strings" style={phase(1,12)}>{seq(11).map(i=>{const x=40+i*136;return <g key={i}><path d={"M"+x+" -10Q"+(x-20)+" 135 "+x+" "+(155+(i%4)*35)} stroke={url("gold")} fill="none" opacity=".62"/>{seq(4).map(j=><circle key={j} cx={x-Math.sin(j)*9} cy={30+j*(42+(i%4)*10)} r={j===3?10:4+j*1.6} fill={url("pearl")}/>)}</g>})}</g>
-      {seq(18).map(i=><g key={i} transform={"translate("+(variation(i,6)*1440)+" "+(140+variation(i,9)*690)+")"}><g data-motion-layer="pearl" style={phase(i,11)}><circle r={6+variation(i,1)*15} fill={url("pearl")} stroke="#fff7db" strokeWidth=".6"/><path d="M0-13V13M-13 0H13" stroke="#fff2cf" strokeWidth=".85" opacity=".5"/></g></g>)}
+      {seq(18).map(i=><g key={i} transform={"translate("+(variation(i,6)*1440)+" "+(140+variation(i,9)*690)+")"}><g data-motion-layer="pearl" data-motion-detail={i%3?"extra":"key"} style={phase(i,11)}><circle r={6+variation(i,1)*15} fill={url("pearl")} stroke="#fff7db" strokeWidth=".6"/><path d="M0-13V13M-13 0H13" stroke="#fff2cf" strokeWidth=".85" opacity=".5"/></g></g>)}
       <g opacity=".65" stroke={url("gold")} fill="none">{seq(4).map(i=><path key={i} d={"M0 "+(805+i*20)+"Q260 "+(690+i*35)+" 460 "+(840+i*15)+"T960 "+(835+i*18)+"T1440 "+(755+i*24)} strokeWidth="2"/>)}</g>
     </>}
   </svg>;

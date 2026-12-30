@@ -11,6 +11,25 @@ export default function Experience({ children }: { children: ReactNode }) {
   const en = useLanguage().language === "en";
   const [settings, set] = useState(defaults),
     [closed, dismiss] = useState(false);
+  // Never run decorative loops over a finger scroll. A passive listener marks only
+  // the beginning/end of a scroll gesture; the animation state does not rerender React.
+  useEffect(() => {
+    if (admin) return;
+    const root = document.documentElement;
+    let idle = 0;
+    const resume = () => { root.removeAttribute("data-scroll-active"); idle = 0; };
+    const scrolling = () => {
+      if (!root.hasAttribute("data-scroll-active")) root.setAttribute("data-scroll-active", "");
+      window.clearTimeout(idle);
+      idle = window.setTimeout(resume, 160);
+    };
+    window.addEventListener("scroll", scrolling, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", scrolling);
+      window.clearTimeout(idle);
+      resume();
+    };
+  }, [admin]);
   useEffect(() => {
     if (admin) return;
     const controller = new AbortController();

@@ -30,7 +30,7 @@ export default function WeekdayScene({theme, preview = false}: {theme: WeekdayTh
     const elem=ref.current;
     const observerClass=elem?.ownerDocument.defaultView?.IntersectionObserver;
     if (!elem || !observerClass) return;
-    const observer=new observerClass(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"120px"});
+    const observer=new observerClass(([entry])=>setVisible(entry.isIntersecting),{rootMargin:"0px",threshold:.04});
     observer.observe(elem);
     return ()=>observer.disconnect();
   },[]);

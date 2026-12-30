@@ -34,7 +34,7 @@ export default function SiteHeader({preview=false}:{preview?:boolean}) {
           document.getElementById("menu-trigger")?.focus();
         }
       }}
-      className="site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d12]/85 backdrop-blur-xl">
+      className="site-header fixed inset-x-0 top-0 z-50 border-b border-white/10 bg-[#0b0d12]/85 md:backdrop-blur-xl">
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
         <Link href="/" onClick={() => setMenuOpen(false)} className="story-brand group flex items-center gap-3">
           <span className="grid h-10 w-10 place-items-center rounded-full border border-[#d8a7b1]/35 bg-gradient-to-br from-rose-200/15 to-amber-100/10 font-serif text-xl text-[#f3cbd1]">

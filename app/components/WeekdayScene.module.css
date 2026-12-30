@@ -22,3 +22,10 @@
 
 @media(prefers-reduced-motion:no-preference){.scene:not([data-motion=still]){animation:scene-reveal .9s cubic-bezier(.2,.7,.3,1) both}}
 @keyframes scene-reveal{from{opacity:.25;scale:1.025}to{opacity:1;scale:1}}
+
+.scene{contain:paint}
+@media(max-width:759px){
+ .scene .particles i:nth-child(n+9){display:none}
+ .scene[data-motion=full] .particles i:nth-child(-n+12):nth-child(odd){display:block}
+}
+@media(max-width:759px){.scene{transform:translateZ(0)}}

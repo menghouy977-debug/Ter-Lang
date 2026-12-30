@@ -10,7 +10,7 @@ export default function LanguageSwitcher() {
 
   return (
     <div
-      className="language-switcher fixed bottom-4 right-4 z-[100] flex rounded-full border border-[#d4af37]/30 bg-[#11141b]/95 p-1 shadow-2xl backdrop-blur-xl"
+      className="language-switcher fixed bottom-4 right-4 z-[100] flex rounded-full border border-[#d4af37]/30 bg-[#11141b]/95 p-1 shadow-2xl md:backdrop-blur-xl"
       role="group"
       aria-label={language === "en" ? "Language selector" : "ជ្រើសរើសភាសា"}
     >

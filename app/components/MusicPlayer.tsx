@@ -578,10 +578,18 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
 
     avoidPageContent();
     const transitionTimer = window.setTimeout(avoidPageContent, 560);
-    window.addEventListener("scroll", avoidPageContent, { passive: true });
+    let settle = 0;
+    const afterScroll = () => {
+      window.clearTimeout(settle);
+      settle = window.setTimeout(avoidPageContent, 160);
+    };
+    // Finding a safe open-player position measures many page elements.
+    // Do it after the gesture, rather than forcing layout on every scroll frame.
+    window.addEventListener("scroll", afterScroll, { passive: true });
     return () => {
       window.clearTimeout(transitionTimer);
-      window.removeEventListener("scroll", avoidPageContent);
+      window.clearTimeout(settle);
+      window.removeEventListener("scroll", afterScroll);
       if (frame) window.cancelAnimationFrame(frame);
     };
   }, [applyPosition, mode, pathname, preferencesLoaded]);
@@ -823,7 +831,7 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
 
       {mode === "mini" ? (
         <section
-          className="music-player-panel relative rounded-full border border-[#d8a7b1]/35 bg-[#11141b]/95 p-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl"
+          className="music-player-panel relative rounded-full border border-[#d8a7b1]/35 bg-[#11141b]/95 p-1.5 shadow-2xl shadow-black/40 md:backdrop-blur-xl"
           aria-label={isEnglish ? "Romantic music player" : "កម្មវិធីចាក់តន្ត្រីស្នេហា"}
         >
           <button
@@ -854,7 +862,7 @@ try{saved=readPreferences(playlist.length);last=Number(localStorage.getItem(PREF
         </section>
       ) : (
         <section
-          className="music-player-panel flex flex-col overflow-hidden rounded-2xl border border-[#d8a7b1]/25 bg-[#11141b]/95 text-[#f8f5f0] shadow-2xl shadow-black/40 backdrop-blur-xl"
+          className="music-player-panel flex flex-col overflow-hidden rounded-2xl border border-[#d8a7b1]/25 bg-[#11141b]/95 text-[#f8f5f0] shadow-2xl shadow-black/40 md:backdrop-blur-xl"
           style={
             mode === "full"
               ? {
