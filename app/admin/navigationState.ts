@@ -13,7 +13,7 @@ export function pushAdminHash(hash: string) {
   window.dispatchEvent(new HashChangeEvent("hashchange"));
 }
 
-export const editorSections = ["editor-sections", "editor-profile", "website-features", "visitor-copy", "editor-story", "editor-portrait", "editor-dates", "editor-layout"] as const;
+export const editorSections = ["editor-sections", "editor-profile", "website-features", "visitor-copy", "editor-story", "editor-portrait", "editor-dates", "editor-layout", "editor-themes"] as const;
 export type EditorSection = typeof editorSections[number];
 export function editorSectionFromHash(hash: string): EditorSection | null {
   const section = hash.replace(/^#/, "");

@@ -51,6 +51,7 @@ export default function Editor({
   const en = language === "en";
   const t = (a: string, b: string) => (en ? a : b);
   const [preview, setPreview] = useState(false);
+  const [themesExpanded, setThemesExpanded] = useState(false);
   const [lang, setLang] = useState(language);
   const [profile, setProfile] = useState({ name, avatar });
   const [draft, setDraft] = useState(original);
@@ -91,6 +92,7 @@ export default function Editor({
     };
   }, [loaded]);
   const shortcuts: { id: EditorSection; en: string; km: string }[] = [
+    { id: "editor-themes", en: "Themes & animation", km: "រូបរាង និងចលនា" },
     { id: "website-features", en: "Website features", km: "មុខងារគេហទំព័រ" },
     { id: "visitor-copy", en: "Wording & owner credit", km: "អត្ថបទ និងសិទ្ធិម្ចាស់" },
     { id: "editor-story", en: "Story & names", km: "រឿងរ៉ាវ និងឈ្មោះ" },
@@ -188,7 +190,7 @@ export default function Editor({
         {loaded && (
           <>
             <div data-editor-action-bar className="editor-action-bar sticky top-0 sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
-              <span role="status" className="editor-action-status mr-auto text-xs text-slate-300">{message || t("Publish wording, story, layout, dates and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
+              <span role="status" className="editor-action-status mr-auto text-xs text-slate-300">{message || t("Publish story, wording, themes, dates, layout and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
               <a href="#editor-sections" onClick={event=>{if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0)return;event.preventDefault();pushAdminHash("#editor-sections");}} className="rounded-full border border-white/15 px-3 py-2 text-xs text-slate-200 hover:border-[#d8b576]/40">{t("↑ Sections","↑ ផ្នែកកែសម្រួល")}</a>
               <button disabled={busy} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
               <button
@@ -296,13 +298,17 @@ export default function Editor({
               lock={setBusy}
             />
             </div></details>
+            <details id="editor-themes" className="editor-public-section scroll-mt-40 sm:scroll-mt-64 rounded-xl border border-[#d8b576]/30 p-4" onToggle={event=>setThemesExpanded(event.currentTarget.open)}><summary className="cursor-pointer font-semibold text-[#f4d9aa]">{t("5. Themes & animation","៥. រូបរាង និងចលនា")}</summary>
             <DecorPreview
+              expanded={themesExpanded}
+              show={()=>setPreview(true)}
               open={preview}
               close={() => setPreview(false)}
               lang={lang}
               draft={draft}
-              update={(decor) => setDraft({ ...draft, decor })}
+              update={(decor) => setDraft(previous => ({ ...previous, decor }))}
             />
+            </details>
           </>
         )}
         {!loaded && message && <button type="button" className="admin-feature-secondary" onClick={() => { setMessage(""); retryLoad(n => n + 1); }}>{t("Retry loading editor", "សាកល្បងម្តងទៀត")}</button>}
