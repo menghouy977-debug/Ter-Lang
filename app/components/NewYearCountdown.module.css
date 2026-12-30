@@ -16,7 +16,7 @@
 .kicker{font-size:clamp(.68rem,1.45vw,.83rem);color:#f2cc99;letter-spacing:.14em;font-weight:700;text-transform:uppercase;margin-bottom:.85rem}
 .kicker span{font-size:1.1rem;margin-right:.4rem;color:#ffd98f}
 .copy h2{font-family:var(--font-serif,Georgia,serif);font-size:clamp(1.75rem,4.3vw,3.5rem);line-height:1.14;font-weight:400;overflow-wrap:anywhere;color:#fff3dc}
-.description{margin-top:1rem;color:#eddddb;font-size:clamp(.9rem,1.4vw,1.06rem);line-height:1.65;max-width:34rem}
+.description{margin-top:1rem;color:#eddddb;font-size:clamp(.9rem,1.4vw,1.06rem);line-height:1.65;max-width:34rem;overflow-wrap:anywhere;white-space:pre-line}
 .link{display:inline-flex;align-items:center;gap:.9rem;margin-top:1.35rem;min-height:44px;padding:.55rem 1.05rem;border:1px solid #e8c08d70;border-radius:999px;font-size:.84rem;color:#ffe4b5;transition:background .2s,border-color .2s}
 .link:hover,.link:focus-visible{background:#dbb57821;border-color:#f4d6a7;outline-offset:4px}
 .clock{text-align:center}
@@ -31,3 +31,14 @@
 @keyframes sweep{0%,22%{transform:translateX(-50%);opacity:0}55%{opacity:1}85%,100%{transform:translateX(48%);opacity:0}}
 @media(max-width:759px){.card{grid-template-columns:1fr;gap:1.2rem;padding:1.35rem}.copy{text-align:center}.description{margin-inline:auto}.year{font-size:clamp(3rem,12vw,4.5rem)}.clock{padding-top:.8rem;border-top:1px solid #f8d49f28}.number strong{font-size:clamp(1.4rem,7vw,2.2rem)}.orbit{width:64%;top:-24%}}
 @media(prefers-reduced-motion:reduce){.decoration i,.shimmer{animation:none}.shimmer{display:none}.link{transition:none}}
+
+.preview {max-width:32rem;margin:.55rem auto 0;width:100%;min-width:0}
+.preview .card {display:grid;grid-template-columns:1fr;gap:.75rem;padding:1rem;text-align:center;border-radius:1rem;box-shadow:none}
+.preview .copy h2 {font-size:clamp(1.4rem,3vw,2rem)}
+.preview .description {margin:.6rem auto 0;font-size:.9rem}
+.preview .kicker {margin-bottom:.4rem;font-size:.7rem}
+.preview .clock {border-top:1px solid #f8d49f28;padding-top:.75rem}
+.preview .year {font-size:clamp(2.6rem,5vw,3.5rem)}
+.preview .wish {margin-top:.45rem;font-size:1rem}
+.preview .decoration i,.preview .shimmer {animation:none}
+.preview .shimmer {display:none}

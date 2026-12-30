@@ -3,6 +3,32 @@ import { useEffect, useState, type ReactNode } from "react";
 import type { GalleryLayout, WebsiteFeatures } from "../../../../lib/site";
 import { eligibleDailyMemories, type DailyPhoto, type DailyAlbum } from "../../../../lib/dailyMemory";
 import { loadDailyMemoryLedger } from "../../../components/dailyMemoryFeed";
+import { NewYearCard } from "../../../components/NewYearCountdown";
+import { newYearMoment } from "../../../../lib/newYearCountdown";
+
+function NewYearGreetingEditor({value,update,en,busy}: {value:WebsiteFeatures;update:(next:WebsiteFeatures)=>void;en:boolean;busy:boolean}) {
+  const [language,setLanguage]=useState<"en"|"km"|null>(null);
+  const [year,setYear]=useState(0);
+  const t=(a:string,b:string)=>en?a:b;
+
+  return <details className="admin-feature-select" data-new-year-greeting-editor>
+    <summary className="cursor-pointer text-sm font-semibold text-[#f4d9aa]">{t("Personal New Year message","សារជូនពរឆ្នាំថ្មីផ្ទាល់ខ្លួន")}</summary>
+    <div className="mt-3 grid gap-3 min-w-0">
+      <p className="text-xs text-slate-400">{t("Write your own Jan 1 greeting. Leave either language empty for the original message. Saving publishes the wording; the card displays it on January 1.","សរសេរសារជូនពរផ្ទាល់ខ្លួនសម្រាប់ថ្ងៃទី ១ ខែមករា។ ទុកភាសាណាមួយឱ្យនៅទទេដើម្បីប្រើសារដើម។ ការរក្សាទុកនឹងផ្សព្វផ្សាយអត្ថបទ ហើយកាតនឹងបង្ហាញសារនេះនៅថ្ងៃទី ១ ខែមករា។")}</p>
+      {([["newYearGreetingEn","en","English"],["newYearGreetingKm","km","ខ្មែរ"]] as const).map(([key,lang,label])=><label key={key} className="grid gap-1 min-w-0">
+        {label}
+        <textarea data-new-year-greeting={lang} lang={lang} value={value[key]} maxLength={240} rows={3} disabled={busy} placeholder={t("Original greeting","សារជូនពរដើម")} className="w-full min-w-0 rounded-lg border border-white/20 bg-black/30 p-2 text-sm text-white" onChange={e=>update({...value,[key]:e.target.value})}/>
+        <span className="text-xs font-normal text-slate-400">{value[key].length}/240</span>
+      </label>)}
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t("Preview greeting","មើលសារជាមុន")}>
+        {(["en","km"] as const).map(lang=><button key={lang} type="button" className="admin-feature-secondary" data-new-year-preview-language={lang} aria-pressed={language===lang} onClick={()=>{const now=Date.now();setYear(newYearMoment(now)?.year ?? new Date(now+7*60*60*1000).getUTCFullYear()+1);setLanguage(lang)}}>{lang==="en"?t("Preview English","មើលភាសាអង់គ្លេស"):t("Preview Khmer","មើលភាសាខ្មែរ")}</button>)}
+        {language && <button type="button" className="admin-feature-secondary" onClick={()=>setLanguage(null)}>{t("Close preview","បិទការមើលជាមុន")}</button>}
+      </div>
+      {language && <div lang={language} className="min-w-0"><NewYearCard moment={{phase:"celebration",year}} en={language==="en"} message={language==="en"?value.newYearGreetingEn:value.newYearGreetingKm} preview/></div>}
+    </div>
+  </details>
+}
+
 
 const switches = [
   { id:"newYearCountdown", en:"New Year countdown", km:"រាប់ថយក្រោយឆ្លងឆ្នាំ", noteEn:"Show the homepage countdown on December 31 and celebration on January 1 (Cambodia time).", noteKm:"បង្ហាញការរាប់ថយក្រោយនៅទំព័រដើមថ្ងៃទី ៣១ ធ្នូ និងការអបអរឆ្នាំថ្មីថ្ងៃទី ១ មករា (ម៉ោងកម្ពុជា)។" },
@@ -50,6 +76,7 @@ export default function FeatureControls({ value, update, en, busy = false, child
                 <span aria-hidden="true">{value[item.id] ? (en?"On":"បើក") : (en?"Off":"បិទ")}</span>
               </button>
             </div>
+            {item.id === "newYearCountdown" && value.newYearCountdown && <NewYearGreetingEditor value={value} update={update} en={en} busy={busy}/>}
             {item.id === "dailyMemory" && value.dailyMemory && (
               <div className="admin-feature-select">
                 {!pickerOpen ? <>

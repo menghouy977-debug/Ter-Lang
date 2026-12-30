@@ -130,9 +130,9 @@ test("stale undo is refused and an undo creates a new restore point", async () =
 
 test("website feature defaults preserve old published content, switches and pins round-trip", () => {
   const old = {...original};delete old.features;
-  assert.deepEqual(parseContent(old).features, {galleryLayout:"choice",dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,favoritesShelf:true,memoryCalendar:true,newYearCountdown:true,dailyMemoryPhotoId:""});
+  assert.deepEqual(parseContent(old).features, {galleryLayout:"choice",dailyMemory:true,galleryShortcuts:true,photoFilmstrip:true,favoritesShelf:true,memoryCalendar:true,newYearCountdown:true,newYearGreetingEn:"",newYearGreetingKm:"",dailyMemoryPhotoId:""});
   const pinned=crypto.randomUUID();
-  const features={galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,favoritesShelf:false,memoryCalendar:false,newYearCountdown:false,dailyMemoryPhotoId:pinned};
+  const features={galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,photoFilmstrip:false,favoritesShelf:false,memoryCalendar:false,newYearCountdown:false,newYearGreetingEn:"A new journey",newYearGreetingKm:"ឆ្នាំថ្មី",dailyMemoryPhotoId:pinned};
   const content=parseContent({...original,features});
   assert.deepEqual(parseContent(publicContent(content)).features,features);
   assert.deepEqual(content.music,original.music);
@@ -163,7 +163,7 @@ test("publishing feature controls requires admin and leaves existing site conten
     "../../lib/privateData":{readFileData:async(name,fallback)=>{assert.equal(name,"published.json");return structuredClone(stored??fallback)}},
     "../../lib/site":{original,parseContent,parseWebsiteFeatures,portraits:[original.portrait]},
   });
-  const features={...original.features,galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,favoritesShelf:false,memoryCalendar:false,newYearCountdown:false,dailyMemoryPhotoId:crypto.randomUUID()};
+  const features={...original.features,galleryLayout:"compact",dailyMemory:false,galleryShortcuts:false,favoritesShelf:false,memoryCalendar:false,newYearCountdown:false,newYearGreetingEn:"A new journey",newYearGreetingKm:"ឆ្នាំថ្មី",dailyMemoryPhotoId:crypto.randomUUID()};
   const draft={...original,features};
   await assert.rejects(()=>action.publishStory(draft),/Not admin/);
   assert.equal(stored,null);
@@ -176,7 +176,7 @@ test("publishing feature controls requires admin and leaves existing site conten
   assert.deepEqual((await action.loadEditor()).features,features);
   assert.equal(await action.publishWebsiteFeatures({...features,dailyMemory:"no"}),false);
   assert.equal(await action.publishWebsiteFeatures({dailyMemory:true}),false);
-  const oldFeatures={...features};delete oldFeatures.galleryLayout;delete oldFeatures.favoritesShelf;delete oldFeatures.memoryCalendar;delete oldFeatures.newYearCountdown;assert.equal(await action.publishWebsiteFeatures(oldFeatures),true);assert.equal(stored.features.galleryLayout,"compact");assert.equal(stored.features.favoritesShelf,false);assert.equal(stored.features.memoryCalendar,false);assert.equal(stored.features.newYearCountdown,false);
+  const oldFeatures={...features};delete oldFeatures.galleryLayout;delete oldFeatures.favoritesShelf;delete oldFeatures.memoryCalendar;delete oldFeatures.newYearCountdown;delete oldFeatures.newYearGreetingEn;delete oldFeatures.newYearGreetingKm;assert.equal(await action.publishWebsiteFeatures(oldFeatures),true);assert.equal(stored.features.galleryLayout,"compact");assert.equal(stored.features.favoritesShelf,false);assert.equal(stored.features.memoryCalendar,false);assert.equal(stored.features.newYearCountdown,false);assert.equal(stored.features.newYearGreetingEn,"A new journey");assert.equal(stored.features.newYearGreetingKm,"ឆ្នាំថ្មី");
   const changedStory={...original,en:{...original.en,description:"New story text"},visitorCopy:{...defaultVisitorCopy,en:{...defaultVisitorCopy.en,gallery:"Custom gallery intro"}}};
   assert.equal(await action.publishStory(changedStory),true);
   assert.equal(stored.en.description,"New story text");
@@ -192,4 +192,11 @@ test("publishing feature controls requires admin and leaves existing site conten
   assert.equal(stored.features.memoryCalendar,true);
   assert.equal(await action.publishWebsiteFeatures({...features,memoryCalendar:"no"}),false);
   assert.equal(stored.features.memoryCalendar,true);
+});
+test("personal New Year greetings validate each language and preserve empty defaults",()=>{
+  assert.equal(parseWebsiteFeatures({}).newYearGreetingEn,"");
+  assert.equal(parseWebsiteFeatures({newYearGreetingEn:"  Our new chapter  ",newYearGreetingKm:"ឆ្នាំថ្មី"}).newYearGreetingEn,"Our new chapter");
+  assert.throws(()=>parseWebsiteFeatures({newYearGreetingEn:123}));
+  assert.throws(()=>parseWebsiteFeatures({newYearGreetingKm:"x".repeat(241)}));
+  assert.equal(parseWebsiteFeatures({newYearGreetingKm:"   "}).newYearGreetingKm,"");
 });

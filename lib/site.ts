@@ -33,6 +33,8 @@ export const defaultWebsiteFeatures = {
   galleryLayout: "choice" as GalleryLayout,
   dailyMemory: true,
   newYearCountdown: true,
+  newYearGreetingEn: "",
+  newYearGreetingKm: "",
   galleryShortcuts: true,
   photoFilmstrip: true,
   favoritesShelf: true,
@@ -50,6 +52,11 @@ export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
     if (data[key] === undefined) continue;
     if (typeof data[key] !== "boolean") throw Error("Invalid feature switch");
     result[key] = data[key];
+  }
+  for (const key of ["newYearGreetingEn", "newYearGreetingKm"] as const) {
+    if (data[key] === undefined) continue;
+    if (typeof data[key] !== "string" || data[key].length > 240) throw Error("Invalid New Year greeting");
+    result[key] = data[key].trim();
   }
   if (data.galleryLayout !== undefined) {
     if (!["choice", "choiceCompact", "spacious", "compact"].includes(data.galleryLayout)) throw Error("Invalid gallery layout");
