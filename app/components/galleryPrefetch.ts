@@ -68,14 +68,30 @@ export function prefetchAlbum(slug: string) {
 const imageRequests = new Map<string, number>();
 let activeImages = 0;
 export function prefetchPhotoDetail(src: string) {
-  if (typeof window === "undefined" || !/^\/api\/gallery\/photos\/[a-f0-9-]{36}\/image$/.test(src)) return;
+  if (typeof window === "undefined" || document.visibilityState !== "visible" || !/^\/api\/gallery\/photos\/[a-f0-9-]{36}\/image$/.test(src)) return;
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
+  if (connection?.saveData || /(^|-)2g$/.test(connection?.effectiveType ?? "")) return;
   for (const [key, until] of imageRequests) if (until <= Date.now()) imageRequests.delete(key);
   if (activeImages >= 3 || imageRequests.has(src)) return;
   const image = new window.Image();
   activeImages++;
   imageRequests.set(src, Date.now() + 60_000);
-  const release = () => { activeImages = Math.max(0, activeImages - 1); };
-  image.onload = release;
-  image.onerror = () => { imageRequests.delete(src); release(); };
+  let settled = false;
+  const release = (success: boolean) => {
+    if (settled) return;
+    settled = true;
+    clearTimeout(deadline);
+    image.onload = null;
+    image.onerror = null;
+    activeImages--;
+    if (!success) imageRequests.delete(src);
+  };
+  const deadline = setTimeout(() => {
+    release(false);
+    // Stop speculative work when it takes too long; actual viewers may still load independently.
+    image.removeAttribute("src");
+  }, 8000);
+  image.onload = () => release(true);
+  image.onerror = () => release(false);
   image.src = src + "?thumb=1&w=1600";
 }

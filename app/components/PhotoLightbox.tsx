@@ -16,18 +16,45 @@ export type LightboxPhoto = {
   previewSrc?: string;
 };
 
+type PhotoLoadState = "loading" | "ready" | "failed";
+
 function ProgressivePhoto({photo,zoom,playing}: {photo:LightboxPhoto;zoom:boolean;playing:boolean}) {
-  const [loaded,setLoaded] = useState(false);
+  const { language } = useLanguage();
+  const en = language === "en";
   const publicPhoto = /^\/api\/gallery\/photos\/[a-f0-9-]{36}\/image$/.test(photo.src);
   const detailSrc = publicPhoto && !zoom ? photo.src + "?thumb=1&w=1600" : photo.src;
   const previewSrc = publicPhoto ? (photo.previewSrc ?? photo.src + "?thumb=1") : null;
+  const [previewState, setPreviewState] = useState<PhotoLoadState>("loading");
+  const [detailState, setDetailState] = useState<PhotoLoadState>("loading");
+  const [previewRetry, setPreviewRetry] = useState(0);
+  const [detailRetry, setDetailRetry] = useState(0);
+  useEffect(() => {
+    if (!previewSrc || previewState !== "loading") return;
+    const timer = setTimeout(() => setPreviewState("failed"), 8000);
+    return () => clearTimeout(timer);
+  }, [previewSrc, previewState, previewRetry]);
+  useEffect(() => {
+    if (!publicPhoto || detailState !== "loading") return;
+    const timer = setTimeout(() => setDetailState("failed"), 8000);
+    return () => clearTimeout(timer);
+  }, [publicPhoto, detailState, detailRetry]);
+  const retry = () => {
+    const stamp = Date.now();
+    if (previewState !== "ready") { setPreviewRetry(stamp); setPreviewState("loading"); }
+    setDetailRetry(stamp); setDetailState("loading");
+  };
+  const withRetry = (src: string, stamp: number) => stamp ? src + (src.includes("?") ? "&" : "?") + "retry=" + stamp : src;
   const style = zoom ? {width:"180vw",maxWidth:"none",maxHeight:"none",height:"auto"} : undefined;
   const className = "lightbox-photo-image max-w-[calc(100vw-2rem)] rounded-lg object-contain shadow-2xl";
   const sizes = "(max-width: 768px) calc(100vw - 2rem), 80vw";
   if (!previewSrc) return <Image src={detailSrc} alt={photo.alt} width={1600} height={1200} unoptimized={photo.unoptimized} loading="eager" sizes={sizes} style={style} data-cinema={playing?"yes":undefined} className={className}/>;
-  return <div className="relative w-fit" data-cinema={playing?"yes":undefined}>
-    <Image src={previewSrc} alt={photo.alt} width={1600} height={1200} unoptimized loading="eager" sizes={sizes} style={style} className={className}/>
-    <Image src={detailSrc} alt="" aria-hidden width={1600} height={1200} unoptimized loading="eager" sizes={sizes} className={className+" absolute inset-0 h-full w-full transition-opacity duration-200"} style={{maxHeight:"none",maxWidth:"none",width:"100%",height:"100%",opacity:loaded?1:0}} onLoad={()=>setLoaded(true)} />
+  return <div className="relative w-fit" data-cinema={playing?"yes":undefined} data-lightbox-image-state={detailState}>
+    <Image key={"preview-" + previewRetry} src={withRetry(previewSrc,previewRetry)} alt={photo.alt} width={1600} height={1200} unoptimized loading="eager" sizes={sizes} style={{...style,opacity:previewState==="failed"?0:1}} className={className} onLoad={()=>setPreviewState("ready")} onError={()=>setPreviewState("failed")} data-lightbox-preview={previewState}/>
+    <Image key={"detail-" + detailRetry} src={withRetry(detailSrc,detailRetry)} alt="" aria-hidden width={1600} height={1200} unoptimized loading="eager" sizes={sizes} className={className+" absolute inset-0 h-full w-full transition-opacity duration-200"} style={{maxHeight:"none",maxWidth:"none",width:"100%",height:"100%",opacity:detailState==="ready"?1:0}} onLoad={()=>setDetailState("ready")} onError={()=>setDetailState("failed")} data-lightbox-detail={detailState}/>
+    {detailState !== "ready" && <div className={"absolute z-10 flex flex-wrap items-center justify-center gap-2 rounded-xl bg-black/75 px-3 py-2 text-center text-xs text-white " + (zoom ? "left-2 top-2 max-w-[min(85vw,340px)]" : "inset-x-2 bottom-2")}>
+      <span role="status">{detailState==="loading" ? (en?"Loading full-quality photo…":"កំពុងផ្ទុករូបថតគុណភាពខ្ពស់…") : previewState==="ready" ? (en?"Showing preview":"កំពុងបង្ហាញរូបថតជាមុន") : (en?"Photo could not load":"មិនអាចផ្ទុករូបថតបាន")}</span>
+      {detailState==="failed" && <button type="button" data-lightbox-retry onClick={retry} className="min-h-11 rounded-full border border-white/40 px-3 text-sm font-semibold hover:bg-white/10 focus-visible:outline focus-visible:outline-2">{en?"Try again":"សាកល្បងម្តងទៀត"}</button>}
+    </div>}
   </div>;
 }
 export default function PhotoLightbox({
