@@ -497,10 +497,37 @@ const BOOTSTRAP_CALENDAR = JSON.stringify(FIXED_CALENDAR).replace(
   "\\u003c",
 );
 
-export const FESTIVAL_THEME_BOOTSTRAP = `(()=>{try{const key=${JSON.stringify(
-  FESTIVAL_PREFERENCES_KEY,
-)};const calendar=${BOOTSTRAP_CALENDAR};const root=document.documentElement;const ids=${JSON.stringify(
-  DISPLAY_THEMES.map((festival) => festival.id),
-)};let p={mode:"auto",manualTheme:"original"};const raw=localStorage.getItem(key);if(raw){const v=JSON.parse(raw);if(v&&["auto","original","manual"].includes(v.mode)&&((v.manualTheme==="original")||ids.includes(v.manualTheme))){p={mode:v.mode,manualTheme:v.manualTheme}}}const parts=new Intl.DateTimeFormat("en",{timeZone:${JSON.stringify(
-  FESTIVAL_TIME_ZONE,
-)},year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());const d=parts.find(x=>x.type==="year").value+"-"+parts.find(x=>x.type==="month").value+"-"+parts.find(x=>x.type==="day").value;const md=d.slice(5);const active=p.mode==="original"?null:p.mode==="manual"?(p.manualTheme==="original"?null:p.manualTheme):(${JSON.stringify(lunarDates)}.includes(d)?"chinese-new-year":calendar.filter(x=>x.start<=md&&x.end>=md).sort((a,b)=>b.priority-a.priority)[0]?.id||null);root.dataset.festivalMode=p.mode;root.dataset.festivalTheme=active||"original"}catch{document.documentElement.dataset.festivalMode="auto";document.documentElement.dataset.festivalTheme="original"}})();`;
+export const FESTIVAL_THEME_BOOTSTRAP = `(() => {
+  const root = document.documentElement;
+  try {
+    const key = ${JSON.stringify(FESTIVAL_PREFERENCES_KEY)};
+    const calendar = ${BOOTSTRAP_CALENDAR};
+    const festivalIds = ${JSON.stringify(DISPLAY_THEMES.map(festival => festival.id))};
+    const weekdayIds = ${JSON.stringify(WEEKDAY_THEMES.map(theme => theme.id))};
+    let mode = "auto", manualTheme = "original";
+    // Storage can be unavailable or contain an old preference. That must not
+    // prevent a known recurring celebration from activating at first paint.
+    try {
+      const raw = localStorage.getItem(key);
+      const saved = raw ? JSON.parse(raw) : null;
+      if (saved && typeof saved === "object") {
+        mode = saved.mode === "manual" || saved.mode === "original" ? saved.mode : "auto";
+        manualTheme = saved.manualTheme === "original" || festivalIds.includes(saved.manualTheme) || weekdayIds.includes(saved.manualTheme) ? saved.manualTheme : "original";
+      }
+    } catch {}
+    const parts = new Intl.DateTimeFormat("en", {timeZone:${JSON.stringify(FESTIVAL_TIME_ZONE)}, year:"numeric", month:"2-digit", day:"2-digit"}).formatToParts(new Date());
+    const date = parts.find(x => x.type === "year").value + "-" + parts.find(x => x.type === "month").value + "-" + parts.find(x => x.type === "day").value;
+    const md = date.slice(5);
+    const manualWeekday = mode === "manual" && weekdayIds.includes(manualTheme);
+    const active = mode === "original" ? null : mode === "manual" ? (festivalIds.includes(manualTheme) ? manualTheme : null) : (${JSON.stringify(lunarDates)}.includes(date) ? "chinese-new-year" : calendar.filter(x => x.start <= md && x.end >= md).sort((a,b) => b.priority-a.priority)[0]?.id || null);
+    root.dataset.festivalMode = mode;
+    root.dataset.festivalTheme = active || "original";
+    const admin = location.pathname.startsWith("/admin") || location.pathname === "/preview-admin";
+    if (manualWeekday && !admin) root.dataset.weekdayTheme = manualTheme;
+    else delete root.dataset.weekdayTheme;
+  } catch {
+    root.dataset.festivalMode = "auto";
+    root.dataset.festivalTheme = "original";
+    delete root.dataset.weekdayTheme;
+  }
+})();`;

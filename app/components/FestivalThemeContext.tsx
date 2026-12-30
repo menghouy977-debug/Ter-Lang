@@ -54,10 +54,14 @@ const FestivalThemeContext = createContext<FestivalThemeContextValue | null>(
   null,
 );
 
+// Preferences still work for the current page if browser storage is blocked.
+let inMemorySnapshot = DEFAULT_SNAPSHOT;
+let useMemorySnapshot = false;
+
 function getPreferenceSnapshot() {
-  return (
-    window.localStorage.getItem(FESTIVAL_PREFERENCES_KEY) ?? DEFAULT_SNAPSHOT
-  );
+  if (useMemorySnapshot) return inMemorySnapshot;
+  try { return window.localStorage.getItem(FESTIVAL_PREFERENCES_KEY) ?? DEFAULT_SNAPSHOT; }
+  catch { return inMemorySnapshot; }
 }
 
 function getServerPreferenceSnapshot() {
@@ -105,10 +109,11 @@ function parsePreferences(value: string): FestivalPreferences {
 }
 
 function persistPreferences(preferences: FestivalPreferences) {
-  window.localStorage.setItem(
-    FESTIVAL_PREFERENCES_KEY,
-    JSON.stringify(preferences),
-  );
+  inMemorySnapshot = JSON.stringify(preferences);
+  try {
+    window.localStorage.setItem(FESTIVAL_PREFERENCES_KEY, inMemorySnapshot);
+    useMemorySnapshot = false;
+  } catch { useMemorySnapshot = true; }
   window.dispatchEvent(new Event(FESTIVAL_PREFERENCES_EVENT));
 }
 
@@ -257,9 +262,11 @@ export function FestivalThemeProvider({
   }, [currentYear]);
 
   useEffect(() => {
+    // The inline script already restored the saved preference. Wait until
+    // the client clock is initialized instead of flashing the SSR default.
+    if (now === null) return;
     const root = document.documentElement;
     root.dataset.festivalMode = preferences.mode;
-    if (preferences.mode === "auto" && now === null) return;
     root.dataset.festivalTheme = activeTheme ?? "original";
     if (activeWeekday && !admin) root.dataset.weekdayTheme = activeWeekday;
     else delete root.dataset.weekdayTheme;

@@ -265,3 +265,34 @@ test("fresh disabled or empty schedules can replace a cached event", () => {
   assert.equal(calendar.resolveFestivalEvent(day("2027-09-29"), cache.events), null);
   assert.deepEqual(calendar.readFestivalCalendarCache(JSON.stringify({ year:2027,savedAt:now,events:[] }), 2027, now).events, []);
 });
+
+function bootstrapFestival(preferences, path = "/", storageFails = false) {
+  const dataset = {};
+  class FixedDate extends Date {
+    constructor(...args) { super(...(args.length ? args : ["2027-01-01T04:00:00Z"])); }
+  }
+  new Function("document", "location", "localStorage", "Date", calendar.FESTIVAL_THEME_BOOTSTRAP)(
+    { documentElement: { dataset } },
+    { pathname: path },
+    { getItem() { if (storageFails) throw Error("Storage unavailable"); return preferences; } },
+    FixedDate,
+  );
+  return dataset;
+}
+
+test("first paint respects each saved weekday theme even on a fixed festival date", () => {
+  for (const {id} of calendar.WEEKDAY_THEMES) {
+    assert.deepEqual(bootstrapFestival(JSON.stringify({mode:"manual",manualTheme:id})), {
+      festivalMode:"manual",festivalTheme:"original",weekdayTheme:id,
+    });
+  }
+});
+
+test("first paint handles manual festival, original and unusable preferences consistently", () => {
+  assert.deepEqual(bootstrapFestival(JSON.stringify({mode:"manual",manualTheme:"christmas"})), {festivalMode:"manual",festivalTheme:"christmas"});
+  assert.deepEqual(bootstrapFestival(JSON.stringify({mode:"original",manualTheme:"weekday-friday"})), {festivalMode:"original",festivalTheme:"original"});
+  assert.deepEqual(bootstrapFestival(JSON.stringify({mode:"manual",manualTheme:"unknown"})), {festivalMode:"manual",festivalTheme:"original"});
+  for (const invalid of ["malformed", null, "{}"]) assert.deepEqual(bootstrapFestival(invalid), {festivalMode:"auto",festivalTheme:"international-new-year"});
+  assert.deepEqual(bootstrapFestival(null, "/", true), {festivalMode:"auto",festivalTheme:"international-new-year"});
+  assert.deepEqual(bootstrapFestival(JSON.stringify({mode:"manual",manualTheme:"weekday-friday"}), "/admin/editor"), {festivalMode:"manual",festivalTheme:"original"});
+});
