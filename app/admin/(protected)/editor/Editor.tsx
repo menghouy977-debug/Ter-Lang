@@ -8,7 +8,8 @@ import { useLanguage } from "../../../components/LanguageContext";
 import SiteControls from "./SiteControls";
 import FeatureSettings from "./FeatureSettings";
 import VisitorCopyEditor from "./VisitorCopyEditor";
-import { original, parseContent, portraits } from "../../../../lib/site";
+import { original, parseContent, portraits, type WebsiteFeatures } from "../../../../lib/site";
+import { changedStorySections, sameEditorValue } from "../../editorDraft";
 import { loadEditor, publishStory, saveProfile } from "../../editor-actions";
 
 function Picker({
@@ -55,6 +56,10 @@ export default function Editor({
   const [lang, setLang] = useState(language);
   const [profile, setProfile] = useState({ name, avatar });
   const [draft, setDraft] = useState(original);
+  const [savedDraft, setSavedDraft] = useState(original);
+  const [savedProfile, setSavedProfile] = useState({ name, avatar });
+  const [featureDraft, setFeatureDraft] = useState<WebsiteFeatures | null>(null);
+  const [saveFailed, setSaveFailed] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [loadAttempt, retryLoad] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -65,6 +70,8 @@ export default function Editor({
     loadEditor()
       .then((data) => {
         setDraft(data);
+        setSavedDraft(data);
+        setFeatureDraft(data.features);
         setLoaded(true);
       })
       .catch(() => setMessage("Unable to load editor. Please retry. · សូមព្យាយាមម្ដងទៀត។"));
@@ -101,6 +108,20 @@ export default function Editor({
     { id: "editor-layout", en: "Layout & music", km: "រូបរាង និងតន្ត្រី" },
     { id: "editor-profile", en: "My admin profile", km: "ប្រវត្តិរូបអ្នកគ្រប់គ្រង" },
   ];
+  const storyChanges = loaded ? changedStorySections(savedDraft, draft) : [];
+  const storyDirty = storyChanges.length > 0;
+  const featureDirty = loaded && featureDraft !== null && !sameEditorValue(draft.features, featureDraft);
+  const profileDirty = !sameEditorValue(savedProfile, profile);
+  const unsavedSections = new Set<EditorSection>(storyChanges);
+  if (featureDirty) unsavedSections.add("website-features");
+  if (profileDirty) unsavedSections.add("editor-profile");
+  const hasUnsaved = unsavedSections.size > 0;
+  useEffect(() => {
+    if (!hasUnsaved) return;
+    const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = ""; };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [hasUnsaved]);
   const fields = {
     first: t("First name", "ឈ្មោះទីមួយ"),
     second: t("Second name", "ឈ្មោះទីពីរ"),
@@ -113,12 +134,15 @@ export default function Editor({
     "មិនអាចរក្សាទុកបាន។ សូមពិនិត្យម្ដងទៀត។",
   );
   return (
-    <main className="editor mx-auto max-w-5xl space-y-6 px-4 py-8 pb-24 sm:px-8">
+    <main data-editor-unsaved={hasUnsaved} className="editor mx-auto max-w-5xl space-y-6 px-4 py-8 pb-24 sm:px-8">
       <header><h1 className="font-serif text-4xl font-semibold">{t("Website editor","កែគេហទំព័រ")}</h1><p className="mt-2 text-sm text-slate-400">{t("Open a section to edit it. Preview your changes, then publish once.","បើកផ្នែកដែលត្រូវកែ។ មើលការផ្លាស់ប្ដូរ រួចបង្ហោះ។")}</p></header>
       {loaded && <nav id="editor-sections" aria-label={t("Editor sections", "ផ្នែកកែសម្រួល")} className="scroll-mt-4 sm:scroll-mt-40 rounded-2xl border border-[#d8b576]/25 bg-[#171319] p-4">
         <h2 className="mb-3 text-sm font-semibold text-[#f4d9aa]">{t("Jump to a setting", "ចូលទៅកាន់ការកំណត់")}</h2>
+        <p data-editor-summary role="status" className={"mb-3 text-xs " + (hasUnsaved ? "text-amber-200" : "text-emerald-200")}>
+          {hasUnsaved ? t(`${unsavedSections.size} unsaved ${unsavedSections.size === 1 ? "section" : "sections"}. Features and profile save separately.`, `ផ្នែកចំនួន ${unsavedSections.size} មិនទាន់រក្សាទុក។ មុខងារ និងប្រវត្តិរូបរក្សាទុកដោយឡែក។`) : t("All sections are saved.", "ផ្នែកទាំងអស់បានរក្សាទុក។")}
+        </p>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-          {shortcuts.map(item => <a key={item.id} href={"#"+item.id} data-editor-shortcut={item.id} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); pushAdminHash("#"+item.id); }} className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-[#d8b576]/40 hover:text-[#f4d9aa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d8b576]">{t(item.en,item.km)}<span aria-hidden="true" className="text-[#d8b576]">↘</span></a>)}
+          {shortcuts.map(item => <a key={item.id} href={"#"+item.id} data-editor-shortcut={item.id} data-editor-section-dirty={unsavedSections.has(item.id)} onClick={event => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); pushAdminHash("#"+item.id); }} className="flex min-h-12 items-center justify-between gap-2 rounded-xl border border-white/10 bg-white/[0.03] px-3 py-2 text-sm font-medium text-slate-200 transition hover:border-[#d8b576]/40 hover:text-[#f4d9aa] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#d8b576]"><span className="min-w-0">{t(item.en,item.km)}{unsavedSections.has(item.id) && <span className="block text-[11px] font-semibold text-amber-200">{t("Unsaved", "មិនទាន់រក្សាទុក")}</span>}</span><span aria-hidden="true" className="shrink-0 text-[#d8b576]">↘</span></a>)}
         </div>
       </nav>}
       <details id="editor-profile" className="scroll-mt-4 sm:scroll-mt-40 rounded-2xl border border-white/10 bg-[#171319] p-3"><summary className="cursor-pointer px-3 py-2 font-semibold">{t("My Admin profile","ប្រវត្តិរូបអ្នកគ្រប់គ្រង")} · {profile.name}</summary>
@@ -129,9 +153,10 @@ export default function Editor({
           setBusy(true);
           setPersonal("");
           try {
-            if (await saveProfile(profile.name, profile.avatar))
+            if (await saveProfile(profile.name, profile.avatar)) {
+              setSavedProfile(profile);
               setPersonal(t("Profile saved.", "បានរក្សាទុកប្រវត្តិរូប។"));
-            else setPersonal(failed);
+            } else setPersonal(failed);
           } catch {
             setPersonal(failed);
           } finally {
@@ -153,28 +178,30 @@ export default function Editor({
           value={profile.avatar}
           update={(avatar) => setProfile({ ...profile, avatar })}
         />
-        <button disabled={busy} type="submit">
+        <button disabled={busy || !profileDirty} type="submit">
           {t("Save profile", "រក្សាទុកប្រវត្តិរូប")}
         </button>
         <p role="status">{personal}</p>
       </form>
       </details>
-      {loaded && <FeatureSettings initial={draft.features} en={en} busy={busy} lock={setBusy} onSaved={features => { setDraft(previous => ({ ...previous, features })); window.dispatchEvent(new Event("website-story-published")); }} />}
+      {loaded && <FeatureSettings initial={draft.features} en={en} busy={busy} lock={setBusy} onDraftChange={setFeatureDraft} onSaved={features => { setDraft(previous => ({ ...previous, features })); setFeatureDraft(features); window.dispatchEvent(new Event("website-story-published")); }} />}
       <form
-        onChangeCapture={() => setMessage("")}
+        onChangeCapture={() => { setMessage(""); setSaveFailed(false); }}
         onInvalidCapture={(event)=>{const group=(event.target as HTMLElement).closest("details");if(group)group.open=true}}
         onSubmit={async (e) => {
           e.preventDefault();
-          if (!loaded || busy) return;
+          if (!loaded || busy || !storyDirty) return;
           setBusy(true); setPublishing(true);
-          setMessage("");
+          setMessage(""); setSaveFailed(false);
+          const submitted = draft;
           try {
-            if (await publishStory(parseContent(draft))) {
+            if (await publishStory(parseContent(submitted))) {
+              setSavedDraft(submitted);
               setMessage(t("Saved and published. Your website is updated.", "បានរក្សាទុក និងផ្សព្វផ្សាយ។"));
               window.dispatchEvent(new Event("website-story-published"));
-            } else setMessage(failed);
+            } else { setMessage(failed); setSaveFailed(true); }
           } catch {
-            setMessage(failed);
+            setMessage(failed); setSaveFailed(true);
           } finally {
             setBusy(false); setPublishing(false);
           }
@@ -189,10 +216,10 @@ export default function Editor({
         </p>
         {loaded && (
           <>
-            <div data-editor-action-bar className="editor-action-bar sticky top-0 sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
-              <span role="status" className="editor-action-status mr-auto text-xs text-slate-300">{message || t("Publish story, wording, themes, dates, layout and music.","ផ្សព្វផ្សាយរឿងរ៉ាវ ប្លង់ កាលបរិច្ឆេទ និងតន្ត្រី។")}</span>
+            <div data-editor-action-bar data-editor-story-dirty={storyDirty} className="editor-action-bar sticky top-0 sm:top-36 z-20 flex flex-wrap items-center gap-2 rounded-xl border border-white/10 bg-[#1b151c]/95 p-3 backdrop-blur-lg">
+              <span role="status" className={"editor-action-status mr-auto text-xs " + (saveFailed ? "text-rose-200" : storyDirty ? "text-amber-200" : "text-emerald-200")}>{publishing ? t("Publishing changes…", "កំពុងផ្សព្វផ្សាយ…") : saveFailed ? message : storyDirty ? t(`${storyChanges.length} website ${storyChanges.length === 1 ? "section" : "sections"} unsaved.`, `ផ្នែកគេហទំព័រចំនួន ${storyChanges.length} មិនទាន់រក្សាទុក។`) : message || t("Website content is saved.", "មាតិកាគេហទំព័របានរក្សាទុក។")}</span>
               <a href="#editor-sections" onClick={event=>{if(event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button!==0)return;event.preventDefault();pushAdminHash("#editor-sections");}} className="rounded-full border border-white/15 px-3 py-2 text-xs text-slate-200 hover:border-[#d8b576]/40">{t("↑ Sections","↑ ផ្នែកកែសម្រួល")}</a>
-              <button disabled={busy} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
+              <button disabled={busy || !storyDirty} type="submit">{publishing ? t("Saving…", "កំពុងរក្សាទុក…") : t("Publish to website","បង្ហោះទៅគេហទំព័រ")}</button>
               <button
                 type="button"
                 className="account-pill"
