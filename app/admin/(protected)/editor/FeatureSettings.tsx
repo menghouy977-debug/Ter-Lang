@@ -13,7 +13,8 @@ export default function FeatureSettings({ initial, en, busy = false, lock, onSav
   const [value, setValue] = useState(initial);
   const [status, setStatus] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const saving = useRef(false);
-  const dirty = JSON.stringify(value) !== JSON.stringify(saved);
+  const changeCount = (Object.keys(saved) as (keyof WebsiteFeatures)[]).filter(key => value[key] !== saved[key]).length;
+  const dirty = changeCount > 0;
   const disabled = busy || status === "saving";
   const t = (a: string, b: string) => en ? a : b;
   function update(next: WebsiteFeatures) {
@@ -29,9 +30,9 @@ export default function FeatureSettings({ initial, en, busy = false, lock, onSav
     finally { saving.current = false; lock?.(false); }
   }
   return <FeatureControls value={value} update={update} en={en} busy={disabled}>
-    <div className="admin-feature-savebar" data-feature-save-status={status} data-feature-dirty={dirty}>
+    <div className="admin-feature-savebar" data-feature-save-status={status} data-feature-dirty={dirty} data-feature-change-count={changeCount}>
       <p role="status" aria-live="polite" className={status === "error" ? "text-rose-200" : status === "saved" ? "text-emerald-200" : "text-slate-300"}>
-        {status === "saving" ? t("Saving feature settings…", "កំពុងរក្សាទុក…") : status === "saved" ? t("Saved and published. Your website is updated.", "បានរក្សាទុក និងផ្សព្វផ្សាយ។") : status === "error" ? t("Could not save. Your changes are still here; try again.", "មិនអាចរក្សាទុកបាន។ សូមសាកល្បងម្តងទៀត។") : dirty ? t("Unsaved feature changes", "មិនទាន់រក្សាទុកការកែប្រែ") : t("All feature settings are saved", "ការកំណត់ទាំងអស់បានរក្សាទុក") }
+        {status === "saving" ? t("Saving feature settings…", "កំពុងរក្សាទុក…") : status === "saved" ? t("Saved and published. Your website is updated.", "បានរក្សាទុក និងផ្សព្វផ្សាយ។") : status === "error" ? t("Could not save. Your changes are still here; try again.", "មិនអាចរក្សាទុកបាន។ សូមសាកល្បងម្តងទៀត។") : dirty ? t(`${changeCount} unsaved feature ${changeCount===1 ? "change" : "changes"}`, `ការកែប្រែ ${changeCount} មិនទាន់រក្សាទុក`) : t("All feature settings are saved", "ការកំណត់ទាំងអស់បានរក្សាទុក") }
       </p>
       <div className="admin-feature-save-actions">
         <button type="button" className="admin-feature-secondary" disabled={disabled || !dirty} onClick={() => update(saved)}>{t("Discard changes", "បោះបង់ការកែប្រែ")}</button>
