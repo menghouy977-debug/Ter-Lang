@@ -234,3 +234,11 @@ test("ordinary days cycle through seven distinct Khmer-time weekday designs", ()
   assert.equal(calendar.resolveWeekdayTheme("2026-02-30", options), null);
   assert.equal(new Set(calendar.WEEKDAY_THEMES.map(v=>v.swatch)).size, 7);
 });
+
+test("manual weekday identifiers are separate from real festival identifiers", () => {
+  for (const theme of calendar.WEEKDAY_THEMES) {
+    assert.equal(calendar.isWeekdayTheme(theme.id), true);
+    assert.equal(calendar.DISPLAY_THEMES.some(f => f.id === theme.id), false);
+  }
+  for (const invalid of ["original", "christmas", "weekday-fake", null, 4]) assert.equal(calendar.isWeekdayTheme(invalid), false);
+});

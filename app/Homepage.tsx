@@ -11,6 +11,7 @@ import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
 import DailyMemory from "./components/DailyMemory";
 import WelcomeExperience from "./components/WelcomeExperience";
+import WeekdayScene from "./components/WeekdayScene";
 import { formatStoryDate, RELATIONSHIP_START_DATE } from "./data/story";
 import { relationshipDuration } from "../lib/relationshipClock";
 import { watchCambodiaDay } from "./components/watchCambodiaDay";
@@ -38,6 +39,7 @@ export default function Homepage({ previewDay, previewWeekday }: { previewDay?: 
     <main className="min-h-screen bg-[#0b0d12] text-[#f4f1ea]">
       {!previewDay && <WelcomeExperience />}
       <section className="story-hero" aria-labelledby="couple">
+        {edition && <WeekdayScene key={edition.id} theme={edition.id} preview={!!previewDay} />}
         <div className="story-spread">
           <div className="story-intro">
             {edition && <p className="weekday-edition" data-weekday-edition={edition.id}><span aria-hidden="true">{edition.icon}</span>{edition[language]}</p>}

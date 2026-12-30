@@ -112,7 +112,7 @@ export default function DecorPreview({
           <span>{t("Automatic weekday themes", "រូបរាងស្វ័យប្រវត្តិតាមថ្ងៃ")}</span>
           <input type="checkbox" className="size-5 shrink-0" data-weekday-toggle checked={d.weekly} onChange={e => update({...d, weekly:e.target.checked})} />
         </label>
-        <p className="mt-2 text-sm text-slate-300">{t("Seven curated looks rotate at Cambodian midnight on ordinary days. Festivals, birthdays and anniversaries take priority. Turn off to keep the original romantic design.", "រូបរាងប្រាំពីរប្តូរតាមថ្ងៃនៅពាក់កណ្ដាលអធ្រាត្រកម្ពុជា។ ពិធីបុណ្យ ថ្ងៃកំណើត និងថ្ងៃខួបមានអាទិភាព។ បិទដើម្បីរក្សារូបរាងដើម។")}</p>
+        <p className="mt-2 text-sm text-slate-300">{t("Seven animated scenes rotate at Cambodian midnight. Festivals, birthdays and anniversaries take priority. Visitors can choose any style themselves. Use Effects and Intensity below to control the default motion; turn off to keep the original on ordinary days.", "រូបរាងប្រាំពីរប្តូរតាមថ្ងៃនៅពាក់កណ្ដាលអធ្រាត្រកម្ពុជា។ ពិធីបុណ្យ ថ្ងៃកំណើត និងថ្ងៃខួបមានអាទិភាព។ បិទដើម្បីរក្សារូបរាងដើម។")}</p>
         <div className="mt-3 grid grid-cols-1 gap-2 min-[390px]:grid-cols-2 sm:grid-cols-4">
           {WEEKDAY_THEMES.map(f => <button key={f.id} type="button" aria-pressed={weekday?.id===f.id} onClick={() => setTheme(f.id)} className="flex min-h-12 items-center gap-2 rounded-lg border border-white/15 px-2 py-2 text-left text-xs" style={{borderColor:weekday?.id===f.id?f.swatch:undefined}}>
             <span aria-hidden="true" className="grid size-7 shrink-0 place-items-center rounded-full text-[#171319]" style={{background:f.swatch}}>{f.icon}</span>{f[language]}

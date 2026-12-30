@@ -18,6 +18,7 @@ import {
   getCambodiaYear,
   scheduledTheme,
   resolveWeekdayTheme,
+  isWeekdayTheme,
   type WeekdayThemeId,
   type FestivalScheduleRow,
   type DisplayThemeId,
@@ -85,7 +86,7 @@ function parsePreferences(value: string): FestivalPreferences {
         : "auto";
     const isKnownTheme =
       record.manualTheme === "original" ||
-      DISPLAY_THEMES.some((theme) => theme.id === record.manualTheme);
+      isWeekdayTheme(record.manualTheme) || DISPLAY_THEMES.some((theme) => theme.id === record.manualTheme);
 
     return {
       mode,
@@ -177,11 +178,12 @@ export function FestivalThemeProvider({
     preferences.mode === "original"
       ? null
       : preferences.mode === "manual"
-        ? preferences.manualTheme === "original"
+        ? preferences.manualTheme === "original" || isWeekdayTheme(preferences.manualTheme)
           ? null
           : preferences.manualTheme
         : (activeEvent?.themeId ?? null);
   const activeWeekday =
+    preferences.mode === "manual" && isWeekdayTheme(preferences.manualTheme) ? preferences.manualTheme :
     preferences.mode === "auto" && currentCambodiaDate && storyReady && !calendarLoading
       ? resolveWeekdayTheme(currentCambodiaDate, { enabled: decor.weekly, hasEvent: !!activeEvent, birthdays, relationshipStart: RELATIONSHIP_START_DATE })
       : null;

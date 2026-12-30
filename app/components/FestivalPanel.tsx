@@ -38,8 +38,8 @@ const modes: {
     id: "manual",
     en: "Manual",
     km: "ជ្រើសរើសដោយខ្លួនឯង",
-    descriptionEn: "Choose a festival theme",
-    descriptionKm: "ជ្រើសរើសរូបរាងពិធីបុណ្យ",
+    descriptionEn: "Choose any weekday or festival style",
+    descriptionKm: "ជ្រើសរើសរូបរាងតាមថ្ងៃ ឬពិធីបុណ្យ",
   },
 ];
 
@@ -64,7 +64,7 @@ export default function FestivalPanel({
     setManualTheme,
     backToOriginal,
   } = useFestivalTheme();
-  const selectedTheme: ManualThemeId = activeTheme ?? "original";
+  const selectedTheme: ManualThemeId = activeWeekday ?? activeTheme ?? "original";
   const weekday = WEEKDAY_THEMES.find(theme => theme.id === activeWeekday);
   const currentName =
     weekday?.[isEnglish ? "en" : "km"] ??
@@ -155,6 +155,24 @@ export default function FestivalPanel({
             </span>
           </button>
         ))}
+      </fieldset>
+      <fieldset className="mt-4">
+        <legend className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-[#d8b576]">
+          {isEnglish ? "Seven animated styles" : "រូបរាងមានចលនាទាំងប្រាំពីរ"}
+        </legend>
+        <p className="mb-3 text-xs leading-5 text-white/70">{isEnglish ? "Tap any style to keep it. Choose Auto to rotate by day and celebrate special events." : "ចុចរូបរាងណាមួយដើម្បីប្រើ។ ជ្រើសស្វ័យប្រវត្តិដើម្បីប្តូរតាមថ្ងៃ និងពិធីពិសេស។"}</p>
+        <div className="grid grid-cols-2 gap-2">
+          {WEEKDAY_THEMES.map(theme => (
+            <button key={theme.id} type="button" data-weekday-choice={theme.id} data-weekday-preview={theme.id}
+              aria-pressed={mode === "manual" && manualTheme === theme.id}
+              onClick={() => setManualTheme(theme.id)}
+              className="weekday-choice-card" style={{borderColor: activeWeekday === theme.id ? theme.swatch : undefined}}>
+              <span className="weekday-choice-symbol" aria-hidden="true">{theme.icon}</span>
+              <span>{theme[language]}</span>
+              {activeWeekday === theme.id && <small>{isEnglish ? "Active" : "កំពុងប្រើ"}</small>}
+            </button>
+          ))}
+        </div>
       </fieldset>
       {mode === "manual" && (
         <div className="mt-4">

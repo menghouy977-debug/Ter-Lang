@@ -246,7 +246,7 @@ export function scheduledTheme(
 export const WEEKDAY_THEMES = [
   { id: "weekday-monday", en: "Monday · Golden Dawn", km: "ថ្ងៃចន្ទ · ពន្លឺព្រឹកពណ៌មាស", icon: "☀", swatch: "#f1c878" },
   { id: "weekday-tuesday", en: "Tuesday · Rose Reverie", km: "ថ្ងៃអង្គារ · ក្តីស្រមៃពណ៌ផ្កាឈូក", icon: "❀", swatch: "#eda8b7" },
-  { id: "weekday-wednesday", en: "Wednesday · Jade Garden", km: "ថ្ងៃពុធ · សួនបៃតង", icon: "❧", swatch: "#99d5b6" },
+  { id: "weekday-wednesday", en: "Wednesday · Aurora Dream", km: "ថ្ងៃពុធ · ពន្លឺអូរ៉ូរ៉ា", icon: "≋", swatch: "#88cddd" },
   { id: "weekday-thursday", en: "Thursday · Lavender Dusk", km: "ថ្ងៃព្រហស្បតិ៍ · ពន្លឺល្ងាចពណ៌ស្វាយ", icon: "☾", swatch: "#c5b2ed" },
   { id: "weekday-friday", en: "Friday · Sapphire Night", km: "ថ្ងៃសុក្រ · រាត្រីពណ៌ខៀវ", icon: "✦", swatch: "#91c6f1" },
   { id: "weekday-saturday", en: "Saturday · Sunset Peach", km: "ថ្ងៃសៅរ៍ · ពន្លឺថ្ងៃលិច", icon: "◇", swatch: "#f2b093" },
@@ -268,7 +268,10 @@ export function resolveWeekdayTheme(day: string, options: {
   return WEEKDAY_THEMES[(date.getUTCDay() + 6) % 7].id;
 }
 
-export type ManualThemeId = DisplayThemeId | "original";
+export function isWeekdayTheme(value: unknown): value is WeekdayThemeId {
+  return WEEKDAY_THEMES.some(theme => theme.id === value);
+}
+export type ManualThemeId = DisplayThemeId | WeekdayThemeId | "original";
 export type VisitorThemeMode = "auto" | "original" | "manual";
 
 export type FestivalPreferences = {
