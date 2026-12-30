@@ -77,3 +77,77 @@
 @media(prefers-reduced-motion:reduce){.stage *,.hero *{animation:none!important}.detail,.halo{display:none!important}}
 
 :is(.stage,.hero)[data-effect=still] *{animation:none!important}
+
+/* More visible, full-height motion: separate near/far particles travel through
+   the scene with natural acceleration, rather than rocking only a few pixels. */
+.stage .detail{top:-7%;opacity:0;animation-name:screenEmber}
+.stage .detail[data-festival-detail=petal],.stage .detail[data-festival-heart]{animation-name:screenPetal}
+.stage .detail[data-festival-detail=snow]{animation-name:screenSnow}
+.stage .detail[data-festival-detail=droplet]{animation-name:screenDroplet}
+.stage .detail[data-festival-detail=spark]:not([data-festival-heart]){top:auto;bottom:-6%;animation-name:screenEmber}
+.stage[data-stage-motion=rice] .detail[data-festival-detail=spark]{top:var(--top);bottom:auto;animation-name:goldenBreeze}
+.hero .detail{--duration:10s;opacity:.7}
+.hero .detail[data-festival-detail=petal],.hero .detail[data-festival-detail=snow]{top:-4%;animation-name:screenPetal}
+.hero .detail[data-festival-detail=droplet]{top:-4%;animation-name:screenDroplet}
+.hero .detail[data-festival-detail=spark]:not([data-festival-heart]){bottom:-6%;top:auto;animation-name:screenEmber}
+@keyframes screenPetal{0%{transform:translate3d(0,-36px,0) rotate(-30deg);opacity:0}12%{opacity:.78}35%{transform:translate3d(var(--drift),34svh,0) rotate(90deg);opacity:.9}68%{transform:translate3d(calc(var(--drift)*-.35),73svh,0) rotate(190deg);opacity:.77}93%{opacity:.52}100%{transform:translate3d(var(--drift),111svh,0) rotate(calc(var(--spin)*2));opacity:0}}
+@keyframes screenSnow{0%{transform:translate3d(0,-40px,0) rotate(0);opacity:0}13%{opacity:.92}45%{transform:translate3d(calc(var(--drift)*.55),46svh,0) rotate(65deg);opacity:.83}84%{opacity:.72}100%{transform:translate3d(var(--drift),110svh,0) rotate(var(--spin));opacity:0}}
+@keyframes screenDroplet{0%{transform:translate3d(0,-20px,0) scale(.82);opacity:0}14%{opacity:.83}40%{transform:translate3d(calc(var(--drift)*.5),30svh,0) scale(.95)}85%{opacity:.71}100%{transform:translate3d(var(--drift),112svh,0) scale(1.08);opacity:0}}
+@keyframes screenEmber{0%{transform:translate3d(0,12px,0) scale(.5);opacity:0}22%{opacity:.82;transform:translate3d(calc(var(--drift)*.5),-23svh,0) scale(.95)}55%{opacity:.52;transform:translate3d(var(--drift),-58svh,0) scale(.8)}82%{opacity:.9}100%{transform:translate3d(calc(var(--drift)*-.5),-110svh,0) scale(.4);opacity:0}}
+@keyframes goldenBreeze{0%{transform:translate3d(-20vw,0,0) scale(.55);opacity:0}18%{opacity:.85}65%{transform:translate3d(32vw,-16px,0) scale(.85);opacity:.64}100%{transform:translate3d(60vw,-32px,0) scale(.55);opacity:0}}
+.field{position:absolute;display:block;pointer-events:none;left:var(--field-x);top:var(--field-y);width:clamp(42px,10vw,128px);height:clamp(42px,10vw,128px);background-repeat:no-repeat;background-position:center;background-size:contain;contain:paint;will-change:transform,opacity;opacity:0}
+.field[data-festival-field=water],.field[data-festival-field=boat]{width:clamp(82px,18vw,220px);height:clamp(28px,6vw,75px);background:repeating-radial-gradient(ellipse at center,transparent 0 13%,#a8eaff85 14% 15%,transparent 16% 25%);animation-name:poolRipple}
+.field[data-festival-field=fireworks]{width:clamp(92px,17vw,195px);height:clamp(92px,17vw,195px);background-image:var(--fest-prop);animation-name:skyBurst}
+.field[data-festival-field=candle]{width:clamp(66px,12vw,152px);height:clamp(72px,15vw,165px);background:radial-gradient(ellipse at center,#ffefbe6e 0,#ffba6460 20%,#ffc26c15 48%,transparent 72%);animation-name:candleFlicker}
+.field[data-festival-field=lotus],.field[data-festival-field=roses]{width:clamp(32px,6vw,68px);height:clamp(32px,6vw,68px);background-image:var(--fest-extra-prop);animation-name:petalWaltz}
+.field[data-festival-field=rice]{width:clamp(22px,4vw,50px);height:clamp(22px,4vw,50px);background-image:var(--fest-spark);animation-name:fieldGlow}
+.field[data-festival-field=pumpkin]{width:clamp(95px,20vw,240px);height:clamp(35px,7vw,86px);background:radial-gradient(ellipse at center,#d9b7e449,transparent 66%);animation-name:mistDrift}
+.field[data-festival-field=snow]{width:clamp(25px,5vw,62px);height:clamp(25px,5vw,62px);background-image:var(--fest-extra-prop);animation-name:snowCrystal}
+.field[data-festival-field=lantern]{width:clamp(60px,11vw,128px);height:clamp(60px,11vw,128px);top:1%;background-image:var(--fest-prop);transform-origin:50% 2%;animation-name:hangingLantern}
+.field[data-festival-field=diamond],.field[data-festival-field=rings]{width:clamp(30px,6vw,68px);height:clamp(30px,6vw,68px);background-image:var(--fest-spark);animation-name:diamondGlint}
+.hero .field{width:clamp(80px,17vw,215px);height:clamp(70px,14vw,180px)}
+.hero .field[data-festival-field=rice],.hero .field[data-festival-field=snow],.hero .field[data-festival-field=diamond],.hero .field[data-festival-field=rings],.hero .field[data-festival-field=lotus],.hero .field[data-festival-field=roses]{width:clamp(35px,7vw,80px);height:clamp(35px,7vw,80px)}
+.hero .field[data-festival-field=water],.hero .field[data-festival-field=boat]{height:clamp(28px,6vw,78px)}
+.hero[data-stage-motion=boat] .heroProp:first-of-type{top:auto;bottom:10%;left:3%;animation-name:heroBoatVoyage;--duration:9.5s}
+@media(prefers-reduced-motion:no-preference){
+ :is(.stage,.hero):not([data-effect=still]) .field{animation-duration:var(--field-duration);animation-delay:var(--field-delay);animation-timing-function:ease-in-out;animation-iteration-count:infinite}
+}
+@keyframes poolRipple{0%{transform:scale(.25);opacity:0}25%{opacity:.58}82%{opacity:.35}100%{transform:scale(1.45);opacity:0}}
+@keyframes skyBurst{0%,8%{transform:scale(.12);opacity:0}22%{transform:scale(.86);opacity:.97}45%{transform:scale(1.12);opacity:.76}76%,100%{transform:scale(1.55);opacity:0}}
+@keyframes candleFlicker{0%,100%{transform:translate3d(0,5px,0) scale(.84);opacity:.18}29%{opacity:.65;transform:translate3d(var(--field-drift),-10px,0) scale(1.06)}43%{opacity:.38}63%{opacity:.72;transform:translate3d(0,-17px,0) scale(1.12)}85%{opacity:.34}}
+@keyframes petalWaltz{0%{transform:translate3d(-12vw,-42px,0) rotate(-45deg);opacity:0}22%{opacity:.8}55%{transform:translate3d(12vw,12svh,0) rotate(95deg);opacity:.7}100%{transform:translate3d(19vw,23svh,0) rotate(240deg);opacity:0}}
+@keyframes fieldGlow{0%,100%{transform:scale(.4) translate3d(0,0,0);opacity:.15}50%{transform:scale(1.08) translate3d(var(--field-drift),-35px,0);opacity:.91}}
+@keyframes mistDrift{0%,100%{transform:translate3d(-40px,7px,0) scale(.8);opacity:.05}50%{transform:translate3d(48px,-17px,0) scale(1.16);opacity:.55}}
+@keyframes snowCrystal{0%{transform:translate3d(0,-36px,0) rotate(-35deg);opacity:0}20%{opacity:.88}85%{opacity:.65}100%{transform:translate3d(7vw,45svh,0) rotate(110deg);opacity:0}}
+@keyframes hangingLantern{0%,100%{transform:translate3d(-5px,0,0) rotate(-12deg);opacity:.65}50%{transform:translate3d(10px,5px,0) rotate(12deg);opacity:.94}}
+@keyframes diamondGlint{0%,25%,100%{transform:scale(.1) rotate(-30deg);opacity:0}43%{transform:scale(1.05) rotate(25deg);opacity:1}64%{transform:scale(.52) rotate(50deg);opacity:.5}78%{opacity:0}}
+@keyframes heroBoatVoyage{0%,100%{transform:translate3d(0,8px,0) rotate(-3deg)}50%{transform:translate3d(min(35vw,440px),-8px,0) rotate(4deg)}}
+.stage[data-level=light] .detail{display:block;--duration:14s}
+.hero[data-level=light] .detail{display:block}
+@media(max-width:759px){
+ .stage .detail[data-festival-extra],.hero .detail[data-festival-extra]{display:block}
+ .stage[data-level=normal] .detail:nth-of-type(n+7),.stage[data-level=full] .detail:nth-of-type(n+9){display:none}
+ .hero[data-level=normal] .detail:nth-of-type(n+6),.hero[data-level=full] .detail:nth-of-type(n+8){display:none}
+ .field[data-field-index="2"]{display:none}
+ .stage .field[data-festival-field=fireworks]{width:90px;height:90px}
+ .stage .field[data-festival-field=lantern]{width:62px;height:62px}
+ .hero[data-stage-motion=boat] .heroProp:first-of-type{bottom:17%}
+}
+@media(prefers-reduced-motion:reduce){.field,.stage .detail,.hero .detail{display:none!important}}
+:is(.stage,.hero)[data-effect=still] .field{display:none}
+
+/* Keep the larger foreground effects in the page margins; the larger hero
+   bursts sit behind the real portrait and names. */
+.stage .field{left:-18px}
+.stage .field[data-field-index="1"]{left:auto;right:-18px}
+.stage .field[data-field-index="2"]{left:-18px;top:78%}
+.stage .field[data-festival-field=fireworks]{width:clamp(75px,10vw,130px);height:clamp(75px,10vw,130px);left:-24px;animation-name:edgeFirework}
+.stage .field[data-festival-field=fireworks][data-field-index="1"]{left:auto;right:-24px}
+.stage .field[data-festival-field=lantern]{left:0}
+.stage .field[data-festival-field=lantern][data-field-index="1"]{left:auto;right:0}
+@keyframes edgeFirework{0%,8%{transform:scale(.15);opacity:0}26%{transform:scale(.9);opacity:.88}48%{transform:scale(1.06);opacity:.64}78%,100%{transform:scale(1.27);opacity:0}}
+@media(max-width:759px){
+ .stage .field[data-festival-field=fireworks]{left:-32px;width:82px;height:82px}
+ .stage .field[data-festival-field=fireworks][data-field-index="1"]{left:auto;right:-32px}
+}
+@media(prefers-reduced-motion:reduce){:is(.stage,.hero) *{animation:none!important}.field,.detail,.halo{display:none!important}}

@@ -34,18 +34,30 @@ function useFestivalSettings(theme:DisplayThemeId,preview?:StagePreview){
  const detail=effect==="petals"?"petal":effect==="sparkle"?"spark":effect==="hearts"?"petal":palette.detail;
  return {effect,level,palette,tint,style:{
   "--fest-prop":asset(theme),"--fest-detail":detail==="droplet"?"none":asset(detail),
-  "--fest-tint":tint,"--fest-shade":palette.shade,"--fest-extra-prop":asset(detail==="droplet"?"spark":detail),
+  "--fest-tint":tint,"--fest-shade":palette.shade,"--fest-extra-prop":asset(detail==="droplet"?"spark":detail),"--fest-spark":asset("spark"),
  } as CSSProperties,detail};
 }
 function Details({count,detail,hero=false,effect}:{count:number;detail:Detail;hero?:boolean;effect:string}){
  return <>{Array.from({length:count},(_,i)=>{
   // Deterministic paths keep particles from jumping on React updates or navigation.
-  const style={"--left":(i%2?88+(i*7)%10:2+(i*11)%13)+"%","--top":(i*23+7)%89+"%",
-    "--size":(hero?9+(i%4)*8:7+(i%4)*5)+"px","--delay":-(i*1.73)+"s","--duration":(6+(i%5)*1.45)+"s",
-    "--drift":((i%2?-1:1)*(10+i%4*6))+"px","--spin":(i%2?1:-1)*(50+i%4*35)+"deg"} as CSSProperties;
-  return <i key={i} data-festival-detail={detail} data-festival-extra={i>=3?"":undefined}
+  const style={"--left":(5+(i*37+11)%90)+"%","--top":(i*23+7)%89+"%",
+    "--size":(hero?13+(i%4)*8:11+(i%4)*6)+"px","--delay":-(i*1.97)+"s","--duration":(8+(i%5)*1.6)+"s",
+    "--drift":((i%2?-1:1)*(5+i%4*4))+"vw","--spin":(i%2?1:-1)*(75+i%4*45)+"deg"} as CSSProperties;
+  return <i key={i} data-festival-detail={detail} data-festival-extra={i>=(hero?4:6)?"":undefined}
     data-festival-heart={effect==="hearts"?"":undefined} className={styles.detail} style={style}>{effect==="hearts"?"♡":null}</i>;
  })}</>;
+}
+
+/** One or two visible, event-specific effects add depth beyond floating props.
+ * Every actor is a small, independent compositor layer. */
+function Atmosphere({motion,level,effect,hero=false}:{motion:MotionKind;level:string;effect:string;hero?:boolean}){
+ if(effect!=="theme"||level==="light")return null;
+ const count=level==="full"?3:2;
+ return <>{Array.from({length:count},(_,i)=><span key={i}
+  data-festival-field={motion} data-field-index={i} data-festival-extra={i>=1?"":undefined}
+  className={styles.field} style={{"--field-x":[12,78,48][i]+"%","--field-y":[18,66,39][i]+"%",
+    "--field-delay":-(i*2.4)+"s","--field-duration":(5.2+i*1.3)+"s",
+    "--field-drift":(i%2?-1:1)*(hero?28:18)+"px"} as CSSProperties}/>)}</>;
 }
 
 /** Original photo-textured props use bounded transform/opacity animations, never a full-screen filter. */
@@ -67,12 +79,13 @@ export default function FestivalStage({theme,preview}:{theme:DisplayThemeId;titl
    if(fullPreview){for(const event of ["scroll","wheel","touchmove"])win.removeEventListener(event,scrolling);win.clearTimeout(settle);root.removeAttribute("data-scroll-active")}
   };
  },[effect,level,fullPreview,sample,tint]);
- const count=effect==="still"?0:level==="light"?3:level==="full"?12:8;
+ const count=effect==="still"?0:level==="light"?2:level==="full"?16:11;
  return <div ref={ref} aria-hidden="true" data-stage-art={theme} data-festival-natural="true" data-stage-motion={palette.motion} data-level={level} data-effect={effect} data-sample={sample?"true":undefined} className={styles.stage} style={style}>
   <span className={styles.edgeProp} data-festival-continuous="primary"/>
   <span className={styles.edgeProp} data-festival-continuous="secondary"/>
   <span className={styles.edgeProp} data-festival-extra/><span className={styles.edgeProp} data-festival-extra/>
-  <Details count={count} detail={detail} effect={effect}/>
+  {!sample&&<Atmosphere motion={palette.motion} level={level} effect={effect}/>}
+  <Details count={sample?Math.min(count,5):count} detail={detail} effect={effect}/>
  </div>;
 }
 
@@ -93,7 +106,8 @@ export function FestivalHeroScene({theme,preview=false}:{theme:DisplayThemeId;pr
   <span className={styles.heroProp} data-festival-continuous="hero-secondary"/>
   <span className={styles.heroProp} data-festival-extra/>
   <span className={styles.halo} data-festival-extra/>
-  <Details count={effect==="still"?0:level==="light"?3:level==="full"?10:6} detail={detail} effect={effect} hero/>
+  <Atmosphere motion={palette.motion} level={level} effect={effect} hero/>
+  <Details count={effect==="still"?0:level==="light"?2:level==="full"?12:8} detail={detail} effect={effect} hero/>
   <div className={styles.veil}/>
  </div>;
 }
