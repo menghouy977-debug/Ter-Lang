@@ -1,3 +1,4 @@
+import { connection } from "next/server";
 import { isMoreMemoriesAlbum } from "../../../../lib/photos/destinations";
 import { requireAdmin } from "../../../../lib/supabase/admin";
 import { listAlbumOptions } from "../../../../lib/albums/admin";
@@ -6,6 +7,8 @@ import { restrictEvents } from "../../../../lib/albums/events";
 import Organizer from "./Organizer";
 export const instant = false;
 export default async function GalleryOrganizer() {
+  // Wait for a real request before Supabase evaluates the session clock.
+  await connection();
   await requireAdmin();
   const [albums, events] = await Promise.all([
     listAlbumOptions(),
