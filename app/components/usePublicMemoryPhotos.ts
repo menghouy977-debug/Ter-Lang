@@ -30,6 +30,11 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
     error: false,
   });
 
+  const [attempt, setAttempt] = useState(0);
+  function retry() {
+    setState(previous => ({ ...previous, loading: true, error: false }));
+    setAttempt(n => n + 1);
+  }
   useEffect(() => {
     let active = true;
 
@@ -40,7 +45,7 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
           const payload = await galleryJson<{
             photos?: PublicMemoryPhoto[];
             more?: boolean;
-          }>("/api/gallery/photos?offset=" + offset + (category ? "&category=" + category : ""));
+          }>("/api/gallery/photos?offset=" + offset + (category ? "&category=" + category : ""), attempt > 0);
           if (!Array.isArray(payload.photos)) {
             throw new Error("The published photo response was invalid.");
           }
@@ -67,10 +72,11 @@ export function usePublicMemoryPhotos(category?: PhotoCategory) {
     return () => {
       active = false;
     };
-  }, [category]);
+  }, [category, attempt]);
 
   return {
     ...state,
+    retry,
     photos: category
       ? state.photos.filter((photo) => photo.category === category && !isMoreMemoriesAlbum({ id: photo.albumId, slug: photo.albumSlug }))
       : state.photos,

@@ -4,7 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
-import { galleryJson, prefetchPhotoDetail } from "../../components/galleryPrefetch";
+import { galleryJson, isGalleryNotFound, prefetchPhotoDetail } from "../../components/galleryPrefetch";
+import GalleryRetryButton from "../../components/GalleryRetryButton";
 import { markGalleryReturn } from "../../components/galleryScroll";
 import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "../../components/PhotoLightbox";
@@ -50,7 +51,9 @@ export default function AlbumViewer() {
   const isEnglish = language === "en";
   const [share,show]=useState(false);const [album, setAlbum] = useState<AlbumDetail | null>(null);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"missing" | "network" | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  function retry() { setLoading(true); setError(null); setAttempt(n => n + 1); }
   const [cinema, start] = useState(false);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -61,15 +64,15 @@ export default function AlbumViewer() {
     async function loadAlbum() {
       if (!slug) {
         setAlbum(null);
-        setError(false);
+        setError(null);
         setLoading(false);
         return;
       }
       setLoading(true);
-      setError(false);
+      setError(null);
       try {
         const data = await galleryJson<{ album?: AlbumDetail }>(
-          `/api/gallery/albums/${encodeURIComponent(slug)}`,
+          `/api/gallery/albums/${encodeURIComponent(slug)}`, attempt > 0,
         );
         if (!data.album || !Array.isArray(data.album.photos)) {
           throw new Error("Invalid album response.");
@@ -78,10 +81,10 @@ export default function AlbumViewer() {
           setAlbum(data.album);
           setLoading(false);
         }
-      } catch {
+      } catch (failure) {
         if (active) {
           setAlbum(null);
-          setError(true);
+          setError(isGalleryNotFound(failure) ? "missing" : "network");
           setLoading(false);
         }
       }
@@ -90,7 +93,7 @@ export default function AlbumViewer() {
     return () => {
       active = false;
     };
-  }, [slug]);
+  }, [slug, attempt]);
 
   const normalizedQuery = normalizeGalleryQuery(query);
   const visiblePhotos = album?.photos.filter(photo => (!favoritesOnly||saved.has(photo.src))&&matchesGalleryText(normalizedQuery, photo.title, photo.description, photo.category, photo.memory_date)) ?? [];
@@ -127,11 +130,12 @@ export default function AlbumViewer() {
             <h1 className="font-serif text-3xl">
               {isEnglish ? "Album unavailable" : "មិនអាចបង្ហាញអាល់ប៊ុមបានទេ"}
             </h1>
-            <p className="mt-3 text-sm text-slate-400">
-              {isEnglish
-                ? "This album may be private or no longer available."
-                : "អាល់ប៊ុមនេះអាចជាឯកជន ឬមិនមានទៀតទេ។"}
+            <p role="status" className="mt-3 text-sm text-slate-400">
+              {error === "network"
+                ? (isEnglish ? "The album could not load right now. Try again without leaving this page." : "មិនអាចផ្ទុកអាល់ប៊ុមបាននៅពេលនេះ។ សូមសាកល្បងម្តងទៀតដោយមិនចាកចេញពីទំព័រ។")
+                : (isEnglish ? "This album may be private or no longer available." : "អាល់ប៊ុមនេះអាចជាឯកជន ឬមិនមានទៀតទេ។")}
             </p>
+            {error === "network" && slug && <div className="mt-5"><GalleryRetryButton kind="album-detail" onRetry={retry} en={isEnglish}/></div>}
           </section>
         ) : album ? (
           <>

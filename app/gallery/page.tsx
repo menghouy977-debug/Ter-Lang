@@ -136,7 +136,7 @@ export default function GalleryPage() {
 
         {storyReady && features.galleryShortcuts && <GalleryQuickNav searching={!!query.trim()} />}
 
-        {storyReady && features.favoritesShelf && !query.trim() && <FavoriteCollection photos={library.photos} loading={library.loading} error={library.error}/>}
+        {storyReady && features.favoritesShelf && !query.trim() && <FavoriteCollection photos={library.photos} loading={library.loading} error={library.error} retry={library.retry}/>}
 
         {!query.trim() && (
           <div id="gallery-photobook" className="gallery-jump-target" tabIndex={-1} aria-label={isEnglish ? "Photobook" : "សៀវភៅរូបថត"}>

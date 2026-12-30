@@ -8,6 +8,7 @@ import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "./PhotoLightbox";
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
+import GalleryRetryButton from "./GalleryRetryButton";
 import type { PhotoCategory } from "../../lib/supabase/database.types";
 
 import { useFavorites } from "./favorites";
@@ -34,6 +35,7 @@ export default function CollectionGallery({
     photos: uploadedPhotos,
     loading: uploadedPhotosLoading,
     error: uploadedPhotosError,
+    retry: retryUploadedPhotos,
   } = usePublicMemoryPhotos(category);
   const allPhotos: LightboxPhoto[] = [
     ...photos,
@@ -67,11 +69,12 @@ export default function CollectionGallery({
             {isEnglish ? title : titleKm}
           </h1>
           {uploadedPhotosError && (
-            <p role="status" className="mt-4 text-sm text-rose-200/80">
-              {isEnglish
+            <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-rose-200/80">
+              <p role="status">{isEnglish
                 ? "Uploaded photos are temporarily unavailable."
-                : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
-            </p>
+                : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}</p>
+              <GalleryRetryButton kind="collection" onRetry={retryUploadedPhotos} en={isEnglish}/>
+            </div>
           )}
           {uploadedPhotosLoading && (
             <p role="status" className="mt-4 text-sm text-slate-400">

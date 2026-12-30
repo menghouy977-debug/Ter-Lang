@@ -5,15 +5,47 @@
 type Entry = { until: number; value: Promise<unknown> };
 const lists = new Map<string, Entry>();
 const endpoints = ["/api/gallery/albums", "/api/gallery/photos?offset=0"] as const;
-export async function galleryJson<T>(url: string): Promise<T> {
+export class GalleryRequestError extends Error {
+  status: number | null;
+  constructor(status: number | null, message = "Unable to load gallery.") {
+    super(message);
+    this.name = "GalleryRequestError";
+    this.status = status;
+  }
+}
+
+export function isGalleryNotFound(error: unknown) {
+  return error instanceof GalleryRequestError && (error.status === 404 || error.status === 403);
+}
+
+// A brief transient failure gets one automatic retry. A hard deadline covers
+// both attempts, so a slow connection never leaves the gallery stuck spinning.
+export async function fetchGalleryData<T>(url: string, timeoutMs = 8000): Promise<T> {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+        if (!response.ok) throw new GalleryRequestError(response.status);
+        return await response.json() as T;
+      } catch (error) {
+        if (controller.signal.aborted) throw new GalleryRequestError(null, "Gallery request timed out.");
+        const transient = error instanceof TypeError ||
+          (error instanceof GalleryRequestError && [408, 500, 502, 503, 504].includes(error.status ?? 0));
+        if (attempt > 0 || !transient) throw error;
+        await new Promise<void>(resolve => setTimeout(resolve, 350));
+      }
+    }
+  } finally { clearTimeout(timeout); }
+}
+
+export async function galleryJson<T>(url: string, fresh = false): Promise<T> {
   const isList = endpoints.some((path) => path === url) || /^\/api\/gallery\/albums\/[a-z0-9]+(?:-[a-z0-9]+)*$/.test(url);
   for (const [key, entry] of lists) if (entry.until <= Date.now()) lists.delete(key);
   const existing = lists.get(url);
-  if (isList && existing && existing.until > Date.now()) return existing.value as Promise<T>;
-  const value = fetch(url, { cache: "no-store" }).then(async (response) => {
-    if (!response.ok) throw new Error("Unable to load gallery.");
-    return response.json() as Promise<T>;
-  });
+  if (isList && !fresh && existing && existing.until > Date.now()) return existing.value as Promise<T>;
+  const value = fetchGalleryData<T>(url);
   if (isList) {
     const entry = { until: Date.now() + 30_000, value };
     if (lists.size >= 40) lists.delete(lists.keys().next().value!);

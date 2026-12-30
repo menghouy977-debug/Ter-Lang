@@ -4,13 +4,14 @@ import {useState} from "react";
 import Image from "next/image";
 import dynamic from "next/dynamic";
 import {useLanguage} from "./LanguageContext";
+import GalleryRetryButton from "./GalleryRetryButton";
 import {useFavorites} from "./favorites";
 import type {PublicMemoryPhoto} from "./usePublicMemoryPhotos";
 import type {LightboxPhoto} from "./PhotoLightbox";
 import {publicFavoritePhotos} from "../../lib/favoriteCollection";
 const PhotoLightbox = dynamic(()=>import("./PhotoLightbox"));
 
-export default function FavoriteCollection({photos,loading,error}: {photos:PublicMemoryPhoto[];loading:boolean;error:boolean}) {
+export default function FavoriteCollection({photos,loading,error,retry}: {photos:PublicMemoryPhoto[];loading:boolean;error:boolean;retry:()=>void}) {
   const {language}=useLanguage();
   const en=language==="en";
   const t=(a:string,b:string)=>en?a:b;
@@ -32,7 +33,7 @@ export default function FavoriteCollection({photos,loading,error}: {photos:Publi
     <div id="my-favorite-photos" hidden={!expanded} className="mt-3">
       {expanded && <>
         {loading && <p role="status" className="p-3 text-sm text-slate-400">{t("Finding your saved photos…","កំពុងស្វែងរករូបថតដែលបានរក្សាទុក…")}</p>}
-        {error && <p role="status" className="p-3 text-sm text-rose-200">{t("Some public photos could not be loaded. Your saved list is unchanged.","មិនអាចបង្ហាញរូបថតសាធារណៈខ្លះបាន។ បញ្ជីដែលបានរក្សាទុកមិនផ្លាស់ប្តូរ។")}</p>}
+        {error && <div className="flex flex-wrap items-center gap-3 p-3 text-sm text-rose-200"><p role="status">{t("Some public photos could not be loaded. Your saved list is unchanged.","មិនអាចបង្ហាញរូបថតសាធារណៈខ្លះបាន។ បញ្ជីដែលបានរក្សាទុកមិនផ្លាស់ប្តូរ។")}</p><GalleryRetryButton kind="favorites" onRetry={retry} en={en}/></div>}
         {!loading && !error && favorites.length===0 && <div className="rounded-xl border border-dashed border-white/15 p-5 text-center text-sm text-slate-300">{t("Tap the heart on any photo to keep it here.","ចុចរូបបេះដូងលើរូបថតណាមួយ ដើម្បីរក្សាទុកនៅទីនេះ។")}</div>}
         {favorites.length>0 && <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {favorites.slice(0,limit).map((photo,index)=><article key={photo.id} data-favorite-photo={photo.id} className="overflow-hidden rounded-xl border border-white/10 bg-[#1b151c]">

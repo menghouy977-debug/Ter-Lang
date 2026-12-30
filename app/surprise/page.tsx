@@ -6,6 +6,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { useStory } from "../components/StoryProvider";
 import { useLanguage } from "../components/LanguageContext";
 import { usePublicMemoryPhotos } from "../components/usePublicMemoryPhotos";
+import GalleryRetryButton from "../components/GalleryRetryButton";
 import { useFestivalTheme } from "../components/FestivalThemeContext";
 import { RELATIONSHIP_START_DATE } from "../data/story";
 import dynamic from "next/dynamic";
@@ -14,12 +15,12 @@ function Recap() {
   const { language } = useLanguage(),
     en = language === "en";
   const { currentCambodiaDate: today } = useFestivalTheme();
-  const { photos, loading, error } = usePublicMemoryPhotos();
+  const { photos, loading, error, retry } = usePublicMemoryPhotos();
   const [show, set] = useState(false);
   if (loading || !today) return <div data-skeleton="" />;
   if (error)
     return (
-      <p>{en ? "Photos unavailable. Please reload." : "សូមផ្ទុកម្ដងទៀត"}</p>
+      <div className="flex flex-wrap items-center gap-3"><p role="status">{en ? "Photos are temporarily unavailable." : "មិនអាចផ្ទុករូបថតបានបណ្ដោះអាសន្ន។"}</p><GalleryRetryButton kind="recap" onRetry={retry} en={en}/></div>
     );
   const year = Number(today.slice(0, 4)),
     anniversary = RELATIONSHIP_START_DATE.slice(4);

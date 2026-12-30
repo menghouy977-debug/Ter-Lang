@@ -9,6 +9,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useLanguage } from "./LanguageContext";
 import { galleryJson, prefetchAlbum } from "./galleryPrefetch";
+import GalleryRetryButton from "./GalleryRetryButton";
 import { matchesGalleryText, normalizeGalleryQuery, galleryAlbumHref } from "../../lib/gallerySearch";
 
 type PublicAlbumCard = {point?:[number,number];
@@ -27,6 +28,8 @@ export default function DynamicAlbumsGallery({ query, photoMatches, photoSearchL
   const [albums, setAlbums] = useState<PublicAlbumCard[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  function retry() { setLoading(true); setError(false); setAttempt(n => n + 1); }
 
   useEffect(() => {
     let active = true;
@@ -35,7 +38,7 @@ export default function DynamicAlbumsGallery({ query, photoMatches, photoSearchL
         const data = await galleryJson<{
           albums?: PublicAlbumCard[];
           events?: GalleryEvent[];
-        }>("/api/gallery/albums");
+        }>("/api/gallery/albums", attempt > 0);
         if (!Array.isArray(data.albums))
           throw new Error("Invalid album response.");
         if (active) {
@@ -59,7 +62,7 @@ export default function DynamicAlbumsGallery({ query, photoMatches, photoSearchL
     return () => {
       active = false;
     };
-  }, []);
+  }, [attempt]);
 
   const groups = useMemo(() => {
     const q = normalizeGalleryQuery(query);
@@ -99,15 +102,12 @@ export default function DynamicAlbumsGallery({ query, photoMatches, photoSearchL
   if (error) {
     return (
       <section className="mt-14 border-t border-white/10 pt-12">
-        <p
-          role="status"
-          data-skeleton=""
-          className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-5 text-sm text-rose-100/80"
-        >
-          {isEnglish
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-5 text-sm text-rose-100/80">
+          <p role="status">{isEnglish
             ? "Public albums are temporarily unavailable."
-            : "អាល់ប៊ុមសាធារណៈមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
-        </p>
+            : "អាល់ប៊ុមសាធារណៈមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}</p>
+          <GalleryRetryButton kind="albums" onRetry={retry} en={isEnglish}/>
+        </div>
       </section>
     );
   }

@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import type { LightboxPhoto } from "./PhotoLightbox";
 const PhotoLightbox = dynamic(() => import("./PhotoLightbox"));
 import { useLanguage } from "./LanguageContext";
+import GalleryRetryButton from "./GalleryRetryButton";
 import type { usePublicMemoryPhotos } from "./usePublicMemoryPhotos";
 import { matchesGalleryText, normalizeGalleryQuery } from "../../lib/gallerySearch";
 import { formatMemoryCalendarDate, memoryCalendarDates, memoryMonthGrid, memoryWeekdays } from "../../lib/memoryCalendar";
@@ -22,7 +23,7 @@ export default function UploadedMemoryGallery({
 }) {
   const { language } = useLanguage();
   const isEnglish = language === "en";
-  const { photos, loading, error } = library;
+  const { photos, loading, error, retry } = library;
   const [recap, playYear] = useState(false);
   const [focusMonth, focus] = useState("");
   const calendar = useMemo(()=>memoryCalendarDates(photos.map(photo => photo.memoryDate)),[photos]);
@@ -209,14 +210,12 @@ export default function UploadedMemoryGallery({
         </p>
       )}
       {error && (
-        <p
-          role="status"
-          className="rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-6 text-sm text-rose-100/80"
-        >
-          {isEnglish
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200/20 bg-rose-200/[0.05] p-6 text-sm text-rose-100/80">
+          <p role="status">{isEnglish
             ? "Uploaded photos are temporarily unavailable."
-            : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}
-        </p>
+            : "រូបថតដែលបានបង្ហោះមិនអាចបង្ហាញបានបណ្ដោះអាសន្នទេ។"}</p>
+          <GalleryRetryButton kind="photos" onRetry={retry} en={isEnglish}/>
+        </div>
       )}
       {!loading && !error && visiblePhotos.length === 0 && (
         <p className="rounded-2xl border border-white/10 bg-white/[0.035] p-8 text-center text-sm text-slate-300">
