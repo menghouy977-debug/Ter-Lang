@@ -1339,3 +1339,21 @@ html[data-weekday-theme] .story-hero .story-frame::before {border-color:var(--ro
   html[data-weekday-theme] .story-hero:has([data-weekday-scene]:not([data-motion=still]):not([data-motion=light])) .story-frame::before {animation:weekday-frame-glow 5s ease-in-out infinite alternate}
   @keyframes weekday-frame-glow {from{opacity:.5;transform:scale(.995)}to{opacity:.95;transform:scale(1.01)}}
 }
+
+/* Cinematic editions give the portrait a luminous double mat without animating image content. */
+html[data-weekday-theme] .story-hero {background:var(--paper)}
+html[data-weekday-theme] .story-hero::after{display:none}
+html[data-weekday-theme] .story-hero .story-frame::before{
+ inset:-10px;border:1.5px solid color-mix(in srgb,var(--weekday-accent) 85%,transparent);
+ box-shadow:0 0 0 6px color-mix(in srgb,var(--weekday-accent) 13%,transparent),0 0 35px color-mix(in srgb,var(--weekday-accent) 29%,transparent),inset 0 0 16px color-mix(in srgb,var(--weekday-accent) 12%,transparent);
+}
+html[data-weekday-theme] .story-hero .story-frame {box-shadow:0 26px 55px #07111d70}
+html[data-weekday-theme="weekday-sunday"] .story-hero .story-frame::before{border:3px double #e9d5a9}
+html[data-weekday-theme="weekday-tuesday"] .story-hero .story-frame::before{border:2px solid #f3bbd0;box-shadow:0 0 0 6px #e5a2bc30,0 0 40px #ec9cb36b}
+html[data-weekday-theme="weekday-wednesday"] .story-hero .story-frame::before{border:2px solid #9debe9;box-shadow:0 0 0 6px #86b4ed20,0 0 28px #7feff372,0 0 58px #ad9bfa40}
+@media(prefers-reduced-motion:no-preference){
+ html[data-weekday-theme] .story-hero:has([data-weekday-scene]:not([data-motion=still]):not([data-scene-paused=true])) .story-frame {animation:portrait-in .7s cubic-bezier(.18,.72,.23,1) both}
+ html[data-weekday-theme] .story-hero:has([data-weekday-scene][data-scene-paused=true]) .story-frame::before{animation-play-state:paused}
+}
+
+@media(max-width:759px){html[data-weekday-theme] .story-hero{padding-top:12rem}}

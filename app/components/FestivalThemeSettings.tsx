@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence } from "framer-motion";
+
 import dynamic from "next/dynamic";
 import { useLanguage } from "./LanguageContext";
 
@@ -35,9 +35,9 @@ export default function FestivalThemeSettings() {
         <span aria-hidden="true">✦</span>
       </button>
 
-      <AnimatePresence>
+
         {open && <FestivalPanel setOpen={setOpen} />}
-      </AnimatePresence>
+
     </>
   );
 }

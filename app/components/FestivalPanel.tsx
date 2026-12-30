@@ -97,7 +97,7 @@ export default function FestivalPanel({
       aria-label={isEnglish ? "Theme settings" : "ការកំណត់រូបរាង"}
       initial={{ opacity: 0, y: -8, scale: 0.98 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: -8, scale: 0.98 }}
+
       transition={{ duration: 0.18 }}
       className="festival-theme-panel fixed right-3 top-[5.5rem] z-[70] max-h-[calc(100svh-7rem)] w-[min(24rem,calc(100vw-2.25rem))] overflow-y-auto rounded-2xl border border-white/15 bg-[#11141b]/95 p-4 text-[#f4f1ea] shadow-2xl backdrop-blur-2xl sm:right-6 sm:p-5"
     >
