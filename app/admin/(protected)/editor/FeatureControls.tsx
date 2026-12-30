@@ -5,6 +5,7 @@ import { eligibleDailyMemories, type DailyPhoto, type DailyAlbum } from "../../.
 import { loadDailyMemoryLedger } from "../../../components/dailyMemoryFeed";
 
 const switches = [
+  { id:"newYearCountdown", en:"New Year countdown", km:"រាប់ថយក្រោយឆ្លងឆ្នាំ", noteEn:"Show the homepage countdown on December 31 and celebration on January 1 (Cambodia time).", noteKm:"បង្ហាញការរាប់ថយក្រោយនៅទំព័រដើមថ្ងៃទី ៣១ ធ្នូ និងការអបអរឆ្នាំថ្មីថ្ងៃទី ១ មករា (ម៉ោងកម្ពុជា)។" },
   { id:"favoritesShelf", en:"My Favorites collection", km:"បណ្តុំរូបថតដែលចូលចិត្ត", noteEn:"Show the browser-only favorites collection, plus album heart buttons and the Favorites filter.", noteKm:"បង្ហាញបណ្តុំរូបថតដែលចូលចិត្តក្នុងកម្មវិធីរុករក ប៊ូតុងបេះដូង និងតម្រងក្នុងអាល់ប៊ុម។" },
   { id:"dailyMemory", en:"Memory of the Day", km:"អនុស្សាវរីយ៍ប្រចាំថ្ងៃ", noteEn:"Show or hide the homepage memory postcard.", noteKm:"បង្ហាញ ឬលាក់រូបអនុស្សាវរីយ៍នៅទំព័រដើម។" },
   { id:"memoryCalendar", en:"Memory calendar & year in review", km:"ប្រតិទិនអនុស្សាវរីយ៍ និងការរំលឹកប្រចាំឆ្នាំ", noteEn:"Show or hide the calendar and yearly slideshow in More memories. Photos and date filters stay unchanged.", noteKm:"បង្ហាញ ឬលាក់ប្រតិទិន និងការបញ្ចាំងរូបថតប្រចាំឆ្នាំ។ រូបថត និងតម្រងកាលបរិច្ឆេទនៅតែដដែល។" },

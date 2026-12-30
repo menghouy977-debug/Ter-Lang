@@ -10,6 +10,8 @@ import OurDates from "./components/OurDates";
 import RomanticSections from "./components/RomanticSections";
 import PublicGalleryStats from "./components/PublicGalleryStats";
 import DailyMemory from "./components/DailyMemory";
+import NewYearCountdown from "./components/NewYearCountdown";
+import { isNewYearDay } from "../lib/newYearCountdown";
 import WelcomeExperience from "./components/WelcomeExperience";
 import WeekdayScene from "./components/WeekdayScene";
 import {FestivalHeroScene} from "./components/FestivalStage";
@@ -22,7 +24,7 @@ import { WEEKDAY_THEMES, type WeekdayThemeId, type DisplayThemeId } from "../con
 export default function Homepage({ previewDay, previewWeekday, previewFestival }: { previewDay?: string; previewWeekday?: WeekdayThemeId; previewFestival?: DisplayThemeId }) {
   const { language } = useLanguage();
   const story = useStory();
-  const {activeWeekday,activeTheme} = useFestivalTheme();
+  const {activeWeekday,activeTheme,currentCambodiaDate} = useFestivalTheme();
   const festival=previewDay?previewFestival:activeTheme;
   const edition = WEEKDAY_THEMES.find(theme => theme.id === (previewDay ? previewWeekday : activeWeekday));
   const storyReady = useContext(StoryReady);
@@ -101,6 +103,7 @@ export default function Homepage({ previewDay, previewWeekday, previewFestival }
       </section>
 
       <div id="home-sections" className="scroll-mt-24">
+        {!previewDay && storyReady && story.features.newYearCountdown && isNewYearDay(currentCambodiaDate) && <NewYearCountdown />}
         {!previewDay && storyReady && story.features.dailyMemory && <DailyMemory />}
         {story.sections.map((k) =>
           k === "dates" ? (

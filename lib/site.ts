@@ -32,6 +32,7 @@ export type GalleryLayout = "choice" | "choiceCompact" | "spacious" | "compact";
 export const defaultWebsiteFeatures = {
   galleryLayout: "choice" as GalleryLayout,
   dailyMemory: true,
+  newYearCountdown: true,
   galleryShortcuts: true,
   photoFilmstrip: true,
   favoritesShelf: true,
@@ -45,7 +46,7 @@ export function parseWebsiteFeatures(input: unknown): WebsiteFeatures {
   if (input === undefined) return result;
   if (!input || typeof input !== "object" || Array.isArray(input)) throw Error("Invalid website features");
   const data = input as Partial<WebsiteFeatures>;
-  for (const key of ["dailyMemory", "galleryShortcuts", "photoFilmstrip", "favoritesShelf", "memoryCalendar"] as const) {
+  for (const key of ["dailyMemory", "galleryShortcuts", "photoFilmstrip", "favoritesShelf", "memoryCalendar", "newYearCountdown"] as const) {
     if (data[key] === undefined) continue;
     if (typeof data[key] !== "boolean") throw Error("Invalid feature switch");
     result[key] = data[key];

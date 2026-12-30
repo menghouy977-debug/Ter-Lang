@@ -1,0 +1,33 @@
+.section {
+  position:relative; z-index:1; padding:clamp(1.5rem,4vw,3.25rem) clamp(1rem,5vw,3rem) 0; max-width:88rem; margin-inline:auto;
+}
+.card {
+  position:relative; isolation:isolate; overflow:hidden; display:grid; grid-template-columns:1fr minmax(0,.86fr); align-items:center;
+  gap:clamp(1.5rem,4vw,4rem); padding:clamp(1.25rem,4.5vw,4.2rem); border:1px solid #d7b27666; border-radius:clamp(1.3rem,3vw,2.6rem);
+  color:#fff5e5; background:radial-gradient(ellipse at 82% 18%,#77544366,transparent 55%),radial-gradient(ellipse at 15% 110%,#66394e60,transparent 56%),linear-gradient(135deg,#15101d,#21182d 56%,#181319);
+  box-shadow:inset 0 1px #fbdfad20,0 22px 50px #0005;
+}
+.decoration {position:absolute; inset:0; z-index:-1; pointer-events:none; overflow:hidden}
+.decoration i {position:absolute; width:clamp(8px,1.3vw,15px); height:clamp(8px,1.3vw,15px); background:#f7d99d; clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%); animation:twinkle 5.7s ease-in-out infinite; opacity:.5}
+.decoration i:nth-child(1){left:8%;top:17%}.decoration i:nth-child(2){left:45%;top:11%;animation-delay:-2s}.decoration i:nth-child(3){right:7%;top:12%;animation-delay:-4s}.decoration i:nth-child(4){right:18%;bottom:14%;animation-delay:-1s}.decoration i:nth-child(5){left:49%;bottom:19%;animation-delay:-3.3s}.decoration i:nth-child(6){right:3%;bottom:44%;animation-delay:-4.5s}
+.orbit {position:absolute;width:38%;aspect-ratio:1;border:1px solid #eed1a235;right:-5%;top:-60%;border-radius:50%;box-shadow:0 0 0 1.6rem #f7d99d09,0 0 0 3.5rem #f7d99d08}
+.shimmer {position:absolute; inset:-25% -50%;background:linear-gradient(115deg,transparent 39%,#f7d99d0c 48%,transparent 57%);transform:translateX(-45%);animation:sweep 12s ease-in-out infinite}
+.copy,.clock{position:relative;min-width:0}
+.kicker{font-size:clamp(.68rem,1.45vw,.83rem);color:#f2cc99;letter-spacing:.14em;font-weight:700;text-transform:uppercase;margin-bottom:.85rem}
+.kicker span{font-size:1.1rem;margin-right:.4rem;color:#ffd98f}
+.copy h2{font-family:var(--font-serif,Georgia,serif);font-size:clamp(1.75rem,4.3vw,3.5rem);line-height:1.14;font-weight:400;overflow-wrap:anywhere;color:#fff3dc}
+.description{margin-top:1rem;color:#eddddb;font-size:clamp(.9rem,1.4vw,1.06rem);line-height:1.65;max-width:34rem}
+.link{display:inline-flex;align-items:center;gap:.9rem;margin-top:1.35rem;min-height:44px;padding:.55rem 1.05rem;border:1px solid #e8c08d70;border-radius:999px;font-size:.84rem;color:#ffe4b5;transition:background .2s,border-color .2s}
+.link:hover,.link:focus-visible{background:#dbb57821;border-color:#f4d6a7;outline-offset:4px}
+.clock{text-align:center}
+.year{font-family:var(--font-serif,Georgia,serif);font-size:clamp(3rem,8vw,6rem);line-height:1.02;color:#ffe0a6;letter-spacing:.035em;text-shadow:0 0 32px #e7a96660;font-variant-numeric:lining-nums tabular-nums}
+.digits{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(.35rem,1.3vw,.85rem);margin-top:1.2rem}
+.number{display:flex;flex-direction:column;min-width:0;align-items:center;padding:clamp(.55rem,2vw,1rem) .15rem;border:1px solid #f8d49f40;border-radius:.85rem;background:linear-gradient(160deg,#ffffff0d,#00000024);box-shadow:inset 0 1px #fff3db12}
+.number strong{font-size:clamp(1.5rem,4.2vw,2.8rem);line-height:1.15;font-variant-numeric:tabular-nums;color:#fff0d1;font-weight:600}
+.number span{font-size:clamp(.63rem,1.2vw,.8rem);margin-top:.45rem;color:#e8cfae}
+.wish{margin-top:1rem;color:#ffe0b1;font-size:clamp(1rem,2vw,1.5rem);font-weight:500;line-height:1.6}
+.wish span{color:#f4d48e;font-size:.8em}
+@keyframes twinkle{0%,100%{transform:scale(.7) rotate(0deg);opacity:.28}50%{transform:scale(1.22) rotate(28deg);opacity:.92}}
+@keyframes sweep{0%,22%{transform:translateX(-50%);opacity:0}55%{opacity:1}85%,100%{transform:translateX(48%);opacity:0}}
+@media(max-width:759px){.card{grid-template-columns:1fr;gap:1.2rem;padding:1.35rem}.copy{text-align:center}.description{margin-inline:auto}.year{font-size:clamp(3rem,12vw,4.5rem)}.clock{padding-top:.8rem;border-top:1px solid #f8d49f28}.number strong{font-size:clamp(1.4rem,7vw,2.2rem)}.orbit{width:64%;top:-24%}}
+@media(prefers-reduced-motion:reduce){.decoration i,.shimmer{animation:none}.shimmer{display:none}.link{transition:none}}
