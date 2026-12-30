@@ -1549,3 +1549,21 @@ html[data-theme=light][data-festival-motion] :is([data-love-letter-trigger],[dat
     scroll-margin-top:calc(var(--admin-header-height, 140px) + var(--editor-toolbar-height, 120px) + 12px);
   }
 }
+
+/* On short landscape screens a stacked sticky header and editor toolbar can
+   occupy the entire viewport. Let navigation scroll away; retain the save
+   toolbar and compute section offsets from its actual compact height. */
+@media (max-height:500px){
+  [data-admin-navigation]{position:relative;top:auto;}
+  .editor .editor-action-bar{top:0;padding:.5rem;gap:.4rem;}
+  .editor :is(#editor-sections,#editor-profile,#website-features){scroll-margin-top:1rem;}
+  .editor .editor-public-section,
+  .editor .editor-public-section :is(input,textarea,select,button){
+    scroll-margin-top:calc(var(--editor-toolbar-height, 90px) + 12px);
+  }
+}
+@media (min-width:640px) and (max-height:500px){
+  body:has([data-admin-navigation]) :is(#dashboard-section-start,#upload,#upload-album,#upload-more,#manage){
+    scroll-margin-top:1rem;
+  }
+}
