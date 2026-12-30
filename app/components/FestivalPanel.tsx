@@ -101,12 +101,12 @@ export default function FestivalPanel({
       transition={{ duration: 0.18 }}
       className="festival-theme-panel fixed right-3 top-[5.5rem] z-[70] max-h-[calc(100svh-7rem)] w-[min(24rem,calc(100vw-2.25rem))] overflow-y-auto rounded-2xl border border-white/15 bg-[#11141b]/95 p-4 text-[#f4f1ea] shadow-2xl backdrop-blur-2xl sm:right-6 sm:p-5"
     >
-      <div className="flex items-start justify-between gap-4">
+      <div className="theme-panel-header flex items-start justify-between gap-3">
         <div>
-          <h2 className="font-serif text-2xl">
+          <h2 className="font-serif text-xl">
             {isEnglish ? "Theme Settings" : "ការកំណត់រូបរាង"}
           </h2>
-          <p className="mt-1 text-xs text-white/65">
+          <p aria-live="polite" className="mt-1 text-xs text-white/75">
             {isEnglish ? "Current look:" : "រូបរាងបច្ចុប្បន្ន៖"} {currentName}
           </p>
         </div>
@@ -114,53 +114,47 @@ export default function FestivalPanel({
           type="button"
           onClick={() => setOpen(false)}
           aria-label={isEnglish ? "Close theme settings" : "បិទការកំណត់រូបរាង"}
-          className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-white/10 text-lg text-white/75 hover:bg-white/10"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-white/15 text-xl text-white/90 hover:bg-white/10"
         >
           ×
         </button>
       </div>
-      <fieldset className="mt-4 space-y-2">
-        <legend className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-[#d8b576]">
+      <fieldset className="mt-2 min-w-0">
+        <legend className="mb-1 text-xs font-medium uppercase tracking-[0.16em] text-[#d8b576]">
           {isEnglish ? "Choose a mode" : "ជ្រើសរើសរបៀប"}
         </legend>
+        <div className="grid grid-cols-3 gap-1.5">
         {modes.map((option) => (
           <button
             type="button"
             key={option.id}
             aria-pressed={mode === option.id}
             onClick={() => setMode(option.id)}
-            className={`w-full rounded-xl border p-3 text-left transition ${
+            className={`theme-mode-choice rounded-xl border px-2 py-2 text-center transition ${
               mode === option.id
                 ? "border-[#d8b576]/50 bg-[#d8b576]/[0.09]"
                 : "border-white/10 bg-white/[0.025] hover:border-white/20"
             }`}
           >
-            <span className="flex items-center justify-between gap-3">
-              <span className="text-sm font-medium">
+            <span className="flex items-center justify-center flex-wrap gap-1">
+              <span className="text-xs font-medium break-words">
                 {isEnglish ? option.en : option.km}
               </span>
-              <span
-                aria-hidden="true"
-                className={`grid h-4 w-4 place-items-center rounded-full border ${
-                  mode === option.id
-                    ? "border-[#e8c66d] text-[9px] text-[#e8c66d]"
-                    : "border-white/30"
-                }`}
-              >
-                {mode === option.id ? "●" : ""}
-              </span>
-            </span>
-            <span className="mt-1 block text-xs leading-5 text-white/60">
-              {isEnglish ? option.descriptionEn : option.descriptionKm}
+
             </span>
           </button>
         ))}
+        </div>
+        <p className="mt-1 text-xs leading-4 text-white/70">
+          {modes.find(option => option.id === mode)?.[isEnglish ? "descriptionEn" : "descriptionKm"]}
+        </p>
       </fieldset>
-      <fieldset className="mt-4">
+      <Intensity en={isEnglish} />
+      <fieldset className="mt-2 min-w-0">
         <legend className="mb-2 text-xs font-medium uppercase tracking-[0.14em] text-[#d8b576]">
           {isEnglish ? "Seven animated styles" : "រូបរាងមានចលនាទាំងប្រាំពីរ"}
         </legend>
-        <p className="mb-3 text-xs leading-5 text-white/70">{isEnglish ? "Tap any style to keep it. Choose Auto to rotate by day and celebrate special events." : "ចុចរូបរាងណាមួយដើម្បីប្រើ។ ជ្រើសស្វ័យប្រវត្តិដើម្បីប្តូរតាមថ្ងៃ និងពិធីពិសេស។"}</p>
+        <p className="mb-2 text-xs leading-4 text-white/70">{isEnglish ? "Tap a style to keep it." : "ចុចរូបរាងណាមួយដើម្បីប្រើ។ ជ្រើសស្វ័យប្រវត្តិដើម្បីប្តូរតាមថ្ងៃ និងពិធីពិសេស។"}</p>
         <div className="grid grid-cols-2 gap-2">
           {WEEKDAY_THEMES.map(theme => (
             <button key={theme.id} type="button" data-weekday-choice={theme.id} data-weekday-preview={theme.id}
@@ -176,7 +170,7 @@ export default function FestivalPanel({
       </fieldset>
       {mode === "manual" && (
         <div className="mt-4">
-          <p className="mb-2 text-xs font-medium uppercase tracking-[0.16em] text-[#d8b576]">
+          <p className="mb-1 text-xs font-medium uppercase tracking-[0.16em] text-[#d8b576]">
             {isEnglish ? "Festival themes" : "រូបរាងពិធីបុណ្យ"}
           </p>
           <div className="grid grid-cols-2 gap-2">
@@ -213,7 +207,7 @@ export default function FestivalPanel({
           </div>
         </div>
       )}
-      <Intensity en={isEnglish} />{" "}
+
       <section
         aria-labelledby="festival-status-heading"
         className="mt-4 rounded-xl border border-white/10 bg-white/[0.035] p-3"
