@@ -1419,3 +1419,59 @@ html[data-scroll-active] [data-weekday-panel]::after,html[data-scroll-active] [d
 .festival-theme-panel .weekday-choice-card small{font-size:.68rem}
 .festival-theme-panel :is(button,select):focus-visible{outline:2px solid #e8c66d;outline-offset:2px}
 @media(min-width:640px){.theme-panel-header{top:-1.25rem;margin:-1.25rem -1.25rem 0;padding:1.25rem 1.25rem .7rem}}
+
+/* A continuous edition from the page title through the final memory, without
+   re-rendering the large homepage scene on every route. Only four small
+   compositor-friendly ornaments exist; phones use two, and scrolling hides them. */
+html[data-weekday-motion] main[data-weekday-page]{
+ background-image:linear-gradient(90deg,color-mix(in srgb,var(--weekday-aura) 12%,transparent),transparent 25% 75%,color-mix(in srgb,var(--weekday-accent) 10%,transparent)),radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--weekday-accent) 13%,transparent),transparent 68%);
+ background-size:100% 1px,100% 28rem;background-repeat:repeat-y,no-repeat;
+}
+html[data-theme=light][data-weekday-motion] main[data-weekday-page]{
+ background-image:linear-gradient(90deg,color-mix(in srgb,var(--weekday-aura) 13%,transparent),transparent 25% 75%,color-mix(in srgb,var(--weekday-accent) 17%,transparent)),radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--weekday-accent) 19%,transparent),transparent 68%);
+}
+html[data-weekday-motion] main :is(input[type=range],input[type=checkbox],input[type=radio],progress){accent-color:var(--rose)}
+html[data-weekday-motion] [data-owner-credit]{background:linear-gradient(105deg,var(--background),var(--paper),var(--background));color:var(--ink);border-color:var(--rule)}
+html[data-weekday-motion] [data-owner-credit]>span:first-child{color:var(--rose)}
+html[data-weekday-motion] .story-dust{display:none}
+html[data-weekday-motion] main :is([data-gallery-card],[data-album-photo],[data-favorite-photo],[data-memory-calendar],[data-calendar-month],.gallery-quick-card,.daily-memory-card){border-color:var(--rule)}
+[data-weekday-atmosphere]{display:contents;pointer-events:none}
+[data-weekday-atmosphere] i{
+ position:fixed;z-index:4;pointer-events:none;display:block;width:clamp(64px,9vw,128px);height:clamp(42px,6vw,78px);
+ background:var(--weekday-section-art) center/contain no-repeat;opacity:.65;contain:paint;
+ transform-origin:center;--drift:10px;--delay:0s;--edition-motion:edition-garden-sway;
+}
+[data-weekday-atmosphere] i:nth-child(1){left:0;top:32%;--delay:-2s}
+[data-weekday-atmosphere] i:nth-child(2){right:0;top:63%;--delay:-5s;--drift:-10px}
+[data-weekday-atmosphere] i:nth-child(3){right:0;top:24%;--delay:-4s;--drift:-8px;width:80px;height:50px;opacity:.4}
+[data-weekday-atmosphere] i:nth-child(4){left:0;top:77%;--delay:-6s;--drift:8px;width:76px;height:48px;opacity:.4}
+html[data-weekday-theme=weekday-tuesday] [data-weekday-atmosphere] i{--edition-motion:edition-petal-waltz}
+html[data-weekday-theme=weekday-wednesday] [data-weekday-atmosphere] i{--edition-motion:edition-butterfly-flight}
+html[data-weekday-theme=weekday-thursday] [data-weekday-atmosphere] i{--edition-motion:edition-lantern-sway}
+html[data-weekday-theme=weekday-friday] [data-weekday-atmosphere] i{--edition-motion:edition-lotus-float}
+html[data-weekday-theme=weekday-saturday] [data-weekday-atmosphere] i{--edition-motion:edition-petal-waltz}
+html[data-weekday-theme=weekday-sunday] [data-weekday-atmosphere] i{--edition-motion:edition-chandelier-sway}
+html[data-weekday-motion=normal] [data-weekday-atmosphere] i:nth-child(n+3),
+html[data-weekday-motion=light] [data-weekday-atmosphere] i:nth-child(n+3){display:none}
+html[data-weekday-motion=light] [data-weekday-atmosphere] i{opacity:.35}
+html[data-weekday-motion=still] [data-weekday-atmosphere] i{display:none}
+@media(max-width:759px){
+ [data-weekday-atmosphere] i{width:52px;height:36px;opacity:.58;--drift:5px}
+ [data-weekday-atmosphere] i:nth-child(1){left:-7px;top:35%}
+ [data-weekday-atmosphere] i:nth-child(2){right:-7px;top:67%;--drift:-5px}
+ [data-weekday-atmosphere] i:nth-child(n+3){display:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ html[data-weekday-motion]:not([data-weekday-motion=light]):not([data-weekday-motion=still]) [data-weekday-atmosphere] i{
+  animation:var(--edition-motion) 7s var(--delay) ease-in-out infinite alternate;
+ }
+ @keyframes edition-garden-sway{from{transform:translate3d(0,4px,0) rotate(-6deg);opacity:.45}to{transform:translate3d(var(--drift),-9px,0) rotate(8deg);opacity:.8}}
+ @keyframes edition-petal-waltz{from{transform:translate3d(0,-12px,0) rotate(-12deg);opacity:.42}to{transform:translate3d(var(--drift),13px,0) rotate(13deg);opacity:.8}}
+ @keyframes edition-butterfly-flight{0%{transform:translate3d(0,12px,0) rotate(-10deg) scale(.86);opacity:.45}45%{transform:translate3d(var(--drift),-12px,0) rotate(8deg) scale(1.04);opacity:.8}100%{transform:translate3d(0,-24px,0) rotate(-3deg) scale(.95);opacity:.6}}
+ @keyframes edition-lantern-sway{from{transform:translate3d(0,2px,0) rotate(-5deg);opacity:.4}to{transform:translate3d(var(--drift),-9px,0) rotate(7deg);opacity:.85}}
+ @keyframes edition-lotus-float{from{transform:translate3d(0,5px,0) rotate(-3deg) scale(.94);opacity:.45}to{transform:translate3d(var(--drift),-7px,0) rotate(3deg) scale(1.04);opacity:.83}}
+ @keyframes edition-chandelier-sway{from{transform:translate3d(0,0,0) rotate(-4deg);opacity:.45}to{transform:translate3d(var(--drift),3px,0) rotate(5deg);opacity:.85}}
+}
+html:is([data-scroll-active],[data-weekday-hero-visible]) [data-weekday-atmosphere]{visibility:hidden}
+html:is([data-scroll-active],[data-weekday-hero-visible]) [data-weekday-atmosphere] i{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){[data-weekday-atmosphere] i{animation:none!important;display:none}}

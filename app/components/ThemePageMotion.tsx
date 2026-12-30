@@ -19,6 +19,7 @@ export default function ThemePageMotion({weekday, preview=false}: {weekday: Week
     root.dataset.weekdayMotion=level;
     const seen=new Set<HTMLElement>();
     const mark=(node:HTMLElement,visible:boolean)=>{
+      if(node.matches(".story-hero")){root.toggleAttribute("data-weekday-hero-visible",visible);return}
       node.toggleAttribute("data-weekday-inview",visible);
       if(visible)node.setAttribute("data-weekday-arrived","");
     };
@@ -37,10 +38,12 @@ export default function ThemePageMotion({weekday, preview=false}: {weekday: Week
       scanFrame=0;
       if(root!.hasAttribute("data-scroll-active")){needsScan=true;return}
       needsScan=false;
-      for(const node of seen){if(!node.isConnected){observer.unobserve(node);seen.delete(node)}}
-      for(const node of Array.from(doc!.querySelectorAll<HTMLElement>("main h1, main h2, main section:not(.story-hero), main footer, [data-owner-credit], [data-album-header]")).slice(0,100)){
-        if(seen.has(node)||node.closest(".story-hero")||node.closest('[role="dialog"]'))continue;
+      for(const node of seen){if(!node.isConnected){if(node.matches(".story-hero"))root!.removeAttribute("data-weekday-hero-visible");observer.unobserve(node);seen.delete(node);pending.delete(node)}}
+      for(const node of Array.from(doc!.querySelectorAll<HTMLElement>("main, main .story-hero, main h1, main h2, main section:not(.story-hero), main footer, [data-owner-credit], [data-album-header]")).slice(0,100)){
+        if(seen.has(node)||node.closest('[role="dialog"]')||(node.closest(".story-hero")&&!node.matches(".story-hero")))continue;
         seen.add(node);
+        if(node.matches("main")){node.setAttribute("data-weekday-page","");continue}
+        if(node.matches(".story-hero")){observer.observe(node);continue}
         if(node.matches("h1,h2"))node.setAttribute("data-weekday-heading","");
         else node.setAttribute("data-weekday-panel","");
         observer.observe(node);
@@ -70,8 +73,12 @@ export default function ThemePageMotion({weekday, preview=false}: {weekday: Week
       if(preview){win.removeEventListener("scroll",previewScroll);win.clearTimeout(settle);root.removeAttribute("data-scroll-active")}
       mutations.disconnect();scrollState.disconnect();observer.disconnect();win.cancelAnimationFrame(scanFrame);pending.clear();
       for(const node of seen)for(const name of ["data-weekday-heading","data-weekday-panel","data-weekday-inview","data-weekday-arrived"])node.removeAttribute(name);
+      for(const node of seen)node.removeAttribute("data-weekday-page");
+      root.removeAttribute("data-weekday-hero-visible");
       delete root.dataset.weekdayMotion;
     };
   },[weekday,level,preview]);
-  return <span ref={anchor} hidden aria-hidden="true"/>;
+  return <span ref={anchor} data-weekday-atmosphere aria-hidden="true">
+    <i/><i/><i/><i/>
+  </span>;
 }
