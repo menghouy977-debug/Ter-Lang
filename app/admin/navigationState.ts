@@ -25,3 +25,9 @@ export function photoUploadExitReason(uploading: boolean, statuses: readonly str
   if (uploading || statuses.includes("uploading")) return "uploading";
   return statuses.some(status => status !== "complete") ? "unfinished" : null;
 }
+
+// Never silently pick an unrelated album when multiple destinations are available.
+export function resolveUploadBatchAlbum(selectedId: string, albumIds: readonly string[]): string {
+  if (albumIds.includes(selectedId)) return selectedId;
+  return albumIds.length === 1 ? albumIds[0] : "";
+}

@@ -24,7 +24,16 @@ try{
    const p=await c.newPage(),errors=[];p.on("pageerror",e=>errors.push(e.message));
    await p.goto("/admin/photos#upload");await p.locator("[data-admin-photos]").waitFor();
    assert.equal(await p.locator("[data-photo-upload-exit]").count(),0);
+   const batch=p.locator("[data-upload-batch-album]");
+   const albumIds=await batch.locator('option:not([disabled])').evaluateAll(options=>options.map(o=>o.value));
+   assert(albumIds.length>=1);
+   const first=albumIds[0], last=albumIds.at(-1);
+   if(albumIds.length>1) assert.equal(await p.locator("#upload-album").isDisabled(),true);
+   await batch.selectOption(last);
    await p.locator('#upload input[type=file]').first().setInputFiles({name:"Synthetic preview.png",mimeType:"image/png",buffer:png});
+   assert.equal(await p.locator("#upload article select").nth(2).inputValue(),last);
+   await batch.selectOption(first);
+   assert.equal(await p.locator("#upload article select").nth(2).inputValue(),last);
    await p.locator('[data-photo-upload-exit="unfinished"]').waitFor();
    assert.match(await p.locator("[data-photo-upload-reminder]").innerText(),/1 photo/);
    assert.equal(await p.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented}),true);
@@ -38,9 +47,16 @@ try{
    await p.locator("#upload").getByRole("button",{name:"Remove",exact:true}).click();
    await p.locator("[data-photo-upload-exit]").waitFor({state:"detached"});
    assert.equal(await p.evaluate(()=>{const e=new Event("beforeunload",{cancelable:true});window.dispatchEvent(e);return e.defaultPrevented}),false);
+   await p.locator('#upload input[type=file]').first().setInputFiles([{name:"Batch one.png",mimeType:"image/png",buffer:png},{name:"Batch two.png",mimeType:"image/png",buffer:png}]);
+   assert.deepEqual(await p.locator("#upload article").evaluateAll(articles=>articles.map(a=>a.querySelectorAll("select")[2].value)),[first,first]);
+   await p.locator('#upload input[type=file]').last().setInputFiles({name:"Standalone.png",mimeType:"image/png",buffer:png});
+   assert.deepEqual(await p.locator("#upload article").evaluateAll(articles=>articles.map(a=>a.querySelectorAll("select")[1].value)),["album","album","more"]);
+   assert.deepEqual(await p.locator("#upload article").evaluateAll(articles=>articles.map(a=>Array.from(a.querySelectorAll("select")).at(-1).value)),["private","private","private"]);
+   for(let i=0;i<3;i++) await p.locator("#upload").getByRole("button",{name:"Remove",exact:true}).first().click();
+   await p.locator("[data-photo-upload-exit]").waitFor({state:"detached"});
    await overview.click();await p.locator("[data-admin-dashboard]").waitFor();
    assert(!attemptedUpload);assert.deepEqual(errors,[]);
-   console.log("PASS photo draft preserved on canceled navigation, task tabs, refresh warning, no-warning after removal",width,height);
+   console.log("PASS batch destination, unchanged drafts, private More memories, navigation guard",width,height);
   }finally{await c.close()}
  }
 }finally{await browser.close()}

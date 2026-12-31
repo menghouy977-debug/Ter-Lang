@@ -9,7 +9,7 @@ import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSugges
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { photoViewFromHash, pushAdminHash, photoUploadExitReason } from "../../navigationState";
+import { photoViewFromHash, pushAdminHash, photoUploadExitReason, resolveUploadBatchAlbum } from "../../navigationState";
 import type { AdminAlbumOption } from "../../../../lib/albums/admin";
 import type { AdminPhotoView } from "../../../../lib/photos/admin";
 import {
@@ -237,6 +237,10 @@ export default function PhotoManagement({
   const router = useRouter();
   const [drafts, setDrafts] = useState<UploadDraft[]>([]);
   const [photoView,setPhotoView]=useState<"upload"|"manage">("upload");
+  const [filterAlbumId, setFilterAlbumId] = useState("");
+  const [term,setTerm]=useState("");
+  const [scope,setScope]=useState<LibraryScope>("");
+  const [destinationFilter,setDestinationFilter]=useState<"all"|"albums"|"more">("all");
   useEffect(()=>{
     let frame=0, scrollFrame=0;
     const applyHash=()=>{
@@ -259,6 +263,8 @@ export default function PhotoManagement({
   const normalAlbums = albums.filter((album) =>
     album.id !== MORE_MEMORIES_ALBUM_ID && album.slug !== MORE_MEMORIES_ALBUM_SLUG,
   );
+  const [selectedBatchAlbum, setSelectedBatchAlbum] = useState("");
+  const batchAlbumId = resolveUploadBatchAlbum(selectedBatchAlbum, normalAlbums.map(album => album.id));
   const managementAlbums = albums.map((album) =>
     album.id === MORE_MEMORIES_ALBUM_ID || album.slug === MORE_MEMORIES_ALBUM_SLUG
       ? { ...album, name: isEnglish ? "More memories" : "អនុស្សាវរីយ៍បន្ថែម (More memories)" }
@@ -278,10 +284,6 @@ export default function PhotoManagement({
     window.addEventListener("beforeunload", guard);
     return () => window.removeEventListener("beforeunload", guard);
   }, [uploadExitReason]);
-  const [filterAlbumId, setFilterAlbumId] = useState("");
-  const [term,setTerm]=useState("");
-  const [scope,setScope]=useState<LibraryScope>("");
-  const [destinationFilter,setDestinationFilter]=useState<"all"|"albums"|"more">("all");
   const matchingPhotos=photos.filter(p=>(destinationFilter==="all"||(destinationFilter==="more"?p.album_id===MORE_MEMORIES_ALBUM_ID:p.album_id!==MORE_MEMORIES_ALBUM_ID))&&(!filterAlbumId||p.album_id===filterAlbumId)&&matchesGalleryText(term,p.title,p.description,p.memory_date));
   const filtered=matchingPhotos.filter(p=>matchesLibraryScope(p,scope));
   const counts=Object.fromEntries(libraryScopes.map(key=>[key,matchingPhotos.filter(photo=>matchesLibraryScope(photo,key)).length])) as Record<LibraryScope,number>;
@@ -304,9 +306,9 @@ export default function PhotoManagement({
 
   function addFiles(files: FileList | null, destination: "album" | "more") {
     if (!files || uploading) return;
-    if (destination === "album" && !normalAlbums.length) {
+    if (destination === "album" && !batchAlbumId) {
       setSelectionError(isEnglish
-        ? "Create a photo album first, or use Upload to More memories."
+        ? "Choose a photo album first, or use Upload to More memories."
         : "សូមបង្កើតអាល់ប៊ុមរូបថតជាមុន ឬប្រើ Upload to More memories។");
       return;
     }
@@ -334,7 +336,7 @@ export default function PhotoManagement({
         description: "",
         memoryDate: "",
         category: "other",
-        albumId: destination === "more" ? MORE_MEMORIES_ALBUM_ID : normalAlbums[0]?.id ?? "",
+        albumId: destination === "more" ? MORE_MEMORIES_ALBUM_ID : batchAlbumId,
         visibility: "private",
         progress: 0,
         status: "queued",
@@ -498,10 +500,24 @@ export default function PhotoManagement({
             </div>
           </div>
 
+          {normalAlbums.length > 0 && (
+            <div className="mt-6 rounded-xl border border-[#d8b576]/25 bg-[#d8b576]/5 p-4">
+              <label className="block space-y-1.5 text-sm text-slate-300">
+                <span>{isEnglish ? "Album for the next batch" : "អាល់ប៊ុមសម្រាប់រូបថតក្រុមបន្ទាប់"}</span>
+                <select data-upload-batch-album value={batchAlbumId} disabled={uploading}
+                  onChange={(event) => setSelectedBatchAlbum(event.target.value)}
+                  className="min-h-11 w-full rounded-lg border border-white/10 bg-[#171319] px-3 py-2 text-sm text-white focus:border-[#d8b576]/60 disabled:opacity-50">
+                  {!batchAlbumId && <option value="" disabled>{isEnglish ? "Select an album first" : "ជ្រើសរើសអាល់ប៊ុមជាមុន"}</option>}
+                  {normalAlbums.map(album => <option key={album.id} value={album.id}>{album.name}{album.visibility === "private" ? (isEnglish ? " (Private album)" : " (អាល់ប៊ុមឯកជន)") : ""}</option>)}
+                </select>
+              </label>
+              <p className="mt-2 text-xs leading-relaxed text-slate-400">{isEnglish ? "Applies only to newly selected album photos. Existing drafts and More memories stay unchanged; each photo can still be edited individually." : "អនុវត្តតែលើរូបថតអាល់ប៊ុមដែលជ្រើសថ្មី។ រូបថតដែលបានជ្រើសរួច និង More memories មិនផ្លាស់ប្តូរទេ។ អ្នកនៅតែអាចកែរូបថតនីមួយៗបាន។"}</p>
+            </div>
+          )}
           <div className="mt-6 grid gap-4 sm:grid-cols-2" role="group" aria-label={isEnglish ? "Choose an upload destination" : "ជ្រើសទីតាំងបង្ហោះរូបថត"}>
             <button
               type="button"
-              disabled={uploading || normalAlbums.length === 0}
+              disabled={uploading || !batchAlbumId}
               id="upload-album"
               onClick={() => albumPicker.current?.click()}
               className="group scroll-mt-4 sm:scroll-mt-40 rounded-2xl border border-[#d8b576]/45 bg-[#d8b576]/10 p-5 text-left transition hover:bg-[#d8b576]/20 disabled:cursor-not-allowed disabled:opacity-50"
@@ -515,6 +531,7 @@ export default function PhotoManagement({
               <span className="mt-4 inline-block rounded-full border border-current/30 px-4 py-2 text-sm text-[#f2d6a0]">
                 {isEnglish ? "Choose photos" : "ជ្រើសរូបថត"} →
               </span>
+              {normalAlbums.length > 0 && !batchAlbumId && <span className="mt-3 block text-xs text-[#f2d6a0]">{isEnglish ? "Select the album above to choose photos." : "ជ្រើសរើសអាល់ប៊ុមខាងលើជាមុន។"}</span>}
               {normalAlbums.length === 0 && (
                 <span className="mt-3 block text-xs text-rose-200">
                   {isEnglish ? "Create a photo album on the dashboard first." : "សូមបង្កើតអាល់ប៊ុមរូបថតនៅផ្ទាំងគ្រប់គ្រងជាមុន។"}
@@ -527,7 +544,7 @@ export default function PhotoManagement({
               accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
               multiple
               hidden
-              disabled={uploading || normalAlbums.length === 0}
+              disabled={uploading || !batchAlbumId}
               aria-label={isEnglish ? "Choose album photos" : "ជ្រើសរូបថតអាល់ប៊ុម"}
               onChange={(event) => {
                 addFiles(event.currentTarget.files, "album");
