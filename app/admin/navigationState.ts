@@ -19,3 +19,9 @@ export function editorSectionFromHash(hash: string): EditorSection | null {
   const section = hash.replace(/^#/, "");
   return editorSections.includes(section as EditorSection) ? section as EditorSection : null;
 }
+
+export type PhotoUploadExitReason = "uploading" | "unfinished" | null;
+export function photoUploadExitReason(uploading: boolean, statuses: readonly string[]): PhotoUploadExitReason {
+  if (uploading || statuses.includes("uploading")) return "uploading";
+  return statuses.some(status => status !== "complete") ? "unfinished" : null;
+}

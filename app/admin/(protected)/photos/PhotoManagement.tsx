@@ -9,7 +9,7 @@ import {photoSuggestion,type Suggestion} from "../../../../lib/photos/dateSugges
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { photoViewFromHash, pushAdminHash } from "../../navigationState";
+import { photoViewFromHash, pushAdminHash, photoUploadExitReason } from "../../navigationState";
 import type { AdminAlbumOption } from "../../../../lib/albums/admin";
 import type { AdminPhotoView } from "../../../../lib/photos/admin";
 import {
@@ -267,6 +267,17 @@ export default function PhotoManagement({
   const [selectionError, setSelectionError] = useState("");
   const pause=useRef(false);const [paused,setPaused]=useState(false);
   const [uploading, setUploading] = useState(false);
+  const unfinishedCount = drafts.filter(draft => draft.status !== "complete").length;
+  const uploadExitReason = photoUploadExitReason(uploading, drafts.map(draft => draft.status));
+  useEffect(() => {
+    if (!uploadExitReason) return;
+    const guard = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", guard);
+    return () => window.removeEventListener("beforeunload", guard);
+  }, [uploadExitReason]);
   const [filterAlbumId, setFilterAlbumId] = useState("");
   const [term,setTerm]=useState("");
   const [scope,setScope]=useState<LibraryScope>("");
@@ -454,7 +465,7 @@ export default function PhotoManagement({
   }
 
   return (
-    <main data-admin-photos data-photo-view={photoView} className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
+    <main data-admin-photos data-photo-view={photoView} data-photo-upload-exit={uploadExitReason || undefined} className="px-4 py-7 pb-24 sm:px-8 sm:py-10">
       <div className="mx-auto max-w-6xl">
         <p className="text-[10px] uppercase tracking-[0.32em] text-[#d8b576]">
           {isEnglish ? "Your private collection" : "បណ្ដុំរូបថតឯកជនរបស់អ្នក"}
@@ -465,7 +476,10 @@ export default function PhotoManagement({
 
         <nav data-photo-task-nav className="admin-photo-task-nav mt-5 grid grid-cols-2 items-stretch gap-2 sm:flex sm:flex-wrap sm:items-center" aria-label={isEnglish ? "Photo tasks" : "មុខងាររូបថត"}>
           {(["upload","manage"] as const).map(view=><button key={view} data-photo-task={view} type="button" aria-controls={view} aria-pressed={photoView===view} onClick={()=>chooseView(view)} className={`min-h-11 rounded-lg px-3 py-2 text-sm font-semibold leading-snug transition sm:px-4 ${photoView===view?"bg-[#d8b576]/15 text-[#f4d9aa] ring-1 ring-[#d8b576]/30":"border border-white/15 text-slate-200 hover:bg-white/5"}`}>{view==="upload"?(isEnglish?"Upload photos":"បង្ហោះរូបថត"):(isEnglish?"Manage existing photos":"គ្រប់គ្រងរូបថត")}</button>)}
-          {uploading&&<span role="status" className="col-span-2 text-xs text-[#d8b576] sm:text-sm">{isEnglish?"Upload in progress…":"កំពុងបង្ហោះ..."}</span>}
+          {uploadExitReason && <div data-photo-upload-reminder className="col-span-2 flex flex-wrap items-center gap-2 rounded-lg border border-[#d8b576]/25 bg-[#d8b576]/10 px-3 py-2 text-xs text-[#f4d9aa] sm:text-sm">
+            <span role="status">{isEnglish ? (uploadExitReason === "uploading" ? "Upload in progress. " : "") + unfinishedCount + " photo(s) not uploaded yet." : unfinishedCount + " រូបថតមិនទាន់បង្ហោះរួច"}</span>
+            {photoView === "manage" && <button type="button" onClick={() => chooseView("upload")} className="rounded-md border border-current/30 px-3 py-1.5 font-semibold hover:bg-white/10">{isEnglish ? "Return to upload" : "ត្រឡប់ទៅការបង្ហោះ"}</button>}
+          </div>}
         </nav>
         <section
           id="upload" hidden={photoView!=="upload"}

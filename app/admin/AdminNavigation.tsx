@@ -37,8 +37,16 @@ export default function AdminNavigation({ email, preview = false }: { email: str
     !document.querySelector('[data-editor-unsaved="true"]') ||
     window.confirm(en ? "You have unsaved editor changes. Leave without saving?" : "អ្នកមានការកែប្រែមិនទាន់រក្សាទុក។ ចាកចេញដោយមិនរក្សាទុកឬ?");
   const guardEditorLink = (event: { preventDefault: () => void }, href: string) => {
-    if (href.split("#")[0] !== pathname && !canLeaveEditor()) event.preventDefault();
+    if (href.split("#")[0] !== pathname && !canLeaveAdminPage()) event.preventDefault();
   };
+  function canLeaveAdminPage() {
+    if (pathname === "/admin/photos") {
+      const reason = document.querySelector("[data-photo-upload-exit]")?.getAttribute("data-photo-upload-exit");
+      if (reason === "uploading") return window.confirm(en ? "A photo upload is in progress. Leaving now may interrupt it. Leave anyway?" : "ការបង្ហោះរូបថតកំពុងដំណើរការ។ ចាកចេញឥឡូវនេះ អាចបញ្ឈប់ការបង្ហោះ។");
+      if (reason === "unfinished") return window.confirm(en ? "You have photos that haven't been uploaded. Leave anyway?" : "មានរូបថតដែលមិនទាន់បង្ហោះរួច។ ចាកចេញឥឡូវនេះ?");
+    }
+    return canLeaveEditor();
+  }
   const links = [
     { href: "/admin/dashboard#overview", en: "Overview", km: "ផ្ទាំងគ្រប់គ្រង", icon: "▦" },
     { href: "/admin/photos#upload", en: "Photos & uploads", km: "រូបថត និងការបង្ហោះ", icon: "▧" },
@@ -66,7 +74,7 @@ export default function AdminNavigation({ email, preview = false }: { email: str
               {(["km","en"] as const).map(lang=><button key={lang} type="button" onClick={()=>setLanguage(lang)} aria-pressed={language===lang} className={`rounded-md px-2.5 py-1.5 font-semibold ${language===lang?"bg-[#d8b576] text-[#20171a]":"text-slate-300 hover:text-white"}`}>{lang.toUpperCase()}</button>)}
             </div>
             <Link href="/" onNavigate={event => guardEditorLink(event, "/")} className="rounded-lg border border-white/15 px-3 py-2 text-slate-200 hover:bg-white/10">{en ? "View website ↗" : "មើលគេហទំព័រ ↗"}</Link>
-            {!preview && <form action={signOutAdmin} onSubmit={event => { if (!canLeaveEditor()) event.preventDefault(); }}><button type="submit" className="rounded-lg border border-rose-300/25 px-3 py-2 text-rose-200 hover:bg-rose-200/10">{en ? "Sign out" : "ចាកចេញ"}</button></form>}
+            {!preview && <form action={signOutAdmin} onSubmit={event => { if (!canLeaveAdminPage()) event.preventDefault(); }}><button type="submit" className="rounded-lg border border-rose-300/25 px-3 py-2 text-rose-200 hover:bg-rose-200/10">{en ? "Sign out" : "ចាកចេញ"}</button></form>}
             <AdminMusicDock className="w-full sm:w-60" />
           </div>
         </div>
