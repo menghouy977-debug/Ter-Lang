@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+import { createBrowserPreference } from "./browserPreference.mjs";
 
 export type Language = "km" | "en";
 
@@ -12,9 +13,10 @@ type LanguageContextValue = {
 export const LanguageContext = createContext<LanguageContextValue | null>(null);
 
 const LANGUAGE_CHANGE_EVENT = "language-change";
+const languagePreference = createBrowserPreference("localStorage", "language");
 
 function getLanguageSnapshot(): Language {
-  const savedLanguage = window.localStorage.getItem("language");
+  const savedLanguage = languagePreference.read();
   return savedLanguage === "en" || savedLanguage === "km" ? savedLanguage : "km";
 }
 
@@ -48,7 +50,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, [language]);
 
   const setLanguage = (nextLanguage: Language) => {
-    window.localStorage.setItem("language", nextLanguage);
+    languagePreference.write(nextLanguage);
     window.dispatchEvent(new Event(LANGUAGE_CHANGE_EVENT));
   };
 

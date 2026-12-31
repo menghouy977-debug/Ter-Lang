@@ -6,15 +6,17 @@ import {
   useEffect,
   useSyncExternalStore,
 } from "react";
+import { createBrowserPreference } from "./browserPreference.mjs";
 
 type Theme = "dark" | "light";
 
 export const ThemeContext = createContext<Theme | null>(null);
 const THEME_KEY = "our-memories-theme";
 const THEME_CHANGE_EVENT = "our-memories-theme-change";
+const themePreference = createBrowserPreference("localStorage", THEME_KEY);
 
 function getThemeSnapshot(): Theme {
-  return window.localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark";
+  return themePreference.read() === "light" ? "light" : "dark";
 }
 
 function getServerThemeSnapshot(): Theme {
@@ -56,7 +58,7 @@ export function useTheme() {
     theme,
     toggleTheme: () => {
       const nextTheme = theme === "dark" ? "light" : "dark";
-      window.localStorage.setItem(THEME_KEY, nextTheme);
+      themePreference.write(nextTheme);
       window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
     },
   };

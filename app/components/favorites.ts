@@ -1,13 +1,11 @@
 import { useSyncExternalStore } from "react";
+import { createBrowserPreference } from "./browserPreference.mjs";
 const FAVORITES_KEY = "our-memories-favorites";
 const FAVORITES_CHANGE_EVENT = "our-memories-favorites-change";
+const favoritePreference = createBrowserPreference("localStorage", FAVORITES_KEY);
 
 function getFavoritesSnapshot() {
-  try {
-    return window.localStorage.getItem(FAVORITES_KEY) ?? "";
-  } catch {
-    return "";
-  }
+  return favoritePreference.read() ?? "";
 }
 
 function getServerFavoritesSnapshot() {
@@ -36,10 +34,8 @@ export function useFavorites() {
   function toggle(src: string) {
     if (saved.has(src)) saved.delete(src);
     else saved.add(src);
-    try {
-      localStorage.setItem(FAVORITES_KEY, [...saved].join("\n"));
-      window.dispatchEvent(new Event(FAVORITES_CHANGE_EVENT));
-    } catch {}
+    favoritePreference.write([...saved].join("\n"));
+    window.dispatchEvent(new Event(FAVORITES_CHANGE_EVENT));
   }
   return { saved, toggle };
 }

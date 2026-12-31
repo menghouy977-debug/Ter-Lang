@@ -4,14 +4,16 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import { useLanguage } from "./LanguageContext";
+import { createBrowserPreference } from "./browserPreference.mjs";
 
 import {useStory} from "./StoryProvider";
 
 const WELCOME_KEY = "our-memories-welcome-seen";
 const WELCOME_CHANGE_EVENT = "our-memories-welcome-change";
+const welcomePreference = createBrowserPreference("sessionStorage", WELCOME_KEY);
 
 function isWelcomeVisible() {
-  return window.sessionStorage.getItem(WELCOME_KEY) !== "true";
+  return welcomePreference.read() !== "true";
 }
 
 function getServerWelcomeSnapshot() {
@@ -34,7 +36,7 @@ export default function WelcomeExperience() {
   const enterButtonRef = useRef<HTMLButtonElement>(null);
 
   const enterStory = useCallback(() => {
-    window.sessionStorage.setItem(WELCOME_KEY, "true");
+    welcomePreference.write("true");
     window.dispatchEvent(new Event(WELCOME_CHANGE_EVENT));
   }, []);
 
