@@ -247,7 +247,7 @@ export const WEEKDAY_THEMES = [
   { id: "weekday-monday", en: "Monday · Golden Bouquet", km: "ថ្ងៃចន្ទ · បាច់ផ្កាពណ៌មាស", icon: "☀", swatch: "#f1c878" },
   { id: "weekday-tuesday", en: "Tuesday · Rose Reverie", km: "ថ្ងៃអង្គារ · ក្តីស្រមៃពណ៌ផ្កាឈូក", icon: "❀", swatch: "#eda8b7" },
   { id: "weekday-wednesday", en: "Wednesday · Blue Butterfly", km: "ថ្ងៃពុធ · មេអំបៅពណ៌ខៀវ", icon: "❦", swatch: "#88cddd" },
-  { id: "weekday-thursday", en: "Thursday · Lavender Dusk", km: "ថ្ងៃព្រហស្បតិ៍ · ពន្លឺល្ងាចពណ៌ស្វាយ", icon: "☾", swatch: "#c5b2ed" },
+  { id: "weekday-thursday", en: "Thursday · Emerald Conservatory", km: "ថ្ងៃព្រហស្បតិ៍ · សួនមរកត", icon: "✦", swatch: "#a7cea4" },
   { id: "weekday-friday", en: "Friday · Moonlit Lotus", km: "ថ្ងៃសុក្រ · ផ្កាឈូកក្រោមពន្លឺចន្ទ", icon: "✿", swatch: "#c7d4f6" },
   { id: "weekday-saturday", en: "Saturday · Rose-Gold Orchid", km: "ថ្ងៃសៅរ៍ · ផ្កាអ័រគីដេពណ៌មាសផ្កាឈូក", icon: "❀", swatch: "#edbfaa" },
   { id: "weekday-sunday", en: "Sunday · Ivory Chandelier", km: "ថ្ងៃអាទិត្យ · ចង្កៀងគ្រីស្តាល់", icon: "✧", swatch: "#e8d7ba" },

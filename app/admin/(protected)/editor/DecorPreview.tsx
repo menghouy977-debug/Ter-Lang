@@ -13,7 +13,7 @@ import {
 import { useLanguage } from "../../../components/LanguageContext";
 import { RELATIONSHIP_START_DATE } from "../../../data/story";
 import WeekdayArtwork, {type SceneKind} from "../../../components/WeekdayArtwork";
-const artworkKinds: readonly SceneKind[] = ["sunrise","petals","aurora","moon","cosmos","sunset","pearls"];
+const artworkKinds: readonly SceneKind[] = ["sunrise","petals","aurora","conservatory","cosmos","sunset","pearls"];
 const HomePreview = dynamic(() => import("./HomePreview"), { ssr: false });
 const Stage = dynamic(() => import("../../../components/FestivalStage"));
 export default function DecorPreview({

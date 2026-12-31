@@ -105,3 +105,16 @@
 @keyframes orchidCanopy{from{rotate:-1.5deg;translate:-3px 1px}to{rotate:1.1deg;translate:4px 5px}}
 @keyframes orchidSway{from{rotate:-4deg}to{rotate:5deg}}
 @keyframes orchidSilk{from{translate:-18px 4px;scale:1 .96}to{translate:21px -3px;scale:1 1.04}}
+
+/* Thursday: gently moving botanical fronds and warm glasshouse light. */
+.art [data-motion-layer=garden-frond]{animation-name:gardenFrond;transform-origin:center bottom}
+.art [data-motion-layer=garden-canopy]{animation-name:gardenCanopy;transform-origin:center top}
+.art [data-motion-layer=garden-light]{animation-name:gardenLight}
+@keyframes gardenFrond{from{rotate:-3deg}to{rotate:4deg}}
+@keyframes gardenCanopy{from{rotate:-1deg;translate:-3px 1px}to{rotate:1.1deg;translate:4px 3px}}
+@keyframes gardenLight{from{translate:-14px 4px;opacity:.48}to{translate:17px -3px;opacity:.9}}
+@media(max-width:759px){
+ .art [data-mobile-anchor=conservatory]{translate:-255px -90px}
+ .art [data-mobile-anchor=garden-canopy]{translate:95px -25px}
+ .art [data-motion-layer=garden-frond][data-motion-detail=extra]{animation:none!important}
+}

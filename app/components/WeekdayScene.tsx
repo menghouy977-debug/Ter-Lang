@@ -11,7 +11,7 @@ const scenes: Record<WeekdayThemeId,SceneKind> = {
   "weekday-monday":"sunrise",
   "weekday-tuesday":"petals",
   "weekday-wednesday":"aurora",
-  "weekday-thursday":"moon",
+  "weekday-thursday":"conservatory",
   "weekday-friday":"cosmos",
   "weekday-saturday":"sunset",
   "weekday-sunday":"pearls",

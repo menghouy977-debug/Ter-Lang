@@ -4,13 +4,13 @@ import { useId } from "react";
 import type { CSSProperties } from "react";
 import styles from "./WeekdayArtwork.module.css";
 
-export type SceneKind = "sunrise" | "petals" | "aurora" | "moon" | "cosmos" | "sunset" | "pearls";
+export type SceneKind = "sunrise" | "petals" | "aurora" | "conservatory" | "cosmos" | "sunset" | "pearls";
 
 const colors: Record<SceneKind,[string,string,string,string]> = {
   sunrise:["#fcd892","#d5894a","#9d5260","#352333"],
   petals:["#ffdbda","#e398af","#925d91","#47273e"],
   aurora:["#bbe9ff","#78bada","#a8a4e9","#202b49"],
-  moon:["#f1d2fe","#a783e7","#6e5fcb","#292040"],
+  conservatory:["#e9e4b0","#8cbb93","#438a65","#102f25"],
   cosmos:["#dddfff","#94acd4","#7887bd","#16263d"],
   sunset:["#ffe2bd","#dba28c","#bd8791","#39252d"],
   pearls:["#fff6df","#dbb88e","#c899a8","#4b3848"],
@@ -32,11 +32,6 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
     {seq(68).map(i=><circle key={i} cx={20+variation(i,2)*1400} cy={18+variation(i,5)*650} r={i%9===0?2.7:i%3===0?1.4:.8} fill={i%4===0?c:a} opacity={.22+variation(i,7)*.65} />)}
     {seq(9).map(i=><path key={i} data-motion-layer="twinkle" style={phase(i,4)} transform={"translate("+(80+variation(i,8)*1280)+" "+(34+variation(i,9)*500)+")"} d="M0-8Q1-1 8 0Q1 1 0 8Q-1 1-8 0Q-1-1 0-8Z" fill={a}/>)}
   </g>;
-  const cloud=(x:number,y:number,scale:number,i:number)=><g key={i} transform={"translate("+x+" "+y+") scale("+scale+")"}><g data-motion-layer="cloud" style={phase(i,19)} fill={url("mist")}>
-    <path d="M-290 14Q-250-25-165-11Q-105-82-25-43Q48-110 127-36Q207-67 268-17Q312-7 350 18Q224 55 57 37Q-100 50-290 14Z"/>
-    <path d="M-245 34Q-92 5 42 36T318 24L324 45Q75 84-245 48Z" opacity=".4"/>
-  </g></g>;
-  const mountain=(fill:string,y:number,opacity:number)=> <path fill={fill} opacity={opacity} d={"M0 "+y+"L110 "+(y-47)+" 180 "+(y-104)+" 239 "+(y-76)+" 339 "+(y-165)+" 410 "+(y-118)+" 505 "+(y-190)+" 589 "+(y-92)+" 710 "+(y-145)+" 815 "+(y-61)+" 957 "+(y-185)+" 1019 "+(y-99)+" 1090 "+(y-136)+" 1230 "+(y-61)+" 1340 "+(y-145)+" 1440 "+(y-91)+"V900H0Z"}/>;
   const blossom=(x:number,y:number,r:number,i:number)=><g key={i} transform={"translate("+x+" "+y+") scale("+r/29+")"}>
     <g data-motion-layer={i%3===0?"flower":undefined} style={phase(i,6)}>{seq(5).map(p=><ellipse key={p} cx="0" cy="-16" rx="11" ry="19" transform={"rotate("+p*72+")"} fill={url("petal")} stroke={a} strokeWidth=".65"/>)}
     <circle r="7" fill="#f3bb8f"/><circle r="3" fill="#ffead2"/>{seq(6).map(p=><circle key={p} cx={Math.cos(p*Math.PI/3)*5} cy={Math.sin(p*Math.PI/3)*5} r="1.1" fill="#8e4a57"/>)}</g>
@@ -84,6 +79,16 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <circle cy="7" r="4.3" fill="#fff1c9"/><circle cy="7" r="1.5" fill="#d08b76"/>
     </g>
   </g>;
+  const fern=(x:number,y:number,size:number,angle:number,i:number)=><g key={i} transform={`translate(${x} ${y}) rotate(${angle}) scale(${size})`}>
+    <g data-motion-layer={i<10||i>=60?"garden-frond":undefined} data-motion-detail={i%2?"extra":"key"} style={phase(i,9)}>
+      <path d="M0 5Q-36-116 5-229" stroke={url("gold")} strokeWidth="1.7" fill="none" strokeLinecap="round"/>
+      {seq(7).map(n=>{const py=-22-n*27,px=-13*Math.sin(n*.42),s=1-n*.085;return <g key={n} transform={`translate(${px} ${py}) scale(${s})`}>
+        {[-1,1].map(side=><g key={side} transform={`scale(${side} 1)`}><path d="M0 0C22-43 59-56 82-42C71-8 38 9 0 0Z" fill={url("foliage")} stroke="#9ebc91" strokeWidth=".75"/>
+        <path d="M0 0Q41-20 81-42M21-10L36-36M43-21L63-19" stroke="#d9d1a0" strokeWidth=".65" fill="none" opacity=".73"/></g>)}
+      </g>})}
+      <path d="M2-208Q-16-245 11-266Q26-235 2-208Z" fill={url("foliage")} stroke="#d1dbc0" strokeWidth=".8"/>
+    </g>
+  </g>;
   const heart=(x:number,y:number,s:number,i:number)=><g key={i} transform={"translate("+x+" "+y+") scale("+s+")"}>
     <path d="M0 32C-29 9-45-19-26-31Q-10-40 0-20Q10-40 26-31C45-19 29 9 0 32Z" fill={url("petal")} stroke={url("gold")} strokeWidth="1.5" data-motion-layer="pearl" data-motion-detail={i%2?"extra":"key"} style={phase(i,10)}/>
   </g>;
@@ -103,6 +108,9 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <radialGradient id={gradient("lotusInner")} cx=".33" cy=".25"><stop stopColor="#fffaf9"/><stop offset=".38" stopColor="#f6d5ee"/><stop offset="1" stopColor="#a998d7"/></radialGradient>
       <radialGradient id={gradient("orchidPetal")} cx=".32" cy=".24"><stop stopColor="#fff7e8"/><stop offset=".43" stopColor="#ffd1b4"/><stop offset=".78" stopColor="#e7a498"/><stop offset="1" stopColor="#b8757e"/></radialGradient>
       <linearGradient id={gradient("orchidLip")} x1="0" x2="0" y1="0" y2="1"><stop stopColor="#fff1cf"/><stop offset=".48" stopColor="#eeb0a1"/><stop offset="1" stopColor="#b7748b"/></linearGradient>
+      <linearGradient id={gradient("glass")} x1="0" x2="1" y1="0" y2="1"><stop stopColor="#b0c7a3" stopOpacity=".16"/><stop offset=".46" stopColor="#346d56" stopOpacity=".38"/><stop offset="1" stopColor="#102d25" stopOpacity=".72"/></linearGradient>
+      <linearGradient id={gradient("foliage")} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#e1e5b3"/><stop offset=".27" stopColor="#8fb98d"/><stop offset=".57" stopColor="#3c8765"/><stop offset="1" stopColor="#174b35"/></linearGradient>
+      <linearGradient id={gradient("beam")} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fff2b0" stopOpacity=".65"/><stop offset="1" stopColor="#c5dfb4" stopOpacity="0"/></linearGradient>
     </defs>
     <rect width="1440" height="900" fill={url("sky")} opacity=".72"/>
     {kind==="sunrise" && <>
@@ -134,13 +142,37 @@ export default function WeekdayArtwork({kind}: {kind: SceneKind}) {
       <g opacity=".8">{seq(9).map(i=>peony(80+variation(i,4)*1280,680+variation(i,1)*180,.42+variation(i,2)*.42,i+35))}</g>
       <path d="M0 900Q270 740 520 844T1000 836T1440 750V900Z" fill={d} opacity=".52"/>
     </>}
-    {kind==="moon" && <>
-      {stars}
-      <g data-mobile-anchor="moon"><g data-motion-layer="moonfloat" style={phase(0,10)}><circle cx="980" cy="235" r="215" fill={url("sun")} opacity=".5"/><path d="M1000 116A130 130 0 1 0 1136 291A115 115 0 0 1 1000 116Z" fill={url("petal")} stroke="#f3e0ff" strokeWidth="1.7"/></g></g>
-      {cloud(380,320,1.05,1)}{cloud(1050,440,1.4,2)}
-      {mountain(c,748,.5)}
-      <path d="M0 760Q220 655 450 815T935 761T1440 695V900H0Z" fill={d} opacity=".9"/>
-      {seq(7).map(i=>{const x=105+i*205,y=45+(i%3)*50;return <g key={i} transform={"translate("+x+" "+y+")"}><g data-motion-layer="lantern" data-motion-detail={i%2?"extra":"key"} style={phase(i,7)}><path d="M0-70V8" stroke="#d9c1f3" strokeWidth="1.2"/><ellipse cy="68" rx="43" ry="50" fill={url("sun")} opacity=".6"/><path d="M-24 28Q0 8 24 28L16 82Q0 92-16 82Z" fill={url("gold")} opacity=".9"/><path d="M-17 35L-10 78M0 31V82M17 35L10 78" stroke="#644b71" strokeWidth="1.6"/><path d="M-27 29H27M-19 83H19M0 85V103" stroke={a} strokeWidth="2" fill="none"/><path d="M-4 103L0 117L4 103Z" fill="#dfb98a"/></g></g>})}
+    {kind==="conservatory" && <>
+      {/* Architectural glasshouse, warm sunbeams, and independently swaying fronds. */}
+      <g data-mobile-anchor="conservatory" transform="translate(975 350)">
+        <g opacity=".8">
+          <path d="M-274 410V-50Q-274-310 0-310Q274-310 274-50V410Z" fill={url("glass")} stroke={url("gold")} strokeWidth="2.6"/>
+          <path d="M-248 410V-45Q-248-283 0-283Q248-283 248-45V410" fill="none" stroke="#e9d3a2" strokeWidth="1" opacity=".85"/>
+          <path d="M-213 410V-20Q-213-240 0-240Q213-240 213-20V410" fill="none" stroke="#a5c7ae" strokeWidth="1.7" opacity=".7"/>
+          {[-178,-90,0,90,178].map(x=><path key={x} d={`M${x} 408V-145Q${x} -220 0-283`} fill="none" stroke={url("gold")} strokeWidth=".85" opacity=".63"/>)}
+          {[-65,55,175,295].map(y=><path key={y} d={`M-248 ${y}H248`} stroke="#b1d0b2" strokeWidth="1.1" opacity=".45"/>)}
+          <circle cy="-196" r="47" fill={url("gold")} opacity=".14"/>
+          <circle cy="-196" r="41" fill="none" stroke={url("gold")} strokeWidth="1.4"/>
+          <path d="M0-237L13-210L41-196L13-182L0-155L-13-182L-41-196L-13-210Z" stroke={url("gold")} fill="none" strokeWidth="1.1"/>
+          <circle cy="-196" r="7" fill="#fff0c4" opacity=".8"/>
+        </g>
+        <g data-motion-layer="garden-light" style={phase(2,13)} opacity=".75">
+          <ellipse cx="44" cy="-120" rx="245" ry="224" fill={url("sun")} opacity=".34"/>
+          <path d="M-100-282L-52-288L245 410H72Z" fill={url("beam")} opacity=".45"/>
+          <path d="M-187-220L-156-249L150 410H-12Z" fill={url("beam")} opacity=".24"/>
+        </g>
+        <g opacity=".78">{fern(-245,325,1.12,-20,0)}{fern(251,326,1.06,23,1)}{fern(-208,408,1.35,-36,2)}{fern(196,400,1.38,38,3)}</g>
+        <g fill="none" stroke={url("gold")} strokeWidth="1.1" opacity=".8"><path d="M-290 410Q-165 370-65 398T290 410"/><path d="M-290 425Q-165 387-65 414T290 425"/></g>
+      </g>
+      <g data-mobile-anchor="garden-canopy">
+        <g data-motion-layer="garden-canopy" style={phase(4,12)}>
+          <path d="M0 6Q208 36 343 183T623 120M1440 12Q1250 30 1118 141T945 60" fill="none" stroke={url("gold")} strokeWidth="2" opacity=".62"/>
+          {seq(7).map(i=><g key={i}>{fern(42+i*80,20+Math.sin(i*.62)*75,.55+variation(i,8)*.24,135+i*3,i+10)}{fern(1398-i*62,15+Math.sin(i*.68)*48,.52+variation(i,9)*.23,-135-i*4,i+30)}</g>)}
+        </g>
+      </g>
+      <g opacity=".68">{fern(85,880,1.45,-24,60)}{fern(160,915,1.16,28,61)}{fern(1350,880,1.45,28,62)}{fern(1285,915,1.10,-36,63)}</g>
+      <g data-motion-layer="bokeh" style={phase(3,13)}>{seq(17).map(i=><circle key={i} cx={60+variation(i,2)*1320} cy={75+variation(i,4)*745} r={8+variation(i,6)*34} fill={url("sun")} opacity={.17+variation(i,1)*.20}/>)}</g>
+      {seq(14).map(i=><g key={i} transform={`translate(${80+variation(i,11)*1280} ${90+variation(i,6)*690})`}><g data-motion-layer="firefly" data-motion-detail={i%2?"extra":"key"} style={phase(i,7)}><circle r="16" fill={url("sun")} opacity=".66"/><circle r="2.5" fill="#fff4c7"/><path d="M0-8V8M-8 0H8" stroke="#f8e7bb" strokeWidth=".7" opacity=".55"/></g></g>)}
     </>}
     {kind==="cosmos" && <>
       {stars}
